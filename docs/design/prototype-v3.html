@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsolved simple prototype</title>
+<meta name="claude:search" content="Simple, clean prototype of Unsolved, a public repository where students, innovators and builders post open problems and connect with people who can help. Shows a clear header, a search-first hero with a sample problem card, three plain steps and a filterable list of problems with light and dark themes. Resembles a calm community Q&A or forum home page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one calm column system. Hero = text + search left, one sample card right. Then steps, then the list. No moving parts. */
+:root{
+  --bg:#ffffff; --soft:#f5f6f8; --ink:#14181f; --muted:#555d6b; --edge:#dfe3e8;
+  --accent:#1f4e79; --accent-ink:#ffffff; --amber:#c8741a; --good:#1f7a55;
+  --font:"Geist","Segoe UI",system-ui,sans-serif; --r:12px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1319; --soft:#171c24; --ink:#eef1f5; --muted:#a3acb9; --edge:#2a323d;
+  --accent:#8db6e3; --accent-ink:#0f1319; --amber:#e0a05a; --good:#6cc29b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1319; --soft:#171c24; --ink:#eef1f5; --muted:#a3acb9; --edge:#2a323d;
+  --accent:#8db6e3; --accent-ink:#0f1319; --amber:#e0a05a; --good:#6cc29b; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* Buttons: two kinds only. 44px tall for easy tapping. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);font-weight:500;font-size:16px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent);filter:brightness(1.1)}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.6;cursor:default}
+.icon{width:44px;padding:0}
+svg{width:20px;height:20px;flex:none}
+
+/* Header */
+header{border-bottom:1px solid var(--edge);background:var(--bg);position:sticky;top:0;z-index:5}
+.nav{display:flex;align-items:center;gap:20px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:21px;letter-spacing:-.02em}
+.brand svg{width:30px;height:30px}
+.links{display:flex;gap:6px;margin-left:12px}
+.links a{padding:10px 14px;border-radius:8px;color:var(--muted)}
+.links a:hover{color:var(--ink);background:var(--soft)}
+.sp{flex:1}
+.acts{display:flex;gap:10px;align-items:center}
+
+/* Hero */
+.hero{padding:64px 0 56px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,54px)}
+.hero .lead{margin-top:16px;color:var(--muted);font-size:19px;max-width:30em}
+.find{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border:1px solid var(--edge);border-radius:10px;background:var(--bg)}
+.search:focus-within{border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 25%,transparent)}
+.search svg{color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none}
+.find .btn{min-height:52px}
+.quick{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:15px}
+.quick button{background:none;border:0;padding:6px 4px;color:var(--accent);cursor:pointer;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.facts{margin-top:26px;color:var(--muted);font-size:15px;display:flex;gap:6px 22px;flex-wrap:wrap}
+.facts b{color:var(--ink);font-weight:600}
+
+/* Sample card in hero */
+.sample{border:1px solid var(--edge);border-radius:16px;background:var(--soft);padding:24px;display:grid;gap:14px}
+.sample .lab{font-size:13px;color:var(--muted)}
+
+/* Sections */
+section.blk{padding-top:64px}
+.blk h2{font-size:clamp(26px,3.4vw,34px)}
+.blk .sub{color:var(--muted);margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
+.step{padding:24px;border:1px solid var(--edge);border-radius:var(--r);background:var(--soft)}
+.step .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:15px;margin-bottom:14px}
+.step h3{font-size:20px}
+.step p{color:var(--muted);margin-top:8px;font-size:16px}
+
+/* List */
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:24px 0 20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);cursor:pointer;font-weight:500;font-size:15px}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sel{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
+.sel select{min-height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;background:var(--bg)}
+.list{display:grid;gap:14px}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;padding:22px 24px;border:1px solid var(--edge);border-radius:var(--r);background:var(--bg)}
+.pc:hover{border-color:var(--muted)}
+.meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.state{font-weight:500;padding:2px 10px;border-radius:999px;border:1px solid var(--edge)}
+.state.open{color:var(--accent)}
+.state.solved{color:var(--good)}
+.pc h3{font-size:21px;margin:8px 0 6px}
+.pc .ex{color:var(--muted);font-size:16px}
+.pc-side{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.pc-side .btn:first-child{min-width:132px}
+.help{font-size:14px;color:var(--muted);text-align:center}
+.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--edge);border-radius:var(--r)}
+.more{text-align:center;margin-top:24px}
+
+footer{margin-top:80px;border-top:1px solid var(--edge);padding:28px 0 40px;color:var(--muted);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+
+dialog{border:1px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);padding:0;width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:28px;display:grid;gap:16px}
+.dlg h2{font-size:26px}
+.field{display:grid;gap:6px;font-weight:500;font-size:15px}
+.field small{font-weight:400;color:var(--muted)}
+.field input,.field textarea,.field select{padding:12px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);width:100%}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end}
+
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:36px}
+  .steps{grid-template-columns:1fr}
+  .links{display:none}
+  .pc{grid-template-columns:1fr}
+  .pc-side .btn:first-child{flex:1}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 40 40"><path d="M20 5a15 15 0 1 0 14.2 10" fill="none" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round"/><circle cx="31.5" cy="8.5" r="4.2" fill="var(--amber)"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="mark-b" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<header><div class="wrap nav">
+  <a class="brand" href="#top" aria-label="Unsolved home"><svg aria-hidden="true"><use href="#mark"/></svg>Unsolved</a>
+  <nav class="links" aria-label="Main"><a href="#problems">Problems</a><a href="#how">How it works</a></nav>
+  <div class="sp"></div>
+  <div class="acts">
+    <button class="btn icon" id="theme" aria-label="Switch light or dark theme"><svg><use href="#moon"/></svg></button>
+    <button class="btn hide-sm">Sign in</button>
+    <button class="btn btn-primary" data-post><svg><use href="#plus"/></svg>Post a problem</button>
+  </div>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <h1>Share a problem. Find people who can help.</h1>
+    <p class="lead">Unsolved is a public place for students, innovators and builders to post real problems and talk with people who might solve them.</p>
+    <div class="find">
+      <label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="q" type="search" placeholder="Search problems, topics or tags" aria-label="Search problems"></label>
+      <button class="btn btn-primary" id="go">Search</button>
+    </div>
+    <div class="quick"><span>Popular topics:</span><button data-topic="Health">Health</button><button data-topic="Education">Education</button><button data-topic="Climate">Climate</button><button data-topic="Software">Software</button></div>
+    <div class="facts"><span><b>1,284</b> problems</span><span><b>342</b> solved</span><span><b>5,120</b> members</span></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">Sample numbers for this mockup.</p>
+  </div>
+  <div class="sample" aria-label="Example problem">
+    <span class="lab">Example</span>
+    <div class="meta"><span>Health</span><span class="state open">Open</span></div>
+    <h3 style="font-size:24px">Rural clinics lose vaccine stock when the power cuts out</h3>
+    <p class="ex" style="color:var(--muted);font-size:16px">Our clinic loses a fridge of vaccines every monsoon. We need a cheap way to monitor and back up the cold chain.</p>
+    <div class="meta"><span>3 people offered help</span><span>14 comments</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary">I can help</button><button class="btn">Read more</button></div>
+  </div>
+</div></section>
+
+<section class="blk wrap" id="how">
+  <h2>How it works</h2>
+  <p class="sub">Three steps. You decide who sees your contact details.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Post your problem</h3><p>Say what is wrong, who it affects and what you have tried. You can post anonymously.</p></div>
+    <div class="step"><div class="n">2</div><h3>Get ideas</h3><p>Other members comment and offer help. Everything stays public so others can learn from it.</p></div>
+    <div class="step"><div class="n">3</div><h3>Connect privately</h3><p>Send an introduction request. Contact details are shared only if both sides agree.</p></div>
+  </div>
+</section>
+
+<section class="blk wrap" id="problems">
+  <h2>Browse problems</h2>
+  <div class="bar">
+    <div class="chips" id="chips" role="group" aria-label="Filter by topic"></div>
+    <div class="sel"><label for="status">Show</label><select id="status"><option value="all">All problems</option><option value="open">Open only</option><option value="solved">Solved only</option></select></div>
+  </div>
+  <div class="list" id="list" aria-live="polite"></div>
+  <div class="more"><button class="btn" id="more">Show more problems</button></div>
+</section>
+</main>
+
+<footer><div class="wrap"><a class="brand" href="#top" style="font-size:18px"><svg aria-hidden="true" style="width:24px;height:24px"><use href="#mark"/></svg>Unsolved</a><span>A community repository of open problems.</span><span>Prototype with sample content</span></div></footer>
+
+<dialog id="dlg"><form class="dlg" id="form" method="dialog">
+  <h2>Post a problem</h2>
+  <label class="field" for="f-title">Title<small>One clear sentence</small><input id="f-title" placeholder="Example: Clinics lose vaccine stock in power cuts"></label>
+  <label class="field" for="f-body">Describe the problem<small>What is wrong, who it affects, what you have tried</small><textarea id="f-body" rows="4"></textarea></label>
+  <label class="field" for="f-cat">Topic<select id="f-cat"><option>Health</option><option>Education</option><option>Climate</option><option>Software</option><option>Hardware</option><option>Society</option></select></label>
+  <div class="dlg-actions"><button class="btn" value="cancel">Cancel</button><button class="btn btn-primary" value="ok">Post problem</button></div>
+</form></dialog>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const DATA=[
+ {t:"Rural clinics lose vaccine stock when the power cuts out",c:"Health",s:"open",by:"Ananya R.",d:"2 days ago",h:3,cm:14,ex:"Our district clinic loses a fridge of vaccines every monsoon. Looking for a cheap monitoring or backup idea."},
+ {t:"Students cannot find affordable lab access outside big cities",c:"Education",s:"open",by:"Rahul M.",d:"3 days ago",h:5,cm:27,ex:"Colleges in smaller towns lack basic electronics labs. Is there a shared or remote lab model that works?"},
+ {t:"Food waste at the hostel mess: no way to predict attendance",c:"Society",s:"solved",by:"Priya S.",d:"1 week ago",h:8,cm:19,ex:"We cook for 600 and 150 plates go in the bin. A simple opt-in sign-up cut it by 40%."},
+ {t:"Open-source tool to audit a codebase for accessibility issues",c:"Software",s:"open",by:"Dev K.",d:"1 week ago",h:4,cm:44,ex:"Existing checkers miss keyboard traps and screen reader flows. Need a way to catch them in CI."},
+ {t:"Low-cost air quality sensing for every classroom",c:"Climate",s:"open",by:"Meera T.",d:"2 weeks ago",h:2,cm:16,ex:"Schools near highways want PM2.5 readings parents can see live. Sensor choices under 20 dollars?"},
+ {t:"Prosthetic hand grips that adapt to different objects",c:"Hardware",s:"open",by:"Kabir J.",d:"2 weeks ago",h:1,cm:22,ex:"Printed prosthetics are cheap but rigid. How do we add soft grip adaptation at low cost?"},
+ {t:"Peer tutoring marketplace that students actually trust",c:"Education",s:"solved",by:"Sana A.",d:"3 weeks ago",h:6,cm:14,ex:"Verified reviews and short intro calls fixed the quality issue in our pilot."},
+ {t:"Detecting crop disease from low-end phone cameras",c:"Climate",s:"open",by:"Imran H.",d:"3 weeks ago",h:7,cm:31,ex:"Farmers use older phones. Models must run offline and handle bad light. Where do we find leaf images?"},
+];
+let cat="All",term="",status="all",shown=5;const bm=new Set(),sent=new Set();
+const cats=["All",...new Set(DATA.map(d=>d.c))];
+function item(d,i){return `<article class="pc"><div><div class="meta"><span>${d.c}</span><span class="state ${d.s}">${d.s==="open"?"Open":"Solved"}</span><span>${d.by} · ${d.d}</span></div>
+<h3>${d.t}</h3><p class="ex">${d.ex}</p><div class="meta" style="margin-top:10px"><span>${d.h} offered help</span><span>${d.cm} comments</span></div></div>
+<div class="pc-side"><button class="btn ${d.s==="open"?"btn-primary":""}" data-help="${i}" ${sent.has(i)||d.s==="solved"?"disabled":""}>${sent.has(i)?"Request sent":d.s==="solved"?"Solved":"I can help"}</button>
+<button class="btn icon" data-bm="${i}" aria-pressed="${bm.has(i)}" aria-label="${bm.has(i)?"Remove bookmark":"Save for later"}"><svg><use href="#mark-b"/></svg></button></div></article>`}
+function render(){
+ const all=DATA.map((d,i)=>[d,i]).filter(([d])=>(cat==="All"||d.c===cat)&&(status==="all"||d.s===status)&&(!term||(d.t+d.ex+d.c).toLowerCase().includes(term)));
+ const part=all.slice(0,shown);
+ $("#list").innerHTML=part.length?part.map(([d,i])=>item(d,i)).join(""):`<div class="empty">No problems match. Try a different topic, or <b>post the first one</b>.</div>`;
+ $("#more").style.display=all.length>shown?"":"none"}
+$("#chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}">${c}</button>`).join("");
+function setCat(c){cat=c;shown=5;$$(".chip").forEach(x=>x.setAttribute("aria-pressed",x.textContent===c));render()}
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(b)setCat(b.textContent)};
+$("#status").onchange=e=>{status=e.target.value;shown=5;render()};
+$("#more").onclick=()=>{shown+=5;render()};
+$("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();shown=5;render()};
+const jump=()=>$("#problems").scrollIntoView({behavior:"smooth"});
+$("#go").onclick=jump;$("#q").onkeydown=e=>{if(e.key==="Enter")jump()};
+$$("[data-topic]").forEach(b=>b.onclick=()=>{setCat(b.dataset.topic);jump()});
+$("#list").onclick=e=>{const b=e.target.closest("[data-bm]");if(b){const i=+b.dataset.bm;bm.has(i)?bm.delete(i):bm.add(i);render()}
+ const h=e.target.closest("[data-help]");if(h&&!h.disabled){sent.add(+h.dataset.help);render()}};
+render();
+const root=document.documentElement;
+$("#theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;root.dataset.theme=dark?"light":"dark"};
+$$("[data-post]").forEach(b=>b.onclick=()=>$("#dlg").showModal());
+$("#form").onsubmit=()=>{const t=$("#f-title").value.trim();if(t){DATA.unshift({t,c:$("#f-cat").value,s:"open",by:"You",d:"just now",h:0,cm:0,ex:$("#f-body").value||"Just posted."});sent.clear();bm.clear();$("#form").reset();setCat("All");status="all";$("#status").value="all";jump()}};
+</script>
+</body>
+</html>
