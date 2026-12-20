@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsolved redesign prototype</title>
+<meta name="claude:search" content="Interactive redesign prototype for Unsolved, a community repository where students, innovators and builders post unsolved problems and connect with people who can solve them. Shows a new logo, animated hero, live activity stats, trending problems, how it works and a filterable problem feed with light and dark themes. Resembles a modern startup landing page or Product Hunt style feed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: dark-first product landing, full-bleed hero over a node canvas, then a 12-col content grid. */
+:root{
+  --bg:#f5f5fa; --panel:#ffffff; --ink:#14162b; --muted:#5d6180; --edge:#e0e1ee;
+  --accent:#4b50e6; --accent-ink:#ffffff; --spark:#e8890c; --good:#16875a;
+  --glow:rgba(75,80,230,.12);
+  --display:"Bricolage Grotesque","Segoe UI",sans-serif; --body:"Instrument Sans","Segoe UI",sans-serif;
+  --r:14px; --shadow:0 1px 2px rgba(20,22,43,.06),0 8px 24px rgba(20,22,43,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0d1a; --panel:#141731; --ink:#eceefc; --muted:#a2a7cc; --edge:#262a52;
+  --accent:#8a90ff; --accent-ink:#0b0d1a; --spark:#ffb454; --good:#4fd1a1; --glow:rgba(138,144,255,.16);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0d1a; --panel:#141731; --ink:#eceefc; --muted:#a2a7cc; --edge:#262a52;
+  --accent:#8a90ff; --accent-ink:#0b0d1a; --spark:#ffb454; --good:#4fd1a1; --glow:rgba(138,144,255,.16);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.02em}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+
+/* Buttons: one system. Fixed heights, same radius, same icon gap. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;
+  border:1px solid transparent;font:600 15px/1 var(--body);cursor:pointer;white-space:nowrap;transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 20px var(--glow)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 28px var(--glow)}
+.btn-ghost{background:transparent;border-color:var(--edge);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--glow)}
+.btn-sm{height:36px;padding:0 14px;font-size:14px}
+.icon-btn{width:36px;height:36px;padding:0}
+.btn[aria-pressed="true"]{border-color:var(--spark);color:var(--spark)}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--edge)}
+.nav{display:flex;align-items:center;height:64px;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px var(--display);letter-spacing:-.02em}
+.brand svg{width:32px;height:32px}
+.links{display:flex;gap:4px;margin-left:12px}
+.links a{padding:8px 12px;border-radius:999px;color:var(--muted);font-weight:500;font-size:15px}
+.links a:hover{color:var(--ink);background:var(--glow)}
+.nav .spacer{flex:1}
+.nav-actions{display:flex;align-items:center;gap:10px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--edge)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 30% 40%,transparent,var(--bg) 100%);pointer-events:none;opacity:.75}
+.hero-in{position:relative;z-index:1;padding:84px 20px 56px;display:grid;gap:28px;max-width:1160px;margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:9px;width:fit-content;padding:6px 14px 6px 10px;border:1px solid var(--edge);border-radius:999px;background:color-mix(in srgb,var(--panel) 80%,transparent);font-size:14px;color:var(--muted)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--spark);box-shadow:0 0 0 0 var(--spark);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hero h1{font-size:clamp(40px,7vw,78px);max-width:13ch}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+.hero .sub{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:52ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:10px;height:52px;max-width:560px;padding:0 18px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);box-shadow:var(--shadow)}
+.search svg{width:20px;height:20px;color:var(--muted);flex:none}
+.search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;outline:none}
+.search:focus-within{border-color:var(--accent)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--edge);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden;margin-top:12px;max-width:760px}
+.stat{background:var(--panel);padding:18px 20px}
+.stat b{display:block;font:700 32px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* Sections */
+section.block{padding:72px 0 0}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.head h2{font-size:clamp(28px,4vw,40px)}
+.head p{color:var(--muted);margin-top:8px;max-width:56ch}
+
+/* Trending: native scroller */
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start;flex:0 0 min(340px,82vw);min-width:0}
+.tcard{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:var(--r);border:1px solid var(--edge);background:var(--panel);position:relative;overflow:hidden}
+.tcard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),var(--spark))}
+.tcard h3{font-size:20px;letter-spacing:-.01em}
+.tcard .rank{font:700 13px var(--display);color:var(--spark)}
+
+/* How it works */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{padding:28px;border-radius:var(--r);border:1px solid var(--edge);background:var(--panel);display:grid;gap:12px;align-content:start}
+.step .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--glow);color:var(--accent)}
+.step .ico svg{width:22px;height:22px}
+.step h3{font-size:22px}
+.step p{color:var(--muted)}
+
+/* Feed */
+.tools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--muted);font:500 14px var(--body);cursor:pointer}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:var(--r);border:1px solid var(--edge);background:var(--panel);transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--edge));transform:translateY(-2px);box-shadow:var(--shadow)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cat{font-size:13px;color:var(--muted);font-weight:500}
+.state{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid}
+.state.open{color:var(--spark);border-color:color-mix(in srgb,var(--spark) 50%,transparent)}
+.state.solved{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
+.card h3{font-size:21px;letter-spacing:-.01em}
+.card .ex{color:var(--muted);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 10px;border-radius:999px;background:var(--glow);color:var(--accent)}
+.card-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:14px;border-top:1px solid var(--edge)}
+.who{display:flex;align-items:center;gap:9px;min-width:0;flex:1;font-size:14px}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--body);color:#fff;flex:none}
+.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--edge);border-radius:var(--r)}
+
+/* Ticker */
+.ticker{display:flex;align-items:center;gap:12px;padding:14px 18px;border:1px solid var(--edge);border-radius:var(--r);background:var(--panel);font-size:15px;min-height:56px}
+.ticker .t{color:var(--muted);font-size:13px;margin-left:auto;white-space:nowrap}
+
+/* CTA band + footer */
+.band{margin-top:72px;padding:48px 28px;border-radius:22px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--spark)));color:var(--accent-ink);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.band h2{font-size:clamp(26px,4vw,38px);max-width:20ch}
+.band .btn{background:var(--accent-ink);color:var(--accent)}
+footer{margin-top:72px;border-top:1px solid var(--edge);padding:32px 0 48px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* Dialog */
+dialog{border:1px solid var(--edge);border-radius:20px;background:var(--panel);color:var(--ink);padding:0;width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(5,6,16,.6);backdrop-filter:blur(4px)}
+.dlg{padding:28px;display:grid;gap:16px}
+.dlg h2{font-size:28px}
+.field{display:grid;gap:6px;font-size:14px;font-weight:500}
+.field input,.field textarea,.field select{font:400 15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:11px 14px;width:100%}
+.field textarea{min-height:96px;resize:vertical}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end}
+
+@media (max-width:760px){
+  .links{display:none}
+  .steps{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .hero-in{padding-top:56px}
+  .nav-actions .btn-ghost.signin{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 40 40">
+      <path d="M20 5a15 15 0 1 0 14.2 10" fill="none" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="31.5" cy="8.5" r="4.2" fill="var(--spark)"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.6 6.6-3.2M8.7 13.4l6.6 3.2"/></g></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Unsolved home"><svg aria-hidden="true"><use href="#mark"/></svg>Unsolved</a>
+    <nav class="links" aria-label="Main">
+      <a href="#trending">Trending</a><a href="#how">How it works</a><a href="#problems">Problems</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost icon-btn" id="theme" aria-label="Switch theme"><svg width="18" height="18"><use href="#i-moon"/></svg></button>
+      <button class="btn btn-ghost btn-sm signin">Sign in</button>
+      <button class="btn btn-primary btn-sm" data-post><svg><use href="#i-plus"/></svg>Post a problem</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div class="pill"><span class="pulse"></span><span id="pillText">12 builders online right now</span></div>
+    <h1>Got a problem nobody has <em>solved</em> yet?</h1>
+    <p class="sub">Put it where students, innovators and builders will see it. Find the people who can fix it, and meet them privately when you are ready.</p>
+    <div class="cta">
+      <button class="btn btn-primary" data-post><svg><use href="#i-plus"/></svg>Post a problem</button>
+      <a class="btn btn-ghost" href="#problems">Browse problems<svg><use href="#i-arrow"/></svg></a>
+    </div>
+    <label class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search problems, topics or tags" aria-label="Search problems"></label>
+    <div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><b data-count="1284">0</b><span>Problems posted</span></div>
+        <div class="stat"><b data-count="342">0</b><span>Solved</span></div>
+        <div class="stat"><b data-count="5120">0</b><span>Members</span></div>
+        <div class="stat"><b data-count="2790">0</b><span>Introductions made</span></div>
+      </div>
+      <p class="note">Sample numbers for this mockup. The live site would read these from your database.</p>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="block" aria-label="Live activity">
+    <div class="ticker"><span class="pulse"></span><span id="tickText">Loading activity</span><span class="t" id="tickTime">just now</span></div>
+  </section>
+
+  <section class="block" id="trending">
+    <div class="head"><div><h2>Trending this week</h2><p>The problems getting the most attention right now.</p></div>
+      <div class="cta"><button class="btn btn-ghost icon-btn" id="prev" aria-label="Previous"><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button><button class="btn btn-ghost icon-btn" id="next" aria-label="Next"><svg><use href="#i-arrow"/></svg></button></div></div>
+    <div class="rail" id="rail"></div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="head"><div><h2>How Unsolved works</h2><p>A public record of real problems, with a private way to reach the people who can help.</p></div></div>
+    <div class="steps">
+      <div class="step"><div class="ico"><svg><use href="#i-edit"/></svg></div><h3>Post the problem</h3><p>Describe what is broken, what you tried and what a good answer looks like. Post under your name or anonymously.</p></div>
+      <div class="step"><div class="ico"><svg><use href="#i-chat"/></svg></div><h3>Get ideas in the open</h3><p>Builders and students comment, react and bookmark. Good problems collect good thinking.</p></div>
+      <div class="step"><div class="ico"><svg><use href="#i-link"/></svg></div><h3>Connect privately</h3><p>Send an introduction request. Contact details are shared only after both sides accept.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="problems">
+    <div class="head"><div><h2>All problems</h2><p>Pick a topic, or search from the top of the page.</p></div>
+      <button class="btn btn-primary btn-sm" data-post><svg><use href="#i-plus"/></svg>Post a problem</button></div>
+    <div class="tools"><div class="chips" id="chips" role="group" aria-label="Filter by topic"></div></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="band">
+    <h2>Your problem could be someone's next project.</h2>
+    <button class="btn" data-post><svg><use href="#i-plus"/></svg>Post a problem</button>
+  </div>
+</main>
+
+<footer><div class="wrap"><a class="brand" href="#top" style="font-size:18px"><svg aria-hidden="true" style="width:26px;height:26px"><use href="#mark"/></svg>Unsolved</a><span>A community repository of open problems.</span><span>Prototype with sample content</span></div></footer>
+
+<dialog id="dlg"><form class="dlg" id="form" method="dialog">
+  <h2>Post a problem</h2>
+  <label class="field" for="f-title">Title<input id="f-title" placeholder="Example: Rural clinics lose vaccine stock to power cuts"></label>
+  <label class="field" for="f-body">What is the problem?<textarea id="f-body" placeholder="What is broken, who is affected, and what have you tried?"></textarea></label>
+  <label class="field" for="f-cat">Topic<select id="f-cat"><option>Health</option><option>Education</option><option>Climate</option><option>Software</option><option>Hardware</option><option>Society</option></select></label>
+  <div class="dlg-actions"><button class="btn btn-ghost" value="cancel">Cancel</button><button class="btn btn-primary" id="submit" value="ok">Post problem</button></div>
+</form></dialog>
+
+<script>
+const DATA=[
+ {t:"Rural clinics lose vaccine stock when the power cuts out",c:"Health",s:"open",tags:["cold chain","iot"],by:"Ananya R.",h:265,ex:"Our district clinic loses a fridge of vaccines every monsoon. Solar is too expensive and generators are unreliable. Looking for a cheap monitoring or backup idea.",up:214,cm:38},
+ {t:"Students cannot find affordable lab access outside big cities",c:"Education",s:"open",tags:["stem","access"],by:"Rahul M.",h:25,ex:"Colleges in smaller towns lack basic electronics labs. Is there a model for shared or remote labs that actually works?",up:171,cm:27},
+ {t:"Food waste at hostel mess: no way to predict daily attendance",c:"Society",s:"solved",tags:["data","campus"],by:"Priya S.",h:150,ex:"We cook for 600 and 150 plates go in the bin. A simple opt-in sign-up cut it by 40%, but it needs a nicer interface.",up:132,cm:19},
+ {t:"Open-source tool to audit a codebase for accessibility issues",c:"Software",s:"open",tags:["a11y","oss"],by:"Dev K.",h:200,ex:"Existing checkers miss keyboard traps and screen reader flows. Need a contributor-friendly approach to catch them in CI.",up:118,cm:44},
+ {t:"Low-cost air quality sensing for every classroom",c:"Climate",s:"open",tags:["sensors","schools"],by:"Meera T.",h:175,ex:"Schools near highways want PM2.5 readings that parents can see live. Looking for sensor choices under 20 dollars.",up:97,cm:16},
+ {t:"Prosthetic hand grips that adapt to different objects",c:"Hardware",s:"open",tags:["3d print","assistive"],by:"Kabir J.",h:330,ex:"Printed prosthetics are cheap but rigid. How do we add soft grip adaptation without raising the cost much?",up:88,cm:22},
+ {t:"Peer tutoring marketplace that students actually trust",c:"Education",s:"solved",tags:["community","trust"],by:"Sana A.",h:310,ex:"Verified reviews and short intro calls fixed the quality issue in our pilot. Documenting what worked.",up:76,cm:14},
+ {t:"Detecting crop disease from low-end phone cameras",c:"Climate",s:"open",tags:["ml","agri"],by:"Imran H.",h:120,ex:"Farmers use phones from 2018. Models must run offline and handle bad light. Where do we find labelled leaf images?",up:152,cm:31},
+];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const grad=h=>`hsl(${h} 55% 48%)`; const ini=n=>n.split(' ').map(x=>x[0]).join('');
+let cat="All",term="",bm=new Set();
+const cats=["All",...new Set(DATA.map(d=>d.c))];
+function card(d,i){return `<article class="card"><div class="card-top"><span class="cat">${d.c}</span><span class="state ${d.s}">${d.s==="open"?"Open":"Solved"}</span></div>
+<h3>${d.t}</h3><p class="ex">${d.ex}</p><div class="tags">${d.tags.map(t=>`<span class="tag">#${t}</span>`).join("")}</div>
+<div class="card-foot"><div class="who"><span class="av" style="background:${grad(d.h)}">${ini(d.by)}</span><span>${d.by}</span></div>
+<button class="btn btn-ghost btn-sm" data-help="${i}"><svg><use href="#i-hand"/></svg>I can help</button>
+<button class="btn btn-ghost icon-btn" data-bm="${i}" aria-pressed="${bm.has(i)}" aria-label="Bookmark"><svg width="18" height="18"><use href="#i-mark"/></svg></button></div></article>`}
+function render(){
+  const list=DATA.map((d,i)=>[d,i]).filter(([d])=>(cat==="All"||d.c===cat)&&(!term||(d.t+d.ex+d.tags.join(" ")+d.c).toLowerCase().includes(term)));
+  $("#grid").innerHTML=list.length?list.map(([d,i])=>card(d,i)).join(""):`<div class="empty" style="grid-column:1/-1">No problems match yet. Be the first to post one.</div>`;
+}
+$("#chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}">${c}</button>`).join("");
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.textContent;$$(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+$("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();render();if(term)$("#problems").scrollIntoView({behavior:"smooth"})};
+$("#grid").onclick=e=>{const b=e.target.closest("[data-bm]");if(b){const i=+b.dataset.bm;bm.has(i)?bm.delete(i):bm.add(i);b.setAttribute("aria-pressed",bm.has(i))}
+ const h=e.target.closest("[data-help]");if(h){h.textContent="Request sent";h.disabled=true;h.style.opacity=.7}};
+const top3=[...DATA].sort((a,b)=>b.up-a.up).slice(0,5);
+$("#rail").innerHTML=top3.map((d,i)=>`<article class="tcard"><span class="rank">#${i+1} · ${d.up} upvotes</span><h3>${d.t}</h3><p class="ex" style="color:var(--muted);font-size:15px">${d.ex.slice(0,110)}…</p><div class="tags">${d.tags.map(t=>`<span class="tag">#${t}</span>`).join("")}</div></article>`).join("");
+$("#prev").onclick=()=>$("#rail").scrollBy({left:-360,behavior:"smooth"});
+$("#next").onclick=()=>$("#rail").scrollBy({left:360,behavior:"smooth"});
+$("#rail").addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("#next").click();if(e.key==="ArrowLeft")$("#prev").click()});
+render();
+
+/* animated counters */
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+$$("[data-count]").forEach(el=>{const to=+el.dataset.count;if(reduce){el.textContent=to.toLocaleString();return}
+ const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString();if(p<1)requestAnimationFrame(f)})(t0)});
+/* live feel: stats tick, online count drifts, activity ticker rotates */
+const bump=(sel,by)=>{const el=$(sel);el.dataset.count=+el.dataset.count+by;el.textContent=(+el.dataset.count).toLocaleString()};
+const events=["Ananya R. posted a problem in Health","Dev K. offered to help with accessibility auditing","A problem in Education was marked solved","Meera T. connected with two builders","Imran H. got 6 new comments on crop disease detection","Kabir J. bookmarked a Hardware problem"];
+let ev=0;function tick(){$("#tickText").textContent=events[ev++%events.length];$("#tickTime").textContent=["just now","1 min ago","3 min ago"][ev%3]}
+tick();setInterval(()=>{tick();if(ev%2)bump('[data-count="1284"]',1);else bump('[data-count="2790"]',1);$("#pillText").textContent=(10+Math.floor(Math.random()*8))+" builders online right now"},3800);
+
+/* hero canvas: rings are open problems, amber dots are solvers drifting toward them */
+(function(){const c=$("#net"),x=c.getContext("2d");let W,H,rings=[],dots=[],raf;
+ const col=()=>{const s=getComputedStyle(document.documentElement);return{a:s.getPropertyValue("--accent").trim(),s:s.getPropertyValue("--spark").trim()}};
+ function size(){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  const n=Math.max(6,Math.round(W/150));rings=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:10+Math.random()*16,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,g:Math.random()*6.28}));
+  dots=Array.from({length:n*2},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5}))}
+ function draw(){const {a,s}=col();x.clearRect(0,0,W,H);x.lineWidth=1.5;
+  dots.forEach(d=>{let best=null,bd=1e9;rings.forEach(r=>{const dd=Math.hypot(r.x-d.x,r.y-d.y);if(dd<bd){bd=dd;best=r}});
+   if(!reduce){d.x+=d.vx+(best.x-d.x)*.0008;d.y+=d.vy+(best.y-d.y)*.0008;if(d.x<0||d.x>W)d.vx*=-1;if(d.y<0||d.y>H)d.vy*=-1}
+   if(bd<230){x.globalAlpha=(1-bd/230)*.55;x.strokeStyle=s;x.beginPath();x.moveTo(d.x,d.y);x.lineTo(best.x,best.y);x.stroke()}
+   x.globalAlpha=.9;x.fillStyle=s;x.beginPath();x.arc(d.x,d.y,2.6,0,6.28);x.fill()});
+  rings.forEach(r=>{if(!reduce){r.x+=r.vx;r.y+=r.vy;r.g+=.004;if(r.x<-40)r.x=W+40;if(r.x>W+40)r.x=-40;if(r.y<-40)r.y=H+40;if(r.y>H+40)r.y=-40}
+   x.globalAlpha=.7;x.strokeStyle=a;x.lineWidth=3;x.lineCap="round";x.beginPath();x.arc(r.x,r.y,r.r,r.g+.9,r.g+6.28);x.stroke()});
+  x.globalAlpha=1;if(!reduce)raf=requestAnimationFrame(draw)}
+ size();draw();addEventListener("resize",()=>{cancelAnimationFrame(raf);size();draw()});
+ window.redrawNet=()=>{if(reduce)draw()}})();
+
+/* theme + dialog */
+const root=document.documentElement;
+$("#theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;root.dataset.theme=dark?"light":"dark";window.redrawNet&&redrawNet()};
+$$("[data-post]").forEach(b=>b.onclick=()=>$("#dlg").showModal());
+$("#form").onsubmit=e=>{const t=$("#f-title").value.trim();if(t){DATA.unshift({t,c:$("#f-cat").value,s:"open",tags:["new"],by:"You",h:40,ex:$("#f-body").value||"Just posted.",up:0,cm:0});cat="All";$$(".chip").forEach(x=>x.setAttribute("aria-pressed",x.textContent==="All"));render();bump('[data-count="1284"]',1);$("#form").reset();$("#problems").scrollIntoView({behavior:"smooth"})}};
+</script>
+</body>
+</html>
