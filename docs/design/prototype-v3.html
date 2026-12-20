@@ -123,7 +123,61 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .steps{grid-template-columns:1fr}
   .links{display:none}
   .hide-sm{display:none}
+  .stack{margin:0 auto}
 }
+
+/* Motion: small and calm. All of it is off for reduced-motion users. */
+.stack{position:relative;height:400px;max-width:460px;width:100%;margin-left:auto;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.sc{position:absolute;inset:0 0 auto 0;height:340px;border:1px solid var(--edge);border-radius:16px;background:var(--soft);padding:24px;display:flex;flex-direction:column;gap:12px;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .8s,background .3s;transform-origin:50% 100%}
+.sc[data-pos="0"]{transform:translateY(0) scale(1);opacity:1;z-index:3;background:var(--bg);box-shadow:0 12px 30px rgba(20,24,31,.1)}
+.sc[data-pos="1"]{transform:translateY(32px) scale(.95);opacity:.9;z-index:2}
+.sc[data-pos="2"]{transform:translateY(62px) scale(.9);opacity:.65;z-index:1}
+.sc:not([data-pos="0"])>*{visibility:hidden}
+.sc h3{font-size:22px}
+.sc p{color:var(--muted);font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sc .meta:last-of-type{margin-top:auto}
+.dots{position:absolute;left:0;right:0;bottom:-6px;display:flex;gap:8px;justify-content:center}
+.dots button{width:10px;height:10px;border-radius:50%;border:0;background:var(--edge);padding:0;cursor:pointer}
+.dots button[aria-current="true"]{background:var(--accent)}
+.dots button{min-height:0}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.pc{animation:cardIn .5s cubic-bezier(.2,.7,.2,1) both;transition:transform .25s,border-color .25s,box-shadow .25s}
+.pc:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(20,24,31,.08)}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.step{transition:transform .25s,border-color .25s}
+.step:hover{transform:translateY(-3px);border-color:var(--muted)}
+.btn{transition:background .2s,border-color .2s,filter .2s}
+.view-in{animation:cardIn .45s both}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sc[data-pos="0"],:root:not([data-theme="light"]) .pc:hover{box-shadow:none}}
+:root[data-theme="dark"] .sc[data-pos="0"],:root[data-theme="dark"] .pc:hover{box-shadow:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* About page */
+.about-hero{padding:72px 0 8px;max-width:760px}
+.about-hero h1{font-size:clamp(34px,5vw,54px)}
+.about-hero p{margin-top:18px;color:var(--muted);font-size:20px}
+.vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:28px}
+.val{padding:26px;border:1px solid var(--edge);border-radius:var(--r);background:var(--soft);min-height:220px;display:flex;flex-direction:column;gap:10px}
+.val .ic{width:44px;height:44px;border-radius:12px;background:var(--bg);border:1px solid var(--edge);display:grid;place-items:center;color:var(--accent)}
+.val h3{font-size:21px}
+.val p{color:var(--muted);font-size:16px}
+.who-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:24px}
+.who-list div{padding:18px 20px;border:1px solid var(--edge);border-radius:var(--r)}
+.who-list b{display:block;font-weight:600;margin-bottom:4px}
+.who-list span{color:var(--muted);font-size:15px}
+.faq{margin-top:20px;border-top:1px solid var(--edge)}
+.faq details{border-bottom:1px solid var(--edge);padding:6px 0}
+.faq summary{cursor:pointer;font-weight:500;padding:14px 4px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;color:var(--muted)}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{color:var(--muted);padding:0 4px 16px;max-width:60ch}
+.cta{margin-top:64px;padding:40px 32px;border:1px solid var(--edge);border-radius:16px;background:var(--soft);display:flex;gap:20px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.cta h2{font-size:clamp(24px,3vw,30px);max-width:18em}
+.ph{font-size:13px;color:var(--muted);margin-top:10px}
+.links a[aria-current="page"]{color:var(--ink);background:var(--soft)}
 </style>
 </head>
 <body>
@@ -137,7 +191,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 <header><div class="wrap nav">
   <a class="brand" href="#top" aria-label="Unsolved home"><svg aria-hidden="true"><use href="#mark"/></svg>Unsolved</a>
-  <nav class="links" aria-label="Main"><a href="#problems">Problems</a><a href="#how">How it works</a></nav>
+  <nav class="links" aria-label="Main"><a href="#problems">Problems</a><a href="#how">How it works</a><a href="#about" id="nav-about">About</a></nav>
   <div class="sp"></div>
   <div class="acts">
     <button class="btn icon" id="theme" aria-label="Switch light or dark theme"><svg><use href="#moon"/></svg></button>
@@ -147,6 +201,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </div></header>
 
 <main id="top">
+<div id="view-home">
 <section class="hero"><div class="wrap hero-grid">
   <div>
     <h1>Share a problem. Find people who can help.</h1>
@@ -159,15 +214,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="facts"><span><b>1,284</b> problems</span><span><b>342</b> solved</span><span><b>5,120</b> members</span></div>
     <p style="font-size:13px;color:var(--muted);margin-top:8px">Sample numbers for this mockup.</p>
   </div>
-  <div class="sample" aria-label="Example problem">
-    <span class="lab">Example</span>
-    <div class="meta"><span>Health</span><span class="state open">Open</span></div>
-    <h3 style="font-size:24px">Rural clinics lose vaccine stock when the power cuts out</h3>
-    <p class="ex" style="color:var(--muted);font-size:16px">Our clinic loses a fridge of vaccines every monsoon. We need a cheap way to monitor and back up the cold chain.</p>
-    <div class="meta"><span>3 people offered help</span><span>14 comments</span></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary">I can help</button><button class="btn">Read more</button></div>
-  </div>
-</div></section>
+  <div class="stack" id="stack" aria-label="Example problems"></div>
+  </div></section>
 
 <section class="blk wrap" id="how">
   <h2>How it works</h2>
@@ -188,6 +236,49 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="list" id="list" aria-live="polite"></div>
   <div class="more"><button class="btn" id="more">Show more problems</button></div>
 </section>
+</div>
+
+<div id="view-about" hidden>
+<div class="wrap">
+  <section class="about-hero">
+    <h1>Good problems should not stay stuck.</h1>
+    <p>Unsolved is a public place to post a real problem, get ideas from people who care, and connect with someone who can help.</p>
+  </section>
+
+  <section class="blk">
+    <h2>What we believe</h2>
+    <div class="vals">
+      <div class="val"><div class="ic"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></g></svg></div><h3>Problems belong in the open</h3><p>Every post is public, so the next person with the same problem starts with answers, not a blank page.</p></div>
+      <div class="val"><div class="ic"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></svg></div><h3>Contact stays private</h3><p>You can post anonymously. Contact details are shared only after both people accept an introduction.</p></div>
+      <div class="val"><div class="ic"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 6.2a3.2 3.2 0 0 1 0 6M18 14.8c2 .6 3.3 2.4 3.3 5.2"/></g></svg></div><h3>Everyone can help</h3><p>Students, makers and experts all start on equal ground. A good idea counts more than a title.</p></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>Who it is for</h2>
+    <div class="who-list">
+      <div><b>Students</b><span>Bring a project idea or a campus problem and find people to work with.</span></div>
+      <div><b>Innovators</b><span>Test whether a problem is real before you build anything.</span></div>
+      <div><b>Builders</b><span>Find real problems that are worth your skills and time.</span></div>
+      <div><b>Anyone with a problem</b><span>You do not need to be technical to post. Just describe what is wrong.</span></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>Questions people ask</h2>
+    <div class="faq">
+      <details><summary>Who can see my post?</summary><p>Anyone can read posts. You need an account to comment, offer help or ask for an introduction.</p></details>
+      <details><summary>Can I post without my name?</summary><p>Yes. Anonymous posts hide your identity. You choose later whether to accept a request to connect.</p></details>
+      <details><summary>How do introductions work?</summary><p>Someone offers help and asks to connect. If you accept, contact details are shared. If not, nothing is shared.</p></details>
+      <details><summary>How is the community kept safe?</summary><p>Members can report posts and comments, and moderators review each report.</p></details>
+      <details><summary>How do I give feedback?</summary><p>Signed-in members can send private feedback from the footer of any page.</p></details>
+    </div>
+    <p class="ph">Prototype copy. Replace with your real answers, contact email and a short line about who runs Unsolved.</p>
+  </section>
+
+  <div class="cta"><h2>Have a problem that needs fresh eyes?</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-post><svg><use href="#plus"/></svg>Post a problem</button><a class="btn" href="#problems">Browse problems</a></div></div>
+</div>
+</div>
 </main>
 
 <footer><div class="wrap"><a class="brand" href="#top" style="font-size:18px"><svg aria-hidden="true" style="width:24px;height:24px"><use href="#mark"/></svg>Unsolved</a><span>A community repository of open problems.</span><span>Prototype with sample content</span></div></footer>
@@ -229,7 +320,7 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(b)setCat(b.textCont
 $("#status").onchange=e=>{status=e.target.value;shown=6;render()};
 $("#more").onclick=()=>{shown+=6;render()};
 $("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();shown=6;render()};
-const jump=()=>$("#problems").scrollIntoView({behavior:"smooth"});
+const jump=()=>{if(location.hash==="#about")location.hash="#problems";else $("#problems").scrollIntoView({behavior:"smooth"})};
 $("#go").onclick=jump;$("#q").onkeydown=e=>{if(e.key==="Enter")jump()};
 $$("[data-topic]").forEach(b=>b.onclick=()=>{setCat(b.dataset.topic);jump()});
 $("#list").onclick=e=>{const b=e.target.closest("[data-bm]");if(b){const i=+b.dataset.bm;bm.has(i)?bm.delete(i):bm.add(i);render()}
@@ -239,6 +330,37 @@ const root=document.documentElement;
 $("#theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;root.dataset.theme=dark?"light":"dark"};
 $$("[data-post]").forEach(b=>b.onclick=()=>$("#dlg").showModal());
 $("#form").onsubmit=()=>{const t=$("#f-title").value.trim();if(t){DATA.unshift({t,c:$("#f-cat").value,s:"open",by:"You",d:"just now",h:0,cm:0,ex:$("#f-body").value||"Just posted."});sent.clear();bm.clear();$("#form").reset();setCat("All");status="all";$("#status").value="all";jump()}};
+
+/* Hero card stack: front card moves to the back every 4.5s. Pauses on hover or focus. */
+(function(){const el=$("#stack");const picks=[0,1,3].map(i=>DATA[i]);let front=0,t,paused=false;
+ el.innerHTML=picks.map((d,i)=>`<article class="sc" data-pos="${i}"><div class="meta"><span>${d.c}</span><span class="state ${d.s}">${d.s==="open"?"Open":"Solved"}</span></div><h3>${d.t}</h3><p>${d.ex}</p><div class="meta"><span>${d.h} offered help</span><span>${d.cm} comments</span></div></article>`).join("")+`<div class="dots">${picks.map((_,i)=>`<button aria-label="Show example ${i+1}"></button>`).join("")}</div>`;
+ const cards=$$(".sc"),dots=$$(".dots button");
+ function paint(){cards.forEach((c,i)=>c.dataset.pos=(i-front+3)%3);dots.forEach((d,i)=>d.setAttribute("aria-current",i===front))}
+ paint();
+ const mq=matchMedia("(prefers-reduced-motion:reduce)");
+ function start(){clearInterval(t);if(mq.matches)return;t=setInterval(()=>{if(!paused){front=(front+1)%3;paint()}},4500)}
+ dots.forEach((d,i)=>d.onclick=()=>{front=i;paint();start()});
+ el.addEventListener("mouseenter",()=>paused=true);el.addEventListener("mouseleave",()=>paused=false);
+ el.addEventListener("focusin",()=>paused=true);el.addEventListener("focusout",()=>paused=false);start()})();
+
+/* Scroll reveal for sections below the fold. Anything already visible stays visible. */
+const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rvIO.unobserve(e.target)}}),{threshold:.12});
+function reveal(root){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return $$(".rv").forEach(x=>x.classList.add("in"));
+ $$(root+" .rv:not(.in)").forEach(el=>{const r=el.getBoundingClientRect();r.top>innerHeight*.95&&r.height?rvIO.observe(el):el.classList.add("in")})}
+$$(".steps .step").forEach((e,i)=>{e.classList.add("rv");e.style.transitionDelay=i*90+"ms"});
+$$(".vals .val,.who-list div").forEach((e,i)=>{e.classList.add("rv");e.style.transitionDelay=(i%4)*80+"ms"});
+
+/* Stagger problem cards each time the list renders */
+const _render=render;render=function(){_render();$$("#list .pc").forEach((c,i)=>c.style.animationDelay=i*70+"ms")};render();
+
+/* Two views, chosen by the page address: #about shows About, anything else shows Home */
+function route(){const h=location.hash,about=h==="#about";
+ $("#view-home").hidden=about;$("#view-about").hidden=!about;
+ if(about)$("#nav-about").setAttribute("aria-current","page");else $("#nav-about").removeAttribute("aria-current");
+ document.title=about?"About Unsolved":"Unsolved simple prototype";
+ if(about)scrollTo(0,0);else if(h&&h.length>1){const t=document.getElementById(h.slice(1));t?t.scrollIntoView():scrollTo(0,0)}
+ reveal(about?"#view-about":"#view-home")}
+addEventListener("hashchange",route);route();
 </script>
 </body>
 </html>
