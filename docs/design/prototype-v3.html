@@ -96,7 +96,7 @@ section.blk{padding-top:64px}
 .meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .state{font-weight:500;padding:2px 10px;border-radius:999px;border:1px solid var(--edge)}
 .state.open{color:var(--accent)}
-.state.solved{color:var(--good)}
+.state.closed{color:var(--muted)}
 .pc h3{font-size:21px;margin:12px 0 8px}
 .pc .ex{color:var(--muted);font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pc .stats{margin-top:auto;padding-top:14px}
@@ -178,6 +178,33 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .cta h2{font-size:clamp(24px,3vw,30px);max-width:18em}
 .ph{font-size:13px;color:var(--muted);margin-top:10px}
 .links a[aria-current="page"]{color:var(--ink);background:var(--soft)}
+
+/* Browse toolbar, sort tabs, filter chips */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.toolbar .grow{flex:1 1 280px}
+.search .x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);min-width:32px;min-height:32px;border-radius:8px}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:13px}
+.tabs{display:flex;gap:4px;margin-top:20px;border-bottom:1px solid var(--edge);overflow-x:auto;scrollbar-width:none}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;min-height:44px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.chips{margin-top:16px}
+#active{margin-top:10px;align-items:center}
+.chip.on{background:var(--soft);color:var(--ink);border-color:var(--muted)}
+.more-chip{border-style:dashed}
+.linkbtn{background:none;border:0;padding:4px 2px;color:var(--accent);cursor:pointer;font-weight:500;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.meta .linkbtn{color:var(--muted);text-decoration:none;padding:0}
+.meta .linkbtn:hover{color:var(--ink);text-decoration:underline}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tag{font:inherit;font-size:13px;color:var(--muted);background:var(--soft);border:1px solid var(--edge);border-radius:999px;padding:2px 10px;cursor:pointer}
+.tag:hover{color:var(--accent);border-color:var(--accent)}
+.count{margin:18px 0 12px;color:var(--muted);font-size:15px}
+.sub2{margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.check{display:flex;gap:10px;align-items:center;font-size:15px}
+.check input{width:20px;height:20px}
+.badge[hidden]{display:none}
+.pc .stats{margin-top:auto;padding-top:14px}
 </style>
 </head>
 <body>
@@ -187,6 +214,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="mark-b" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></g></symbol>
+  <symbol id="shuffle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c1.6 0 2.8-.8 3.7-2M14 9c.9-1.2 2-2 3.700-2H20M17 4l3 3-3 3M17 14l3 3-3 3"/></g></symbol>
 </defs></svg>
 
 <header><div class="wrap nav">
@@ -207,10 +236,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <h1>Share a problem. Find people who can help.</h1>
     <p class="lead">Unsolved is a public place for students, innovators and builders to post real problems and talk with people who might solve them.</p>
     <div class="find">
-      <label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="q" type="search" placeholder="Search problems, topics or tags" aria-label="Search problems"></label>
+      <label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="q" type="search" list="hints" placeholder="Search problems, topics or tags" aria-label="Search problems"></label>
       <button class="btn btn-primary" id="go">Search</button>
     </div>
-    <div class="quick"><span>Popular topics:</span><button data-topic="Health">Health</button><button data-topic="Education">Education</button><button data-topic="Climate">Climate</button><button data-topic="Software">Software</button></div>
+    <div class="quick"><span>Popular topics:</span><button data-topic="Healthcare">Healthcare</button><button data-topic="Education">Education</button><button data-topic="Environment">Environment</button><button data-topic="Technology">Technology</button></div>
     <div class="facts"><span><b>1,284</b> problems</span><span><b>342</b> solved</span><span><b>5,120</b> members</span></div>
     <p style="font-size:13px;color:var(--muted);margin-top:8px">Sample numbers for this mockup.</p>
   </div>
@@ -229,12 +258,18 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 <section class="blk wrap" id="problems">
   <h2>Browse problems</h2>
-  <div class="bar">
-    <div class="chips" id="chips" role="group" aria-label="Filter by topic"></div>
-    <div class="sel"><label for="status">Show</label><select id="status"><option value="all">All problems</option><option value="open">Open only</option><option value="solved">Solved only</option></select></div>
+  <div class="toolbar">
+    <label class="search grow"><svg aria-hidden="true"><use href="#search"/></svg><input id="q2" type="search" list="hints" placeholder="Search problems, categories or #tags" aria-label="Search problems"><button class="x" id="clearSearch" aria-label="Clear search" hidden>×</button></label>
+    <button class="btn" id="filterBtn" aria-haspopup="dialog"><svg><use href="#sliders"/></svg>Filters <span class="badge" id="fcount" hidden></span></button>
+    <button class="btn" id="randomBtn"><svg><use href="#shuffle"/></svg>Surprise me</button>
   </div>
-  <div class="list" id="list" aria-live="polite"></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Sort problems"></div>
+  <div class="chips" id="chips" role="group" aria-label="Topics"></div>
+  <div class="chips" id="active" aria-label="Active filters"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="list" id="list"></div>
   <div class="more"><button class="btn" id="more">Show more problems</button></div>
+  <datalist id="hints"></datalist>
 </section>
 </div>
 
@@ -287,80 +322,167 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <h2>Post a problem</h2>
   <label class="field" for="f-title">Title<small>One clear sentence</small><input id="f-title" placeholder="Example: Clinics lose vaccine stock in power cuts"></label>
   <label class="field" for="f-body">Describe the problem<small>What is wrong, who it affects, what you have tried</small><textarea id="f-body" rows="4"></textarea></label>
-  <label class="field" for="f-cat">Topic<select id="f-cat"><option>Health</option><option>Education</option><option>Climate</option><option>Software</option><option>Hardware</option><option>Society</option></select></label>
+  <label class="field" for="f-cat">Category<select id="f-cat"></select></label>
+  <label class="field" for="f-status">Status (optional)<select id="f-status"><option value="">No status</option><option>Looking for solutions</option><option>Closed</option></select></label>
+  <label class="field" for="f-tags">Tags<small>Up to five, separated by commas</small><input id="f-tags" placeholder="iot, cold chain"></label>
+  <label class="field" for="f-loc">Location (optional)<input id="f-loc" placeholder="City or Remote"></label>
+  <label class="check" for="f-anon"><input id="f-anon" type="checkbox"> Share anonymously</label>
   <div class="dlg-actions"><button class="btn" value="cancel">Cancel</button><button class="btn btn-primary" value="ok">Post problem</button></div>
+</form></dialog>
+
+<dialog id="fdlg"><form class="dlg" id="fform" method="dialog">
+  <h2>Filters</h2>
+  <label class="field" for="fc">Category<select id="fc"></select></label>
+  <label class="field" for="fs">Status<select id="fs"></select></label>
+  <label class="field" for="ft">Tag<select id="ft"></select></label>
+  <label class="field" for="fd">Posted in the last<select id="fd"></select></label>
+  <label class="field" for="fl">Location<input id="fl" placeholder="City, country or Remote"></label>
+  <div class="dlg-actions"><button class="btn" id="fclear" type="button">Clear all</button><button class="btn btn-primary" value="ok">Apply filters</button></div>
 </form></dialog>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduceMQ=matchMedia("(prefers-reduced-motion:reduce)");
+/* Same categories, statuses and filters as the live app (public/app.js). */
+const CATS=["Technology","Healthcare","Education","Environment","Transportation","Finance","Everyday Life","Accessibility","Food & Agriculture","Housing","Business","Mental Health","Energy","Manufacturing","Public Services","Social Impact","Arts","Fitness","Animals","Logistics","Research","Security","Retail","Other"];
+const STATUSES=["Looking for solutions","Closed"];
+const SORTS=["Trending","Latest","Most faced","Most discussed","Saved"];
+/* days = how many days ago it was posted. face = "I face this too" count. */
 const DATA=[
- {t:"Rural clinics lose vaccine stock when the power cuts out",c:"Health",s:"open",by:"Ananya R.",d:"2 days ago",h:3,cm:14,ex:"Our district clinic loses a fridge of vaccines every monsoon. Looking for a cheap monitoring or backup idea."},
- {t:"Students cannot find affordable lab access outside big cities",c:"Education",s:"open",by:"Rahul M.",d:"3 days ago",h:5,cm:27,ex:"Colleges in smaller towns lack basic electronics labs. Is there a shared or remote lab model that works?"},
- {t:"Food waste at the hostel mess: no way to predict attendance",c:"Society",s:"solved",by:"Priya S.",d:"1 week ago",h:8,cm:19,ex:"We cook for 600 and 150 plates go in the bin. A simple opt-in sign-up cut it by 40%."},
- {t:"Open-source tool to audit a codebase for accessibility issues",c:"Software",s:"open",by:"Dev K.",d:"1 week ago",h:4,cm:44,ex:"Existing checkers miss keyboard traps and screen reader flows. Need a way to catch them in CI."},
- {t:"Low-cost air quality sensing for every classroom",c:"Climate",s:"open",by:"Meera T.",d:"2 weeks ago",h:2,cm:16,ex:"Schools near highways want PM2.5 readings parents can see live. Sensor choices under 20 dollars?"},
- {t:"Prosthetic hand grips that adapt to different objects",c:"Hardware",s:"open",by:"Kabir J.",d:"2 weeks ago",h:1,cm:22,ex:"Printed prosthetics are cheap but rigid. How do we add soft grip adaptation at low cost?"},
- {t:"Peer tutoring marketplace that students actually trust",c:"Education",s:"solved",by:"Sana A.",d:"3 weeks ago",h:6,cm:14,ex:"Verified reviews and short intro calls fixed the quality issue in our pilot."},
- {t:"Detecting crop disease from low-end phone cameras",c:"Climate",s:"open",by:"Imran H.",d:"3 weeks ago",h:7,cm:31,ex:"Farmers use older phones. Models must run offline and handle bad light. Where do we find leaf images?"},
+ {t:"Rural clinics lose vaccine stock when the power cuts out",c:"Healthcare",s:"Looking for solutions",tags:["cold chain","iot"],loc:"Maharashtra, India",by:"Ananya R.",days:2,face:214,cm:38,ex:"Our district clinic loses a fridge of vaccines every monsoon. Solar is too expensive and generators are unreliable. Looking for a cheap monitoring or backup idea."},
+ {t:"Students cannot find affordable lab access outside big cities",c:"Education",s:"Looking for solutions",tags:["stem","access"],loc:"Remote",by:"Rahul M.",days:3,face:171,cm:27,ex:"Colleges in smaller towns lack basic electronics labs. Is there a shared or remote lab model that actually works?"},
+ {t:"Food waste at the hostel mess: no way to predict attendance",c:"Food & Agriculture",s:"Closed",tags:["data","campus"],loc:"Pune, India",by:"Priya S.",days:7,face:132,cm:19,ex:"We cook for 600 and 150 plates go in the bin. A simple opt-in sign-up cut it by 40%, but it needs a nicer interface."},
+ {t:"Open-source tool to audit a codebase for accessibility issues",c:"Technology",s:"Looking for solutions",tags:["a11y","oss"],loc:"Remote",by:"Dev K.",days:9,face:118,cm:44,ex:"Existing checkers miss keyboard traps and screen reader flows. Need a contributor-friendly approach to catch them in CI."},
+ {t:"Low-cost air quality sensing for every classroom",c:"Environment",s:"Looking for solutions",tags:["sensors","schools"],loc:"Delhi, India",by:"Meera T.",days:14,face:97,cm:16,ex:"Schools near highways want PM2.5 readings that parents can see live. Looking for sensor choices under 20 dollars."},
+ {t:"Prosthetic hand grips that adapt to different objects",c:"Accessibility",s:"Looking for solutions",tags:["3d print","assistive"],loc:"Bengaluru, India",by:"Kabir J.",days:16,face:88,cm:22,ex:"Printed prosthetics are cheap but rigid. How do we add soft grip adaptation without raising the cost much?"},
+ {t:"Peer tutoring marketplace that students actually trust",c:"Education",s:"Closed",tags:["community","trust"],loc:"Nairobi, Kenya",by:"Sana A.",days:21,face:76,cm:14,ex:"Verified reviews and short intro calls fixed the quality issue in our pilot. Documenting what worked."},
+ {t:"Detecting crop disease from low-end phone cameras",c:"Food & Agriculture",s:"Looking for solutions",tags:["ml","agri"],loc:"Punjab, India",by:"Imran H.",days:28,face:152,cm:31,ex:"Farmers use phones from 2018. Models must run offline and handle bad light. Where do we find labelled leaf images?"},
+ {t:"Gig drivers cannot prove income to get a rental lease",c:"Housing",s:"",tags:["income","lease"],loc:"Remote",by:"Lena P.",days:1,face:64,cm:9,ex:"Platform payout statements are not accepted by most landlords. Is there a portable proof of income people can trust?"},
+ {t:"Night-shift workers have no safe, cheap ride home",c:"Transportation",s:"Looking for solutions",tags:["safety","commute"],loc:"Lagos, Nigeria",by:"Tobi A.",days:5,face:143,cm:33,ex:"Public transport stops at 10pm. Shared rides are costly and not always safe. What would a community answer look like?"},
 ];
-let cat="All",term="",status="all",shown=6;const bm=new Set(),sent=new Set();
-const cats=["All",...new Set(DATA.map(d=>d.c))];
-function item(d,i){return `<article class="pc"><div><div class="meta"><span>${d.c}</span><span class="state ${d.s}">${d.s==="open"?"Open":"Solved"}</span><span>${d.by} · ${d.d}</span></div>
-<h3>${d.t}</h3><p class="ex">${d.ex}</p><div class="meta stats"><span>${d.h} offered help</span><span>${d.cm} comments</span></div></div>
-<div class="pc-side"><button class="btn ${d.s==="open"?"btn-primary":""}" data-help="${i}" ${sent.has(i)||d.s==="solved"?"disabled":""}>${sent.has(i)?"Request sent":d.s==="solved"?"Solved":"I can help"}</button>
-<button class="btn icon" data-bm="${i}" aria-pressed="${bm.has(i)}" aria-label="${bm.has(i)?"Remove bookmark":"Save for later"}"><svg><use href="#mark-b"/></svg></button></div></article>`}
+const score=d=>d.face+d.cm*2;
+const ago=n=>n<1?"Today":n===1?"1 day ago":n<7?n+" days ago":n<14?"1 week ago":n<30?Math.floor(n/7)+" weeks ago":"1 month ago";
+const stateTag=d=>d.s?`<span class="state ${d.s==="Closed"?"closed":"open"}">${d.s}</span>`:"";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sort="Trending",term="",filters={},shown=6,moreTopics=false;
+const bm=new Set(),sent=new Set();
+
+/* ---------- list ---------- */
+function visible(){
+ const q=term.replace(/^#/,"");
+ const rows=DATA.map((d,i)=>[d,i]).filter(([d,i])=>
+  (!q||[d.t,d.c,d.ex,...d.tags].join(" ").toLowerCase().includes(q))&&
+  (sort!=="Saved"||bm.has(i))&&
+  (!filters.category||d.c===filters.category)&&
+  (!filters.status||d.s===filters.status)&&
+  (!filters.tag||d.tags.includes(filters.tag))&&
+  (!filters.days||d.days<+filters.days)&&
+  (!filters.location||d.loc.toLowerCase().includes(filters.location.toLowerCase())));
+ const rank=d=>sort==="Latest"?-d.days:sort==="Most faced"?d.face:sort==="Most discussed"?d.cm:score(d);
+ return rows.sort((a,b)=>rank(b[0])-rank(a[0]));
+}
+function card([d,i]){return `<article class="pc"><div><div class="meta"><button class="linkbtn" data-cat="${esc(d.c)}">${esc(d.c)}</button>${stateTag(d)}</div>
+<h3>${esc(d.t)}</h3><p class="ex">${esc(d.ex)}</p>
+<div class="tags">${d.tags.map(t=>`<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>
+<div class="meta stats"><span>${d.face} face this</span><span>${d.cm} comments</span></div>
+<div class="meta sub2"><span>${esc(d.by)} · ${ago(d.days)}</span><span>${esc(d.loc)}</span></div></div>
+<div class="pc-side"><button class="btn ${d.s==="Closed"?"":"btn-primary"}" data-help="${i}" ${sent.has(i)||d.s==="Closed"?"disabled":""}>${sent.has(i)?"Request sent":d.s==="Closed"?"Closed":"I can help"}</button>
+<button class="btn icon" data-bm="${i}" aria-pressed="${bm.has(i)}" aria-label="${bm.has(i)?"Remove from saved":"Save problem"}"><svg><use href="#mark-b"/></svg></button></div></article>`}
 function render(){
- const all=DATA.map((d,i)=>[d,i]).filter(([d])=>(cat==="All"||d.c===cat)&&(status==="all"||d.s===status)&&(!term||(d.t+d.ex+d.c).toLowerCase().includes(term)));
- const part=all.slice(0,shown);
- $("#list").innerHTML=part.length?part.map(([d,i])=>item(d,i)).join(""):`<div class="empty">No problems match. Try a different topic, or <b>post the first one</b>.</div>`;
- $("#more").style.display=all.length>shown?"":"none"}
-$("#chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}">${c}</button>`).join("");
-function setCat(c){cat=c;shown=6;$$(".chip").forEach(x=>x.setAttribute("aria-pressed",x.textContent===c));render()}
-$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(b)setCat(b.textContent)};
-$("#status").onchange=e=>{status=e.target.value;shown=6;render()};
-$("#more").onclick=()=>{shown+=6;render()};
-$("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();shown=6;render()};
+ const rows=visible(),part=rows.slice(0,shown);
+ $("#list").innerHTML=part.length?part.map(card).join(""):`<div class="empty"><b>No problems match.</b><br>${Object.keys(filters).length||term?"Try removing a filter or search term.":sort==="Saved"?"Tap the bookmark on a problem to save it here.":"Be the first to post one."}<div style="margin-top:14px"><button class="btn" id="resetAll">Show all problems</button></div></div>`;
+ $$("#list .pc").forEach((c,i)=>c.style.animationDelay=i*70+"ms");
+ $("#count").textContent=rows.length+(rows.length===1?" problem":" problems");
+ $("#more").style.display=rows.length>shown?"":"none";
+ /* sort tabs */
+ $("#tabs").innerHTML=SORTS.map(s=>`<button class="tab" role="tab" aria-selected="${s===sort}" data-sort="${s}">${s}${s==="Saved"&&bm.size?" ("+bm.size+")":""}</button>`).join("");
+ /* topics */
+ const list=moreTopics?CATS:CATS.slice(0,6);
+ $("#chips").innerHTML=`<button class="chip" aria-pressed="${!filters.category}" data-cat="">All topics</button>`+list.map(c=>`<button class="chip" aria-pressed="${filters.category===c}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")+`<button class="chip more-chip" id="moreTopics">${moreTopics?"Fewer":"More"}</button>`;
+ /* active filters */
+ const keys=Object.keys(filters);
+ $("#active").innerHTML=keys.length?keys.map(k=>`<button class="chip on" data-drop="${k}">${k==="days"?"Last "+filters[k]+" days":k==="location"?"Near "+esc(filters[k]):esc(filters[k])} <span aria-hidden="true">×</span><span class="sr">Remove filter</span></button>`).join("")+`<button class="linkbtn" id="clearAll">Clear all</button>`:"";
+ $("#fcount").textContent=keys.length?keys.length:"";
+ $("#fcount").hidden=!keys.length;
+ $("#clearSearch").hidden=!term;
+}
+function fill(){ /* autocomplete: categories and tags, like the live app */
+ const tags=[...new Set(DATA.flatMap(d=>d.tags))];
+ $("#hints").innerHTML=[...CATS,...tags].map(t=>`<option value="${esc(t)}">`).join("");
+}
+function setTerm(v,from){term=v.trim().toLowerCase();shown=6;if(from!=="q")$("#q").value=v;if(from!=="q2")$("#q2").value=v;render()}
+$("#q").oninput=e=>setTerm(e.target.value,"q");
+$("#q2").oninput=e=>setTerm(e.target.value,"q2");
+$("#clearSearch").onclick=()=>{setTerm("");$("#q2").focus()};
 const jump=()=>{if(location.hash==="#about")location.hash="#problems";else $("#problems").scrollIntoView({behavior:"smooth"})};
 $("#go").onclick=jump;$("#q").onkeydown=e=>{if(e.key==="Enter")jump()};
-$$("[data-topic]").forEach(b=>b.onclick=()=>{setCat(b.dataset.topic);jump()});
-$("#list").onclick=e=>{const b=e.target.closest("[data-bm]");if(b){const i=+b.dataset.bm;bm.has(i)?bm.delete(i):bm.add(i);render()}
- const h=e.target.closest("[data-help]");if(h&&!h.disabled){sent.add(+h.dataset.help);render()}};
-render();
+$$("[data-topic]").forEach(b=>b.onclick=()=>{filters.category=b.dataset.topic;shown=6;render();jump()});
+$("#problems").addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.sort){sort=t.dataset.sort;shown=6;render()}
+ else if(t.dataset.cat!==undefined&&t.classList.contains("chip")||t.classList.contains("linkbtn")&&t.dataset.cat){if(t.dataset.cat)filters.category=t.dataset.cat;else delete filters.category;shown=6;render()}
+ else if(t.dataset.tag){filters.tag=t.dataset.tag;shown=6;render()}
+ else if(t.dataset.drop){delete filters[t.dataset.drop];shown=6;render()}
+ else if(t.id==="clearAll"||t.id==="resetAll"){filters={};setTerm("");sort="Trending";render()}
+ else if(t.id==="moreTopics"){moreTopics=!moreTopics;render()}
+ else if(t.id==="more"){shown+=6;render()}
+ else if(t.dataset.bm){const i=+t.dataset.bm;bm.has(i)?bm.delete(i):bm.add(i);render()}
+ else if(t.dataset.help&&!t.disabled){sent.add(+t.dataset.help);render()}
+});
+
+/* ---------- filters dialog: Category, Status, Tag, Posted in the last, Location ---------- */
+const opt=(list,v,any)=>`<option value="">${any}</option>`+list.map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("");
+$("#filterBtn").onclick=()=>{
+ $("#fc").innerHTML=opt(CATS,filters.category,"Any category");
+ $("#fs").innerHTML=opt(STATUSES,filters.status,"Any status");
+ $("#ft").innerHTML=opt([...new Set(DATA.flatMap(d=>d.tags))].sort(),filters.tag,"Any tag");
+ $("#fd").innerHTML=[["","Any time"],["1","Last 24 hours"],["7","Last 7 days"],["30","Last 30 days"]].map(([v,t])=>`<option value="${v}" ${String(filters.days||"")===v?"selected":""}>${t}</option>`).join("");
+ $("#fl").value=filters.location||"";
+ $("#fdlg").showModal()};
+$("#fform").onsubmit=()=>{const a={category:$("#fc").value,status:$("#fs").value,tag:$("#ft").value,days:$("#fd").value,location:$("#fl").value.trim()};
+ filters=Object.fromEntries(Object.entries(a).filter(([,v])=>v));shown=6;render()};
+$("#fclear").onclick=e=>{e.preventDefault();filters={};$("#fdlg").close();render()};
+$("#randomBtn").onclick=()=>{const r=visible();if(!r.length)return;const [d]=r[Math.floor(Math.random()*r.length)];setTerm(d.t);filters={};sort="Trending";render()};
+
+/* ---------- post dialog ---------- */
+$("#f-cat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+$$("[data-post]").forEach(b=>b.onclick=()=>$("#dlg").showModal());
+$("#form").onsubmit=()=>{const t=$("#f-title").value.trim();if(!t)return;
+ const tags=$("#f-tags").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,5);
+ DATA.unshift({t,c:$("#f-cat").value,s:$("#f-status").value,tags,loc:$("#f-loc").value.trim()||"Remote",by:$("#f-anon").checked?"Anonymous":"You",days:0,face:0,cm:0,ex:$("#f-body").value||"Just posted."});
+ sent.clear();bm.clear();filters={};sort="Latest";setTerm("");fill();$("#form").reset();render();jump()};
+
+/* ---------- theme ---------- */
 const root=document.documentElement;
 $("#theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;root.dataset.theme=dark?"light":"dark"};
-$$("[data-post]").forEach(b=>b.onclick=()=>$("#dlg").showModal());
-$("#form").onsubmit=()=>{const t=$("#f-title").value.trim();if(t){DATA.unshift({t,c:$("#f-cat").value,s:"open",by:"You",d:"just now",h:0,cm:0,ex:$("#f-body").value||"Just posted."});sent.clear();bm.clear();$("#form").reset();setCat("All");status="all";$("#status").value="all";jump()}};
 
-/* Hero card stack: front card moves to the back every 4.5s. Pauses on hover or focus. */
-(function(){const el=$("#stack");const picks=[0,1,3].map(i=>DATA[i]);let front=0,t,paused=false;
- el.innerHTML=picks.map((d,i)=>`<article class="sc" data-pos="${i}"><div class="meta"><span>${d.c}</span><span class="state ${d.s}">${d.s==="open"?"Open":"Solved"}</span></div><h3>${d.t}</h3><p>${d.ex}</p><div class="meta"><span>${d.h} offered help</span><span>${d.cm} comments</span></div></article>`).join("")+`<div class="dots">${picks.map((_,i)=>`<button aria-label="Show example ${i+1}"></button>`).join("")}</div>`;
+/* ---------- hero card stack: the three most trending problems ---------- */
+(function(){const el=$("#stack");const picks=[...DATA].sort((a,b)=>score(b)-score(a)).slice(0,3);let front=0,t,paused=false;
+ el.innerHTML=picks.map((d,i)=>`<article class="sc" data-pos="${i}"><div class="meta"><span>${esc(d.c)}</span>${stateTag(d)}</div><h3>${esc(d.t)}</h3><p>${esc(d.ex)}</p><div class="meta"><span>${d.face} face this</span><span>${d.cm} comments</span></div></article>`).join("")+`<div class="dots">${picks.map((_,i)=>`<button aria-label="Show example ${i+1}"></button>`).join("")}</div>`;
  const cards=$$(".sc"),dots=$$(".dots button");
  function paint(){cards.forEach((c,i)=>c.dataset.pos=(i-front+3)%3);dots.forEach((d,i)=>d.setAttribute("aria-current",i===front))}
  paint();
- const mq=matchMedia("(prefers-reduced-motion:reduce)");
- function start(){clearInterval(t);if(mq.matches)return;t=setInterval(()=>{if(!paused){front=(front+1)%3;paint()}},4500)}
+ function start(){clearInterval(t);if(reduceMQ.matches)return;t=setInterval(()=>{if(!paused){front=(front+1)%3;paint()}},4500)}
  dots.forEach((d,i)=>d.onclick=()=>{front=i;paint();start()});
  el.addEventListener("mouseenter",()=>paused=true);el.addEventListener("mouseleave",()=>paused=false);
  el.addEventListener("focusin",()=>paused=true);el.addEventListener("focusout",()=>paused=false);start()})();
 
-/* Scroll reveal for sections below the fold. Anything already visible stays visible. */
+/* ---------- scroll reveal ---------- */
 const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rvIO.unobserve(e.target)}}),{threshold:.12});
-function reveal(root){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return $$(".rv").forEach(x=>x.classList.add("in"));
+function reveal(root){if(reduceMQ.matches)return $$(".rv").forEach(x=>x.classList.add("in"));
  $$(root+" .rv:not(.in)").forEach(el=>{const r=el.getBoundingClientRect();r.top>innerHeight*.95&&r.height?rvIO.observe(el):el.classList.add("in")})}
 $$(".steps .step").forEach((e,i)=>{e.classList.add("rv");e.style.transitionDelay=i*90+"ms"});
 $$(".vals .val,.who-list div").forEach((e,i)=>{e.classList.add("rv");e.style.transitionDelay=(i%4)*80+"ms"});
 
-/* Stagger problem cards each time the list renders */
-const _render=render;render=function(){_render();$$("#list .pc").forEach((c,i)=>c.style.animationDelay=i*70+"ms")};render();
-
-/* Two views, chosen by the page address: #about shows About, anything else shows Home */
+/* ---------- two views: #about shows About, anything else shows Home ---------- */
 function route(){const h=location.hash,about=h==="#about";
  $("#view-home").hidden=about;$("#view-about").hidden=!about;
  if(about)$("#nav-about").setAttribute("aria-current","page");else $("#nav-about").removeAttribute("aria-current");
  document.title=about?"About Unsolved":"Unsolved simple prototype";
  if(about)scrollTo(0,0);else if(h&&h.length>1){const t=document.getElementById(h.slice(1));t?t.scrollIntoView():scrollTo(0,0)}
  reveal(about?"#view-about":"#view-home")}
-addEventListener("hashchange",route);route();
+addEventListener("hashchange",route);
+fill();render();route();
 </script>
 </body>
 </html>
