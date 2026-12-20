@@ -8,8 +8,6 @@ const url =
 const apikey =
   process.env.SUPABASE_PUBLISHABLE_KEY ||
   "sb_publishable_DvPKH7IcM4gwigCQN9mHkQ_oPvxzhXa";
-const { randomUUID } = require("node:crypto");
-const pending = new Map();
 class AuthError extends Error {}
 const attempts = new Map();
 function limit(key, max) {
@@ -20,8 +18,7 @@ function limit(key, max) {
     throw new AuthError("Please wait a minute before trying again.");
 }
 setInterval(() => {
-  for (const map of [pending, attempts])
-    for (const [k, v] of map) if (v.end <= Date.now()) map.delete(k);
+  for (const [k, v] of attempts) if (v.end <= Date.now()) attempts.delete(k);
 }, 60000).unref();
 async function call(path, body, token) {
   const headers = { apikey, "Content-Type": "application/json" };
@@ -35,6 +32,10 @@ async function call(path, body, token) {
     signal: AbortSignal.timeout(12000),
     redirect: "error",
   });
+  if (r.status === 401 || (r.status === 403 && path === "/auth/v1/user"))
+    throw new AuthError(
+      "Your verification is no longer valid. Request a new code.",
+    );
   if (r.status === 429)
     throw new AuthError("Too many requests. Wait a minute and try again.");
   if (r.status === 409)
@@ -50,10 +51,15 @@ async function call(path, body, token) {
 module.exports = async function authenticate(a, req) {
   try {
     if (a.op === "onboard") {
-      const key = a.setupKey,
-        stage = pending.get(key);
-      if (!stage || stage.end <= Date.now())
-        throw new AuthError("Setup expired. Sign in again.");
+      // Revalidate directly with Supabase. No local pending-session lookup.
+      const token = a.verification;
+      if (typeof token !== "string" || !token)
+        throw new AuthError(
+          "This page is out of date. Reload it and request a new code.",
+        );
+      const verified = await call("/auth/v1/user", undefined, token);
+      if (!verified.id || !verified.email || !verified.email_confirmed_at)
+        throw new AuthError("Verify your email before continuing.");
       const name = String(a.name || "").trim(),
         username = String(a.handle || "")
           .trim()
@@ -62,13 +68,18 @@ module.exports = async function authenticate(a, req) {
         throw new AuthError(
           "Enter your name and a username with 3–25 letters, numbers or underscores.",
         );
-      const [profile] = await call(
-        "/rest/v1/profiles",
-        { id: stage.id, display_name: name, username },
-        stage.token,
-      );
-      pending.delete(key);
-      return { profile, email: stage.email };
+      const profile =
+        (await findProfile(verified.id, token)) ||
+        (
+          await call(
+            "/rest/v1/profiles",
+            { id: verified.id, display_name: name, username },
+            token,
+          )
+        )[0];
+      if (profile?.id !== verified.id)
+        throw new AuthError("Could not save the profile. Try again.");
+      return { profile, email: verified.email };
     }
     const email = String(a.email || "")
       .trim()
@@ -90,22 +101,9 @@ module.exports = async function authenticate(a, req) {
     });
     if (!user?.id || !access_token || user.email?.toLowerCase() !== email)
       throw new AuthError("Email verification failed.");
-    const [profile] = await call(
-      "/rest/v1/profiles?id=eq." +
-        encodeURIComponent(user.id) +
-        "&select=id,username,display_name,bio",
-      undefined,
-      access_token,
-    );
+    const profile = await findProfile(user.id, access_token);
     if (profile) return { profile, email };
-    const key = randomUUID();
-    pending.set(key, {
-      id: user.id,
-      email,
-      token: access_token,
-      end: Date.now() + 600000,
-    });
-    return { key };
+    return { setup: true, verification: access_token };
   } catch (e) {
     return {
       error:
@@ -115,3 +113,14 @@ module.exports = async function authenticate(a, req) {
     };
   }
 };
+
+async function findProfile(id, token) {
+  const [profile] = await call(
+    "/rest/v1/profiles?id=eq." +
+      encodeURIComponent(id) +
+      "&select=id,username,display_name,bio",
+    undefined,
+    token,
+  );
+  return profile;
+}

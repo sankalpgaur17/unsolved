@@ -207,7 +207,7 @@ async function enter(a) {
   const result = await api({ op: "login", ...a });
   if (result?.setup) {
     modal(
-      "Create your profile",
+      "Finish your profile",
       "<p>Your email is verified. These details will appear on your public profile.</p>" +
         field("name", "Display name", "", 'required maxlength="80"') +
         field(
@@ -216,8 +216,8 @@ async function enter(a) {
           "",
           'required pattern="[a-zA-Z0-9_]{3,25}" placeholder="3–25 letters, numbers or underscores"',
         ),
-      "Continue",
-      (b) => enter({ ...b, op: "onboard", setupKey: result.setupKey }),
+      "Save profile",
+      (b) => enter({ ...b, op: "onboard", verification: result.verification }),
     );
     return;
   }

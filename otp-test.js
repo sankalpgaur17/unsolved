@@ -22,6 +22,14 @@ const mock = http.createServer(async (req, res) => {
   }
   if (req.headers.authorization !== "Bearer private-test-token")
     res.statusCode = 403;
+  if (req.url === "/auth/v1/user")
+    return res.end(
+      JSON.stringify({
+        id: "u1",
+        email: "test@example.org",
+        email_confirmed_at: new Date().toISOString(),
+      }),
+    );
   if (req.url.includes("id=eq.u2"))
     return res.end(
       JSON.stringify([
@@ -35,15 +43,17 @@ const mock = http.createServer(async (req, res) => {
   res.end(JSON.stringify(profile ? [profile] : []));
 });
 mock.listen(0, "127.0.0.1", async () => {
-  const server = spawn(process.execPath, ["server.js"], {
-    env: {
-      ...process.env,
-      PORT: "3019",
-      DB: ":memory:",
-      DEMO_MODE: "0",
-      SUPABASE_URL: "http://127.0.0.1:" + mock.address().port,
-    },
-  });
+  const launch = () =>
+    spawn(process.execPath, ["server.js"], {
+      env: {
+        ...process.env,
+        PORT: "3019",
+        DB: ":memory:",
+        DEMO_MODE: "0",
+        SUPABASE_URL: "http://127.0.0.1:" + mock.address().port,
+      },
+    });
+  let server = launch();
   let browser;
   try {
     browser = await chromium.launch({
@@ -69,11 +79,35 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.waitForSelector('.error:text("Invalid")');
     await verify("012345");
     await page.fill("[name=name]", "Example");
+    // Lose all app memory and cookies between verification and profile creation.
+    const stopped = new Promise((resolve) => server.once("exit", resolve));
+    server.kill();
+    await stopped;
+    server = launch();
+    await page.context().clearCookies();
+    for (let i = 0; i < 50; i++) {
+      try {
+        await page.request.get("http://localhost:3019/");
+        break;
+      } catch {
+        await page.waitForTimeout(100);
+      }
+    }
+    const invalid = await page.request.post("http://localhost:3019/api", {
+      data: {
+        op: "onboard",
+        verification: "invalid",
+        name: "Fake",
+        handle: "fake",
+      },
+    });
+    assert.ok((await invalid.json()).error);
+    assert.equal(profile, undefined);
     await page.fill("[name=handle]", "taken");
-    await click("Continue");
+    await click("Save profile");
     await page.waitForSelector('.error:text("taken")');
     await page.fill("[name=handle]", "example");
-    await click("Continue");
+    await click("Save profile");
     await page.waitForSelector("[name=title]");
     await page.context().clearCookies();
     assert.equal(

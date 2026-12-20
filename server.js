@@ -163,6 +163,7 @@ http
     try {
       let path = req.url.split("?")[0];
       if (path != "/api") {
+        res.setHeader("Cache-Control", "no-cache");
         if (path == "/") path = "/index.html";
         check(/^\/[\w.-]+\.(html|js|css|jpg|woff2|svg)$/.test(path));
         res.setHeader(
@@ -203,9 +204,6 @@ http
       let auth;
       if (!demo && ["login", "onboard"].includes(a.op)) {
         auth = await authenticate(a, req);
-        if (auth.key) {
-          return res.end(JSON.stringify({ setup: true, setupKey: auth.key }));
-        }
         if (auth.sent)
           res.setHeader("Set-Cookie", cookie("unsolved_probe", "1", 1200));
         if (!auth.profile) return res.end(JSON.stringify(auth));
