@@ -159,7 +159,7 @@ mock.listen(0, "127.0.0.1", async () => {
       executablePath: "/usr/bin/chromium",
       args: ["--no-sandbox"],
     });
-    const page = await browser.newPage();
+    const page = await browser.newPage({ baseURL: "http://127.0.0.1:3019" });
     page.setDefaultTimeout(5000);
     const click = (t) =>
       page.getByRole("button", { name: t, exact: true }).click();
@@ -215,6 +215,7 @@ mock.listen(0, "127.0.0.1", async () => {
       true,
     );
     await page.reload();
+    await page.waitForSelector("#feedback:enabled");
     await click("Dashboard");
     await click("Sign out");
     await page.waitForSelector('button:text("Sign in")');
@@ -242,6 +243,7 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.waitForSelector("h2 a:text('Community test')");
     assert.equal(tables.problems[0].author_id, "u2");
     await page.reload();
+    await page.waitForSelector("#feedback:enabled");
     await page.waitForSelector("h2 a:text('Community test')");
     assert.equal(await page.evaluate(() => d.posts[0].person), null);
     await page.evaluate(() => react(d.posts[0].id, "save", false));
@@ -262,7 +264,7 @@ mock.listen(0, "127.0.0.1", async () => {
       sessionStorage.setItem("unsolved-session", "private-test-token"),
     );
     await sender.goto("http://127.0.0.1:3019");
-    await sender.waitForSelector("#list h2 a");
+    await sender.waitForSelector("#list .pc-side");
     const postId = tables.problems[0].id;
     const path = "/problems/" + postId;
     const html = await (await page.request.get(path)).text();
@@ -279,13 +281,14 @@ mock.listen(0, "127.0.0.1", async () => {
     await sender.evaluate((id) => api({ op: "request", id }), postId);
     assert.equal(await sender.evaluate(() => d.requests[0].person), null);
     await page.reload();
+    await page.waitForSelector("#feedback:enabled");
     await click("Connections");
     await click("Accept");
     await page.waitForSelector("text=Received · Accepted");
     assert.equal(tables.connection_requests[0].status, "accepted");
     assert.equal(await page.evaluate(() => d.self.notes[0].id), postId);
     await sender.reload();
-    await sender.waitForSelector("#list h2 a");
+    await sender.waitForSelector("#list .pc-side");
     assert.equal(await sender.evaluate(() => d.requests[0].person), null);
     await page.evaluate(() =>
       api({
@@ -321,6 +324,7 @@ mock.listen(0, "127.0.0.1", async () => {
     await click("Delete problem");
     await page.waitForSelector("text=Problem deleted");
     await page.reload();
+    await page.waitForSelector("#feedback:enabled");
     await page.waitForSelector(".welcome");
     assert.equal(tables.problems.length, 0);
     assert.equal((await page.request.get(path)).status(), 404);

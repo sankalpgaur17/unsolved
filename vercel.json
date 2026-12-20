@@ -1,1 +1,6 @@
-{"framework":"nextjs"}
+{
+  "framework": "nextjs",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next"
+}
