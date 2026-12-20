@@ -1,3 +1,7 @@
+// Honor the cloud runtime HTTPS proxy for Supabase fetch calls (Node 24).
+if (process.env.HTTPS_PROXY || process.env.https_proxy) {
+  require("node:http").setGlobalProxyFromEnv();
+}
 // Use only the public project key. Profile writes run as the verified user.
 const url =
   process.env.SUPABASE_URL || "https://dtuveoddryssrgqgobry.supabase.co";
