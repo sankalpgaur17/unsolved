@@ -3,6 +3,26 @@ const { chromium } = require("playwright"),
   { spawn } = require("node:child_process"),
   assert = require("node:assert/strict");
 let profile;
+const category = { id: crypto.randomUUID(), name: "Education" };
+const existing = {
+  id: "u2",
+  display_name: "Returning User",
+  username: "returning",
+};
+const tables = {
+  problems: [],
+  comments: [],
+  problem_bookmarks: [],
+  problem_followers: [],
+  problem_reactions: [],
+  connection_requests: [],
+  notifications: [],
+  user_badges: [],
+  badges: [],
+  profile_contacts: [],
+  notification_preferences: [],
+};
+
 const mock = http.createServer(async (req, res) => {
   let raw = "";
   for await (const c of req) raw += c;
@@ -16,26 +36,94 @@ const mock = http.createServer(async (req, res) => {
           email: body.email,
           id: body.email.startsWith("returning") ? "u2" : "u1",
         },
-        access_token: "private-test-token",
+        access_token: body.email.startsWith("returning")
+          ? "returning-token"
+          : "private-test-token",
       }),
     );
   }
-  if (req.headers.authorization !== "Bearer private-test-token")
+  const url = new URL(req.url, "http://localhost");
+  const table = url.pathname.split("/").pop();
+  const send = (x) => res.end(JSON.stringify(x));
+  const user =
+    req.headers.authorization === "Bearer private-test-token"
+      ? "u1"
+      : req.headers.authorization === "Bearer returning-token"
+        ? "u2"
+        : null;
+  if (table === "categories") return send([category]);
+  if (table === "profiles" && req.method === "PATCH") {
+    Object.assign(existing, body);
+    return res.end();
+  }
+  if (table === "profiles" && req.method === "GET")
+    return send(
+      [existing, profile].filter(
+        (p) =>
+          p &&
+          (!url.searchParams.has("id") ||
+            url.searchParams.get("id") === "eq." + p.id),
+      ),
+    );
+  if (table === "published_problems")
+    return send(
+      tables.problems
+        .filter((p) => !p.is_draft)
+        .map((p) => ({ ...p, author_id: p.is_anonymous ? null : p.author_id })),
+    );
+  if (table === "published_comments") return send(tables.comments);
+  if (table === "problem_reaction_counts") return send([]);
+  if (["badges", "user_badges"].includes(table)) return send(tables[table]);
+  if (!user) {
     res.statusCode = 403;
-  if (req.url === "/auth/v1/user")
-    return res.end(
-      JSON.stringify({
-        id: "u1",
-        email: "test@example.org",
-        email_confirmed_at: new Date().toISOString(),
-      }),
+    return send({});
+  }
+  if (table === "user")
+    return send({
+      id: user,
+      email: "test@example.org",
+      email_confirmed_at: new Date().toISOString(),
+    });
+  if (table === "is_admin") return send(false);
+  if (tables[table]) {
+    let rows = tables[table];
+    if (req.method === "POST") {
+      if (table === "connection_requests") {
+        tables.notifications.push({
+          id: crypto.randomUUID(),
+          user_id: "u2",
+          problem_id: body.problem_id,
+          message: "Someone has a solution",
+        });
+      }
+      rows.push({
+        ...body,
+        id: crypto.randomUUID(),
+        created_at: new Date().toISOString(),
+        status: body.status || "pending",
+      });
+      return res.end();
+    }
+    const matches = (x) =>
+      [...url.searchParams].every(
+        ([k, v]) => !v.startsWith("eq.") || String(x[k]) === v.slice(3),
+      );
+    if (req.method === "DELETE") {
+      tables[table] = rows.filter((x) => !matches(x));
+      return res.end();
+    }
+    if (req.method === "PATCH") {
+      rows.filter(matches).forEach((x) => Object.assign(x, body));
+      return res.end();
+    }
+    return send(
+      rows.filter(matches).filter((x) => !x.user_id || x.user_id === user),
     );
-  if (req.url.includes("id=eq.u2"))
-    return res.end(
-      JSON.stringify([
-        { id: "u2", display_name: "Returning User", username: "returning" },
-      ]),
-    );
+  }
+  if (table !== "profiles") {
+    res.statusCode = 404;
+    return send({});
+  }
   if (req.method === "POST") {
     if (body.username === "taken") res.statusCode = 409;
     else profile = body;
@@ -132,7 +220,64 @@ mock.listen(0, "127.0.0.1", async () => {
       await page.evaluate(() => sessionStorage.getItem("unsolved-session")),
       null,
     );
-    console.log("OTP flow passed");
+    await page.keyboard.press("Escape");
+    await click("Post a problem");
+    await page.fill("[name=title]", "Community test");
+    await page.fill("textarea", "Sample description");
+    await page.selectOption("[name=category]", "Education");
+    await page.check("[name=anon]");
+    await click("Publish");
+    await page.waitForSelector("h2 a:text('Community test')");
+    assert.equal(tables.problems[0].author_id, "u2");
+    await page.reload();
+    await page.waitForSelector("h2 a:text('Community test')");
+    assert.equal(await page.evaluate(() => d.posts[0].person), null);
+    await page.evaluate(() => react(d.posts[0].id, "save", false));
+    assert.equal(tables.problem_bookmarks.length, 1);
+    await page.evaluate(() => react(d.posts[0].id, "save", false));
+    assert.equal(tables.problem_bookmarks.length, 0);
+    await page.evaluate(() => react(d.posts[0].id, "follow", false));
+    await page.evaluate(() => react(d.posts[0].id, "urgent", false));
+    assert.equal(tables.problem_followers.length, 1);
+    assert.equal(tables.problem_reactions[0].reaction_type, "needs_attention");
+    await page.evaluate(() =>
+      api({ op: "comment", id: d.posts[0].id, text: "First reply" }),
+    );
+    assert.equal(tables.comments[0].content, "First reply");
+    const sender = await browser.newPage();
+    sender.setDefaultTimeout(6000);
+    await sender.addInitScript(() =>
+      sessionStorage.setItem("unsolved-session", "private-test-token"),
+    );
+    await sender.goto("http://localhost:3019");
+    await sender.waitForSelector("h2 a");
+    const postId = tables.problems[0].id;
+    await sender.evaluate((id) => api({ op: "request", id }), postId);
+    assert.equal(await sender.evaluate(() => d.requests[0].person), null);
+    await page.reload();
+    await click("Connections");
+    await click("Accept");
+    await page.waitForSelector("text=Received · Accepted");
+    assert.equal(tables.connection_requests[0].status, "accepted");
+    assert.equal(await page.evaluate(() => d.self.notes[0].id), postId);
+    await sender.reload();
+    await sender.waitForSelector("h2 a");
+    assert.equal(await sender.evaluate(() => d.requests[0].person), null);
+    await page.evaluate(() =>
+      api({
+        op: "profile",
+        name: "Updated",
+        Email: "test@example.org",
+        Emaillevel: 3,
+        accepted: true,
+      }),
+    );
+    assert.equal(tables.profile_contacts[0].visibility, "connections_only");
+    assert.equal(
+      tables.notification_preferences[0].email_connection_accepted,
+      true,
+    );
+    console.log("OTP and Supabase community flow passed");
   } finally {
     await browser?.close();
     server.kill();

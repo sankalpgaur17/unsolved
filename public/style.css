@@ -600,3 +600,7 @@ output {
     font-size: 3.2vw;
   }
 }
+.welcome {text-align:center;padding:48px 8%}
+.welcome>svg{width:40px;height:40px;color:var(--wine)}
+.welcome p{max-width:430px;margin:12px auto 24px}
+.box:has(.row:empty){display:none}

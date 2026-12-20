@@ -134,11 +134,16 @@ async function api(a = {}) {
       body: JSON.stringify(a),
     }),
     v = await r.json();
+  if (v.error === "Please sign in again to continue.") {
+    toast(v.error);
+    setTimeout(() => login(), 0);
+    throw new Error(v.error);
+  }
   if (v.error) {
     toast(v.error);
     throw Error(v.error);
   }
-  if (v.sent || v.setup) return v;
+  if (v.visible || v.sent || v.setup) return v;
   if (v.tabSession || !v.self || a.op === "login" || a.op === "onboard") {
     tabSession = v.tabSession;
     delete v.tabSession;
@@ -146,6 +151,15 @@ async function api(a = {}) {
       if (tabSession) sessionStorage.setItem("unsolved-session", tabSession);
       else sessionStorage.removeItem("unsolved-session");
     } catch {}
+  }
+  if (v.categories?.length) {
+    const order = cats.slice(0, 8);
+    cats.splice(
+      0,
+      cats.length,
+      ...order.filter((c) => v.categories.includes(c)),
+      ...v.categories.filter((c) => !order.includes(c)),
+    );
   }
   d = v;
   draw();
@@ -230,13 +244,20 @@ const avatar = (x) =>
       : `<span class="avatar">${x ? esc(x.name[0]) : icon("ghost")}</span>`,
   person = (x, label = "Anonymous") =>
     x
-      ? btn("", avatar(x) + esc(x.name), `profile(${x.i})`, "person")
+      ? btn(
+          "",
+          avatar(x) + esc(x.name),
+          `profile(${JSON.stringify(x.i)})`,
+          "person",
+        )
       : `<span class="row">${avatar(null)}${label}</span>`;
-function profile(i) {
+async function profile(i) {
   let x = [
     ...d.posts.flatMap((p) => [p.person, ...p.comments.map((c) => c.person)]),
     ...d.requests.map((r) => r.person),
   ].find((x) => x?.i === i);
+  if (!d.demo)
+    x = { ...x, contacts: (await api({ op: "contacts", id: i })).visible };
   modal(
     x.name,
     avatar(x) +
@@ -252,6 +273,7 @@ function profile(i) {
             : "",
         )
         .join("") +
+      (x.badges || []).map((b) => btn("award", esc(b), "", "active")).join("") +
       "<h3>Public problems</h3>" +
       links(d.posts.filter((p) => p.person?.i === i && !p.draft)),
   );
@@ -274,7 +296,13 @@ function draw() {
     btn("users-round", "<span>Connections</span>", "gate(connections)") +
     space +
     btn("plus", "Post a problem", "gate(()=>edit())", "primary") +
-    btn("bell", "", "gate(notes)", "", "Notifications") +
+    btn(
+      "bell",
+      d.self?.notes.some((n) => n.unread) ? "•" : "",
+      "gate(notes)",
+      "",
+      "Notifications",
+    ) +
     (d.self
       ? btn("", avatar(d.self), "dashboard()", "", "Dashboard")
       : btn("", "Sign in", "login()", "outline"));
@@ -357,17 +385,23 @@ function draw() {
         btn("", "Clear all", "filters={};draw()") +
         "</div><br>"
       : "") +
-    (rows.map((p) => card(p)).join("") ||
-      "<article><h3>No problems here yet</h3>" +
-        btn("compass", "Explore all problems", "reset()") +
-        "</article>");
+    (!pub.length && mode !== "Saved" && !q && !Object.keys(filters).length
+      ? '<article class="welcome">' +
+        icon("lightbulb") +
+        "<h2>What problem keeps coming up?</h2><p>Describe what happened, who it affects and what you’ve tried. You can share it anonymously.</p>" +
+        btn("plus", "Share the first problem", "gate(()=>edit())", "primary") +
+        "</article>"
+      : rows.map((p) => card(p)).join("") ||
+        "<article><h3>No problems here yet</h3>" +
+          btn("compass", "Explore all problems", "reset()") +
+          "</article>");
   $("aside").innerHTML =
     '<div class="box"><h3>Browse categories</h3>' +
     cats
       .slice(0, expanded ? 24 : 7)
       .map(
         (c, i) =>
-          `<div style="${color(c)}">${btn(symbols[i] || "shapes", esc(c), `category('${c}')`, "cat " + active(filters.category === c))}</div>`,
+          `<div style="${color(c)}">${btn(symbols[i] || "shapes", esc(c), `category(${JSON.stringify(c)})`, "cat " + active(filters.category === c))}</div>`,
       )
       .join("") +
     btn(
@@ -406,6 +440,7 @@ function category(c) {
 function randomPost() {
   let l = d.posts.filter((p) => !p.draft);
   if (l.length) detail(l[Math.floor(Math.random() * l.length)].id);
+  else toast("No published problems yet.");
 }
 function filterBox() {
   modal(
@@ -425,7 +460,9 @@ function filterBox() {
         filters.days,
       ) +
       field("location", "Location", filters.location) +
-      check("empty", "Without solution requests", filters.empty) +
+      (d.demo
+        ? check("empty", "Without solution requests", filters.empty)
+        : "") +
       btn("", "Clear all", "filters={};closeBox();draw()"),
     "Apply filters",
     (a) => {
@@ -466,7 +503,7 @@ async function share(id) {
   }
 }
 async function react(id, kind, full) {
-  await api({ op: "react", id, kind });
+  await api({ op: "react", id, kind, remove: post(id)?.active.includes(kind) });
   if (full) detail(id);
 }
 function options(id) {
@@ -620,7 +657,7 @@ function connections() {
     d.requests
       .map(
         (r) =>
-          `<div class="item">${r.incoming ? "Received" : "Sent"} · ${r.state}<h3>${esc(post(r.post).title)}</h3>${r.person ? person(r.person) : ""}${r.incoming && r.state === "Pending" ? "<p>Accepting reveals your profile and connection-visible contact details to this person, even for an anonymous post.</p>" + btn("check", "Accept", `decide('${r.id}',true)`, "primary") + btn("x", "Decline", `decide('${r.id}',false)`) : ""}${r.state === "Accepted" ? "<p>Open their profile for available contact methods.</p>" : ""}</div>`,
+          `<div class="item">${r.incoming ? "Received" : "Sent"} · ${r.state}<h3>${esc(post(r.post)?.title || "Unavailable problem")}</h3>${r.person ? person(r.person) : ""}${r.incoming && r.state === "Pending" ? "<p>Accepting shares connection-only contact methods on your profile. For anonymous posts, contact the requester yourself to keep your name off the post.</p>" + btn("check", "Accept", `decide('${r.id}',true)`, "primary") + btn("x", "Decline", `decide('${r.id}',false)`) : ""}${r.state === "Accepted" ? (r.person ? "<p>Open their profile for available contact methods.</p>" : "<p>The author can contact you through your profile. Their identity stays private.</p>") : ""}</div>`,
       )
       .join("") ||
       "<p>No requests yet. Choose “I have a solution” on a problem to connect with its author.</p>",
@@ -636,17 +673,20 @@ async function decide(request, accept) {
   connections();
 }
 function notes() {
+  if (!d.demo && d.self.notes.some((n) => n.unread)) api({ op: "read" });
   modal(
     "Notifications",
     d.self.notes
       .map((n) =>
         btn(
           "bell",
-          esc(n.text + " · " + n.title),
-          d.requests.some((r) => r.post === n.id) &&
-            /solution|accepted/.test(n.text)
-            ? "connections()"
-            : `detail('${n.id}')`,
+          esc(n.text + (n.title ? " · " + n.title : "")),
+          !n.id
+            ? "dashboard()"
+            : d.requests.some((r) => r.post === n.id) &&
+                /solution|accepted/.test(n.text)
+              ? "connections()"
+              : `detail('${n.id}')`,
           "cat",
         ),
       )
@@ -686,47 +726,38 @@ function dashboard() {
       "<h3>Following</h3>" +
       links(d.posts.filter((p) => p.active.includes("follow"))) +
       "<h3>My badges</h3>" +
-      [
-        [
-          mine.length,
-          [1, 5, 10, 25, 50, 100, 500],
-          [
-            "First Step",
-            "Observer",
-            "Explorer",
-            "Investigator",
-            "Problem Hunter",
-            "Visionary",
-            "Legend",
-          ],
-        ],
-        [
-          comments,
-          [1, 25, 100, 500],
-          [
-            "Conversation Starter",
-            "Active Voice",
-            "Community Builder",
-            "Distinguished Contributor",
-          ],
-        ],
-        [
-          Math.max(0, ...mine.map((p) => p.score + p.counts.face)),
-          [10, 100, 1000],
-          ["Relatable", "Crowd Resonance", "Widespread Impact"],
-        ],
-      ]
-        .map(([n, limits, names]) =>
-          limits
-            .map((v, i) =>
-              n >= v
-                ? btn("award", names[i], "", "active")
-                : !i || limits[i - 1] <= n
-                  ? "<p>" + names[i] + " · " + n + " / " + v + "</p>"
-                  : "",
-            )
-            .join(""),
+      (d.self.badges || [])
+        .map(
+          (n) =>
+            '<span class="active tag">' + icon("award") + esc(n) + "</span> ",
         )
+        .join("") +
+      (
+        d.milestones || [
+          { name: "First Step", threshold: 1, category: "contributor" },
+        ]
+      )
+        .filter(
+          (b) => b.category !== "special" && !d.self.badges?.includes(b.name),
+        )
+        .filter(
+          (b, i, all) => all.findIndex((x) => x.category === b.category) === i,
+        )
+        .map((b) => {
+          const n =
+            b.category === "contributor"
+              ? mine.length
+              : b.category === "community"
+                ? comments
+                : Math.max(
+                    0,
+                    ...mine.map(
+                      (p) =>
+                        p.counts.face - (p.active.includes("face") ? 1 : 0),
+                    ),
+                  );
+          return "<p>" + esc(b.name) + " · " + n + " / " + b.threshold + "</p>";
+        })
         .join("") +
       (d.reports || [])
         .map(
@@ -734,7 +765,11 @@ function dashboard() {
             '<div class="item">' +
             esc(r.reason + " · " + (post(r.post)?.title || "Removed")) +
             btn("check", "Dismiss", `review('${r.id}',false)`) +
-            btn("trash", "Remove", `review('${r.id}',true)`) +
+            btn(
+              d.demo ? "trash" : "check",
+              d.demo ? "Remove" : "Mark reviewed",
+              `review('${r.id}',true)`,
+            ) +
             "</div>",
         )
         .join(""),
@@ -773,7 +808,7 @@ function settings() {
             ),
         )
         .join("") +
-      "<h3>Optional email notifications</h3>" +
+      "<h3>Email preferences</h3><p>Preferences are saved. Connection emails are not active yet.</p>" +
       check(
         "incoming",
         "Someone has a solution",
@@ -801,6 +836,14 @@ onkeydown = (e) => {
     $("#query").focus();
   }
 };
-api().then(() => {
-  if (location.hash) detail(location.hash.slice(1));
-});
+$("#list").innerHTML = "<article>Loading community…</article>";
+api()
+  .then(() => {
+    if (location.hash) detail(location.hash.slice(1));
+  })
+  .catch(() => {
+    $("#list").innerHTML =
+      "<article>Could not load problems. " +
+      btn("rotate-cw", "Retry", "location.reload()") +
+      "</article>";
+  });

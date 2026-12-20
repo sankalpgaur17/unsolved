@@ -79,7 +79,7 @@ module.exports = async function authenticate(a, req) {
         )[0];
       if (profile?.id !== verified.id)
         throw new AuthError("Could not save the profile. Try again.");
-      return { profile, email: verified.email };
+      return { profile, token };
     }
     const email = String(a.email || "")
       .trim()
@@ -102,7 +102,7 @@ module.exports = async function authenticate(a, req) {
     if (!user?.id || !access_token || user.email?.toLowerCase() !== email)
       throw new AuthError("Email verification failed.");
     const profile = await findProfile(user.id, access_token);
-    if (profile) return { profile, email };
+    if (profile) return { profile, token: access_token };
     return { setup: true, verification: access_token };
   } catch (e) {
     return {
@@ -124,3 +124,5 @@ async function findProfile(id, token) {
   );
   return profile;
 }
+
+module.exports.config = { url, apikey };
