@@ -22,6 +22,22 @@ const assert = require("node:assert/strict");
         await p.screenshot({ path: "/tmp/unsolved-" + width + ".png" });
     }
     await p.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await p.locator("input[list], datalist").count(), 0);
+    // Simulate a new community without writing fixtures to the database.
+    await p.evaluate(() => {
+      window.allPosts = d;
+      d = { ...d, posts: d.posts.slice(0, 1) };
+      draw();
+    });
+    assert.equal(await p.locator(".sc.example").count(), 2);
+    assert.equal(await p.locator("#list .pc").count(), 1);
+    await p.click(".dots button:nth-child(2)");
+    await p.waitForSelector('.sc.example[data-pos="0"]:not([inert])');
+    await p.evaluate(() => {
+      d = window.allPosts;
+      delete window.allPosts;
+      draw();
+    });
     await p.fill("#q", "pharmacy");
     assert.equal(await p.inputValue("#query"), "pharmacy");
     await p.click("#go");

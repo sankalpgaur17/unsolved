@@ -368,11 +368,7 @@ function draw() {
   $("#q").value = $("#query").value;
   $("#clearSearch").hidden = !$("#query").value;
   const q = $("#query").value.toLowerCase().trim().replace(/^#/, "");
-  const pub = d.posts.filter((p) => !p.draft),
-    tags = [...new Set(pub.flatMap((p) => p.tags))];
-  $("#hints").innerHTML = [...cats, ...tags]
-    .map((t) => '<option value="' + esc(t) + '">')
-    .join("");
+  const pub = d.posts.filter((p) => !p.draft);
   let rows = pub.filter(
     (p) =>
       (!q ||
@@ -675,9 +671,11 @@ function edit(id) {
           ? "<p>Anonymous post</p>"
           : ""
         : check("anon", "Post anonymously")) +
-      (!id || p.draft ? btn("file", "Save draft", "saveDraft()") : "") +
-      (id ? btn("trash", "Delete", `removePost('${id}')`) : "") +
-      '<details id="preview"><summary>Live preview</summary><article></article></details><small id="autosave"></small>',
+      '<details id="preview"><summary>Live preview</summary><article></article></details><small id="autosave"></small>' +
+      (!id || p.draft
+        ? btn("file", "Save draft", "saveDraft()", "outline")
+        : "") +
+      (id ? btn("trash", "Delete", `removePost('${id}')`) : ""),
     "Publish",
     async (a) => {
       await api({ ...a, id, op: "post" });

@@ -556,11 +556,13 @@ dialog::backdrop {
   max-width: 460px;
   width: 100%;
   margin-left: auto;
+}
+.sc:not([data-pos="0"]) {
   animation: float 7s ease-in-out infinite;
 }
 @keyframes float {
   50% {
-    transform: translateY(-8px);
+    translate: 0 -5px;
   }
 }
 .sc {
@@ -656,7 +658,7 @@ dialog::backdrop {
     box-shadow 0.25s;
 }
 .pc:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow: 0 10px 26px rgba(20, 24, 31, 0.08);
 }
 .rv {
@@ -1018,7 +1020,7 @@ button:hover:not(:disabled),
   color: var(--accent);
 }
 button:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.975);
 }
 button.primary,
 button.btn-primary,
@@ -1031,7 +1033,7 @@ button.btn-primary,
 button:is(.primary, .btn-primary):hover:not(:disabled) {
   background: var(--accent);
   color: var(--accent-ink);
-  filter: brightness(1.12);
+  filter: none;
 }
 .outline,
 #chips button {
@@ -1099,9 +1101,9 @@ button:is(.primary, .btn-primary):hover:not(:disabled) {
 .sc {
   height: 321px;
 }
-.stack:hover,
-.stack:focus-within,
-.stack.paused {
+.stack:hover .sc,
+.stack:focus-within .sc,
+.stack.paused .sc {
   animation-play-state: paused;
 }
 .stack.vacant {
@@ -1127,9 +1129,14 @@ button:is(.primary, .btn-primary):hover:not(:disabled) {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--edge);
+  background: color-mix(in srgb, var(--muted) 48%, var(--bg));
+  transition:
+    width 0.22s ease,
+    background-color 0.2s;
+  border-radius: 8px;
 }
-.dots button[aria-current="true"]:after {
+.dots button:not(#pause)[aria-current="true"]:after {
+  width: 22px;
   background: var(--accent) !important;
 }
 #pause svg {
@@ -1165,7 +1172,7 @@ button:is(.primary, .btn-primary):hover:not(:disabled) {
   gap: 6px;
 }
 .pc .stats button {
-  padding: 0 3px;
+  padding: 0 5px;
   font-size: 14px;
 }
 .pc button:has(svg:only-child):not(.stats button, .person) {
@@ -1380,7 +1387,7 @@ button.primary[aria-busy]::after {
   }
   .acts,
   #account {
-    gap: 2px;
+    gap: 4px;
   }
 }
 @media (max-width: 680px) {
@@ -1514,7 +1521,7 @@ button.primary[aria-busy]::after {
   overflow-wrap: anywhere;
 }
 .pc .meta:first-child button:last-child {
-  margin-right: -6px;
+  justify-self: end;
 }
 .pc .meta:first-child .linkbtn {
   min-width: 0;
@@ -1619,7 +1626,10 @@ body {
     display: none;
   }
   .hero .quick {
-    gap: 0 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+    margin-top: 12px;
   }
   .facts {
     gap: 0 14px;
@@ -1627,4 +1637,280 @@ body {
   .hero .search input {
     font-size: 16px;
   }
+}
+
+/* Align action rows, keeping hit areas fixed as the icons change. */
+:root {
+  --tint: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  --line: color-mix(in srgb, var(--accent) 42%, var(--edge));
+}
+.sc.example {
+  cursor: default;
+}
+.sc.example .state {
+  background: var(--tint);
+  border-color: transparent;
+}
+.sc.example .meta:last-child {
+  margin-top: auto;
+}
+.sc.example p {
+  -webkit-line-clamp: 4;
+}
+.dots {
+  align-items: center;
+  bottom: -28px;
+  z-index: 4;
+}
+.dots button {
+  flex: none;
+}
+.dots button#pause {
+  margin-left: 6px;
+  color: var(--muted);
+}
+.stack {
+  margin-bottom: 16px;
+}
+.find,
+.toolbar,
+.pc-side,
+.acts {
+  gap: 12px;
+}
+#account {
+  gap: 6px;
+}
+#account button:has(svg),
+.pc-side button:not(:first-child),
+#theme,
+.pc .meta:first-child button:last-child {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+}
+#account .outline {
+  padding-inline: 15px;
+  white-space: nowrap;
+}
+.pc-side button:first-child {
+  min-height: 44px;
+  padding-inline: 10px;
+}
+.pc-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  gap: 10px;
+}
+.pc .stats {
+  gap: 4px;
+  margin-inline: -5px;
+}
+.pc .stats button {
+  gap: 6px;
+}
+.pc .stats svg {
+  width: 17px;
+  height: 17px;
+}
+#panel form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#panel form > :not(button),
+#panel form > button.cat {
+  width: 100%;
+  min-width: 0;
+}
+#panel form > label {
+  margin: 4px 0;
+}
+#panel form > .error:empty,
+#panel #autosave:empty {
+  display: none;
+}
+#panel form > button {
+  margin: 0 !important;
+}
+#panel form > .primary:last-child {
+  margin-left: auto !important;
+}
+#panel > .row {
+  gap: 12px;
+}
+#panel .actions {
+  gap: 6px;
+}
+#panel .actions button {
+  padding-inline: 8px;
+}
+#panel input[type="checkbox"] {
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+  margin: 0 6px 0 0;
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search input#q::-webkit-search-cancel-button {
+  display: block;
+}
+.search .x {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin-right: -8px;
+}
+#chips,
+.chips {
+  gap: 8px;
+}
+button,
+.btn,
+.links a {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.2s ease,
+    transform 0.14s ease;
+}
+button svg {
+  pointer-events: none;
+}
+button:focus-visible,
+.links a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled),
+  .links a:hover,
+  .dots button:hover:not(:disabled),
+  #pause:hover {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  :is(.outline, .btn, #chips button):hover:not(:disabled) {
+    border-color: var(--line);
+  }
+  button:is(.primary, .btn-primary):hover:not(:disabled),
+  #chips button.active:hover {
+    background: color-mix(in srgb, var(--accent) 87%, var(--ink));
+    color: var(--accent-ink);
+    box-shadow: 0 3px 9px #102c481f;
+  }
+  .pc:has(button:hover),
+  .pc:has(button:focus-visible) {
+    transform: none;
+    box-shadow: none;
+  }
+  .pc h2 a:hover,
+  .sc h3 a:hover {
+    color: var(--accent);
+  }
+  .dots button:not(#pause):hover:after {
+    background: var(--accent);
+  }
+}
+@media (max-width: 1040px) {
+  .acts,
+  #account {
+    gap: 4px;
+  }
+  #account .outline {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 680px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .toolbar .search {
+    grid-column: 1/-1;
+  }
+  .toolbar .btn {
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+  .nav {
+    gap: 4px;
+  }
+  .acts {
+    gap: 6px;
+  }
+  #account {
+    gap: 2px;
+  }
+  #account .outline {
+    padding-inline: 7px;
+  }
+  .find {
+    gap: 8px;
+  }
+  .find #go {
+    padding-inline: 14px;
+  }
+  #chips button {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .pc .stats button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .nav .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .nav .brand svg {
+    width: 32px;
+  }
+  .nav {
+    padding-inline: 12px;
+  }
+  .acts,
+  #account {
+    gap: 5px;
+  }
+}
+@media (max-width: 350px) {
+  .acts,
+  #account {
+    gap: 2px;
+  }
+  .nav {
+    padding-inline: 6px;
+  }
+  .sc.example {
+    padding: 16px;
+  }
+  .sc.example h3 {
+    font-size: 19px;
+  }
+}
+@media (min-width: 381px) and (max-width: 425px) {
+  .nav .brand {
+    font-size: 17px;
+  }
+  .nav {
+    padding-inline: 8px;
+  }
+  .nav .acts {
+    gap: 4px;
+  }
+}
+#panel form:has(#preview) #autosave:not(:empty) {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+#panel form:has(#preview) button[aria-label="Delete"] {
+  color: light-dark(#a82b35, #ffabb0);
 }

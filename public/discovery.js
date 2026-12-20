@@ -34,6 +34,32 @@ function tile(p, index) {
  <div class="meta sub2">${person(p.person)} · ${age(p)} ${esc(p.location)}</div></div>
  <div class="pc-side">${help}${btn("share-2", "", `share('${p.id}')`, "outline", "Share link")}${btn("bookmark", "", reactTo("save"), "outline " + active(p.active.includes("save")), "Save problem")}</div></article>`;
 }
+// Examples belong to the carousel only. They never become community posts.
+const examples = [
+  {
+    category: "Education",
+    title: "Finding a quiet place to study after class",
+    body: "Our library fills up by noon. I spend my break walking between buildings looking for an empty desk.",
+  },
+  {
+    category: "Environment",
+    title: "Leftover food goes to waste after events",
+    body: "We often have meals left after campus events. By the time we find a group that can collect them, the kitchen has closed.",
+  },
+  {
+    category: "Transportation",
+    title: "The last bus leaves before my shift ends",
+    body: "My shift ends at 10 pm. The last bus leaves ten minutes earlier, and sharing a ride home takes a lot of coordination.",
+  },
+];
+function slide(p, i) {
+  if (examples.includes(p))
+    return `<article class="sc example" data-pos="${i}">
+ <div class="meta">${esc(p.category)}<span class="state open">Example</span></div>
+ <h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
+ <div class="meta">${btn("plus", "Share your problem", "gate(()=>edit())", "outline")}</div></article>`;
+  return `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} ${state(p)}</div><h3><a href="#problem/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`;
+}
 function discovery(pub, rows) {
   const key = JSON.stringify([filters, mode, $("#query").value]);
   if (lastFilter !== key) limit = 9;
@@ -68,34 +94,22 @@ function discovery(pub, rows) {
   ]
     .map(([n, label]) => `<span><b>${n}</b> ${label}</span>`)
     .join("");
-  const picks = pub.sort((a, b) => trending(b) - trending(a)).slice(0, 3);
+  const picks = [
+    ...pub.sort((a, b) => trending(b) - trending(a)),
+    ...examples,
+  ].slice(0, 3);
   const el = $("#stack");
   clearInterval(rotation);
-  el.classList.toggle("vacant", !picks.length);
-  if (!picks.length) {
-    el.innerHTML =
-      '<div class="step"><h3>What keeps getting in your way?</h3><p>Start with something you experienced. Tell people what happened and what you tried.</p>' +
-      btn("plus", "Share the first problem", "gate(()=>edit())", "primary") +
-      "</div>";
-    return;
-  }
   el.innerHTML =
+    picks.map(slide).join("") +
+    '<div class="dots">' +
     picks
       .map(
         (p, i) =>
-          `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} ${state(p)}</div><h3><a href="#problem/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`,
+          `<button aria-label="Show ${examples.includes(p) ? "example" : "problem"} ${i + 1}"></button>`,
       )
       .join("") +
-    (picks.length > 1
-      ? '<div class="dots">' +
-        picks
-          .map(
-            (_, i) =>
-              `<button aria-label="Trending problem ${i + 1}"></button>`,
-          )
-          .join("") +
-        '<button id="pause" aria-label="Pause rotation"></button></div>'
-      : "");
+    '<button id="pause" aria-label="Pause rotation"></button></div>';
   let current = 0;
   const cards = el.querySelectorAll(".sc"),
     dots = el.querySelectorAll(".dots button:not(#pause)");
@@ -109,7 +123,7 @@ function discovery(pub, rows) {
   }
   show(0);
   dots.forEach((dot, i) => (dot.onclick = () => show(i)));
-  if (picks.length < 2) return;
+
   const pause = $("#pause");
   function paint() {
     pause.setAttribute(
@@ -131,7 +145,8 @@ function discovery(pub, rows) {
       !reduced.matches &&
       !document.hidden &&
       !dlg.open &&
-      !el.matches(":hover,:focus-within")
+      !el.matches(":hover") &&
+      !el.querySelector(".sc:focus-within")
     )
       show((current + 1) % cards.length);
   }, 4500);
