@@ -15,16 +15,16 @@
   --accent:#1f4e79; --accent-ink:#ffffff; --spark:#b4651f; --good:#2f7d5b;
   --glow:#eef2f7; --net:#a9b4c2;
   --display:"Bricolage Grotesque","Segoe UI",sans-serif; --body:"Instrument Sans","Segoe UI",sans-serif;
-  --r:12px; --shadow:0 1px 2px rgba(17,24,39,.05),0 6px 18px rgba(17,24,39,.05);
+  --r:12px; --shadow:none;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f1419; --panel:#161c24; --ink:#e8ecf1; --muted:#98a3b3; --edge:#262f3b;
   --accent:#7fa8d6; --accent-ink:#0f1419; --spark:#d9904a; --good:#5fb28b; --glow:#1b2430; --net:#3a4757;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}}
+  --shadow:none; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1419; --panel:#161c24; --ink:#e8ecf1; --muted:#98a3b3; --edge:#262f3b;
   --accent:#7fa8d6; --accent-ink:#0f1419; --spark:#d9904a; --good:#5fb28b; --glow:#1b2430; --net:#3a4757;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}
+  --shadow:none; color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
@@ -47,7 +47,7 @@ a{color:inherit;text-decoration:none}
 .btn[aria-pressed="true"]{border-color:var(--spark);color:var(--spark)}
 
 /* Header */
-header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--edge)}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--edge)}
 .nav{display:flex;align-items:center;height:64px;gap:24px}
 .brand{display:flex;align-items:center;gap:10px;font:700 21px var(--display);letter-spacing:-.02em}
 .brand svg{width:32px;height:32px}
@@ -60,16 +60,15 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 /* Hero */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--edge)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 25%,transparent 75%);pointer-events:none;opacity:.85}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 25%,transparent 75%);pointer-events:none;opacity:1}
 .hero-in{position:relative;z-index:1;padding:84px 20px 56px;display:grid;gap:28px;max-width:1160px;margin:0 auto}
-.pill{display:inline-flex;align-items:center;gap:9px;width:fit-content;padding:6px 14px 6px 10px;border:1px solid var(--edge);border-radius:999px;background:color-mix(in srgb,var(--panel) 80%,transparent);font-size:14px;color:var(--muted)}
-.pulse{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 var(--good);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.pill{display:inline-flex;align-items:center;gap:9px;width:fit-content;padding:6px 14px 6px 10px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);font-size:14px;color:var(--muted)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none}
 .hero h1{font-size:clamp(40px,7vw,78px);max-width:13ch}
 .hero h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
 .hero .sub{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:52ch}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
-.search{display:flex;align-items:center;gap:10px;height:52px;max-width:560px;padding:0 18px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);box-shadow:var(--shadow)}
+.search{display:flex;align-items:center;gap:10px;height:52px;max-width:560px;padding:0 18px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);}
 .search svg{width:20px;height:20px;color:var(--muted);flex:none}
 .search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;outline:none}
 .search:focus-within{border-color:var(--accent)}
@@ -111,7 +110,7 @@ section.block{padding:72px 0 0}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:var(--r);border:1px solid var(--edge);background:var(--panel);transition:border-color .2s,transform .2s,box-shadow .2s}
-.card:hover{border-color:var(--muted);box-shadow:var(--shadow)}
+.card:hover{border-color:var(--muted);}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cat{font-size:13px;color:var(--muted);font-weight:500}
 .state{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid}
@@ -140,7 +139,7 @@ footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-betw
 
 /* Dialog */
 dialog{border:1px solid var(--edge);border-radius:20px;background:var(--panel);color:var(--ink);padding:0;width:min(520px,calc(100vw - 32px))}
-dialog::backdrop{background:rgba(5,6,16,.6);backdrop-filter:blur(4px)}
+dialog::backdrop{background:rgba(17,24,39,.5);}
 .dlg{padding:28px;display:grid;gap:16px}
 .dlg h2{font-size:28px}
 .field{display:grid;gap:6px;font-size:14px;font-weight:500}
@@ -316,7 +315,7 @@ tick();setInterval(()=>{tick();if(ev%2)bump('[data-count="1284"]',1);else bump('
    if(bd<230){x.globalAlpha=(1-bd/230)*.7;x.strokeStyle=net;x.beginPath();x.moveTo(d.x,d.y);x.lineTo(best.x,best.y);x.stroke()}
    x.globalAlpha=.8;x.fillStyle=net;x.beginPath();x.arc(d.x,d.y,2.6,0,6.28);x.fill()});
   rings.forEach(r=>{if(!reduce){r.x+=r.vx;r.y+=r.vy;r.g+=.004;if(r.x<-40)r.x=W+40;if(r.x>W+40)r.x=-40;if(r.y<-40)r.y=H+40;if(r.y>H+40)r.y=-40}
-   x.globalAlpha=.55;x.strokeStyle=net;x.lineWidth=2.5;x.lineCap="round";x.beginPath();x.arc(r.x,r.y,r.r,r.g+.9,r.g+6.28);x.stroke()});
+   x.globalAlpha=.4;x.strokeStyle=net;x.lineWidth=2.5;x.lineCap="round";x.beginPath();x.arc(r.x,r.y,r.r,r.g+.9,r.g+6.28);x.stroke()});
   x.globalAlpha=1;if(!reduce)raf=requestAnimationFrame(draw)}
  size();draw();addEventListener("resize",()=>{cancelAnimationFrame(raf);size();draw()});
  window.redrawNet=()=>{if(reduce)draw()}})();
