@@ -204,14 +204,20 @@ http
       if (!demo && ["login", "onboard"].includes(a.op)) {
         auth = await authenticate(a, req);
         if (auth.key) {
-          res.setHeader("Set-Cookie", cookie("setup", auth.key, 600));
-          return res.end(JSON.stringify({ setup: true }));
+          return res.end(JSON.stringify({ setup: true, setupKey: auth.key }));
         }
+        if (auth.sent)
+          res.setHeader("Set-Cookie", cookie("unsolved_probe", "1", 1200));
         if (!auth.profile) return res.end(JSON.stringify(auth));
       }
       const s = JSON.parse(db.prepare("select data from community").get().data),
         { users, posts, requests } = s;
-      let token = req.headers.cookie?.match(/sid=([\w-]+)/)?.[1],
+      const cookies = req.headers.cookie || "";
+      const useTabSession =
+        !!auth && !/(?:^|;\s*)unsolved_probe=1(?:;|$)/.test(cookies);
+      let token =
+          req.headers["x-unsolved-session"] ||
+          cookies.match(/(?:^|;\s*)sid=([\w-]+)/)?.[1],
         session = s.sessions[token],
         me =
           session?.end > Date.now() && session.demo === demo
@@ -243,11 +249,10 @@ http
         }
         delete s.sessions[token];
         token = id();
-        s.sessions[token] = { me, demo, end: Date.now() + 2592000000 };
-        res.setHeader("Set-Cookie", [
-          cookie("sid", token, 2592000),
-          cookie("setup", "", 0),
-        ]);
+        const duration = useTabSession ? 3600 : 2592000;
+        s.sessions[token] = { me, demo, end: Date.now() + duration * 1000 };
+        if (!useTabSession)
+          res.setHeader("Set-Cookie", cookie("sid", token, duration));
         u = users[me];
       } else if (a.op === "logout") {
         delete s.sessions[token];
@@ -411,6 +416,7 @@ http
         };
       };
       send({
+        tabSession: useTabSession ? token : undefined,
         demo,
         me,
         self: u && { ...u, email: undefined },

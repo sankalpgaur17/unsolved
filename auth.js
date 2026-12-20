@@ -50,7 +50,7 @@ async function call(path, body, token) {
 module.exports = async function authenticate(a, req) {
   try {
     if (a.op === "onboard") {
-      const key = req.headers.cookie?.match(/(?:^|; )setup=([\w-]+)/)?.[1],
+      const key = a.setupKey,
         stage = pending.get(key);
       if (!stage || stage.end <= Date.now())
         throw new AuthError("Setup expired. Sign in again.");

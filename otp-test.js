@@ -62,6 +62,9 @@ mock.listen(0, "127.0.0.1", async () => {
       await page.fill("[name=code]", code);
       await click("Verify code");
     };
+    // Simulate a preview gateway stripping every app cookie.
+    await page.waitForSelector("[name=code]");
+    await page.context().clearCookies();
     await verify("000000");
     await page.waitForSelector('.error:text("Invalid")');
     await verify("012345");
@@ -72,15 +75,29 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.fill("[name=handle]", "example");
     await click("Continue");
     await page.waitForSelector("[name=title]");
+    await page.context().clearCookies();
+    assert.equal(
+      await page.evaluate(() => !!sessionStorage.getItem("unsolved-session")),
+      true,
+    );
     await page.reload();
     await click("Dashboard");
     await click("Sign out");
+    await page.waitForSelector('button:text("Sign in")');
+    assert.equal(
+      await page.evaluate(() => sessionStorage.getItem("unsolved-session")),
+      null,
+    );
     await click("Sign in");
     await page.fill("[name=email]", "returning@example.org");
     await click("Send code");
     await verify("012345");
     await click("Dashboard");
     assert.equal(await page.evaluate(() => d.self.name), "Returning User");
+    assert.equal(
+      await page.evaluate(() => sessionStorage.getItem("unsolved-session")),
+      null,
+    );
     console.log("OTP flow passed");
   } finally {
     await browser?.close();

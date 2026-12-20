@@ -10,7 +10,7 @@ With DEMO_MODE=1 the app runs in shared demo mode. Anyone can switch between six
 
 ## Email configuration
 
-By default Supabase Auth sends and verifies six-digit email codes. The bundled publishable key and URL can be overridden with SUPABASE_PUBLISHABLE_KEY and SUPABASE_URL. Use OTP templates for both signup and magic links. The verified user creates their own Supabase profiles row using RLS. Only initial profile setup and authentication use Supabase. Subsequent edits, community data and independent 30-day app sessions remain local in SQLite. Supabase account revocation does not terminate local sessions. Set SMTP_URL and MAIL_FROM separately for optional connection alerts. Set ADMIN_EMAIL to the verified moderator address for report review. Start with a fresh database when switching modes. Do not commit secrets. Sample problems and activity totals are illustrative.
+By default Supabase Auth sends and verifies six-digit email codes. The bundled publishable key and URL can be overridden with SUPABASE_PUBLISHABLE_KEY and SUPABASE_URL. Use OTP templates for both signup and magic links. The verified user creates their own Supabase profiles row using RLS. Only initial profile setup and authentication use Supabase. Subsequent edits, community data and independent 30-day app sessions (one hour in tab storage when cookies are blocked) remain local in SQLite. Supabase account revocation does not terminate local sessions. Set SMTP_URL and MAIL_FROM separately for optional connection alerts. Set ADMIN_EMAIL to the verified moderator address for report review. Start with a fresh database when switching modes. Do not commit secrets. Sample problems and activity totals are illustrative.
 
 ## Tests
 

@@ -119,10 +119,18 @@ dlg.onclick = (e) => {
   if (e.target === dlg && e.clientX < dlg.getBoundingClientRect().left)
     closeBox();
 };
+// Only used when the preview strips the server's HttpOnly cookie.
+let tabSession;
+try {
+  tabSession = sessionStorage.getItem("unsolved-session");
+} catch {}
 async function api(a = {}) {
   let r = await fetch("/api", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(tabSession ? { "X-Unsolved-Session": tabSession } : {}),
+      },
       body: JSON.stringify(a),
     }),
     v = await r.json();
@@ -131,6 +139,14 @@ async function api(a = {}) {
     throw Error(v.error);
   }
   if (v.sent || v.setup) return v;
+  if (v.tabSession || !v.self || a.op === "login" || a.op === "onboard") {
+    tabSession = v.tabSession;
+    delete v.tabSession;
+    try {
+      if (tabSession) sessionStorage.setItem("unsolved-session", tabSession);
+      else sessionStorage.removeItem("unsolved-session");
+    } catch {}
+  }
   d = v;
   draw();
 }
@@ -201,7 +217,7 @@ async function enter(a) {
           'required pattern="[a-zA-Z0-9_]{3,25}" placeholder="3–25 letters, numbers or underscores"',
         ),
       "Continue",
-      (b) => enter({ ...b, op: "onboard" }),
+      (b) => enter({ ...b, op: "onboard", setupKey: result.setupKey }),
     );
     return;
   }
