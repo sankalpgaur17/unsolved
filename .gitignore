@@ -3,3 +3,7 @@ node_modules
 .env
 public/icons.js
 public/*.woff2
+.next/
+.env.*
+*.tsbuildinfo
+next-env.d.ts

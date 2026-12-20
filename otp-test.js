@@ -71,7 +71,15 @@ const mock = http.createServer(async (req, res) => {
         .filter((p) => !p.is_draft)
         .map((p) => ({ ...p, author_id: p.is_anonymous ? null : p.author_id })),
     );
-  if (table === "published_comments") return send(tables.comments);
+  if (table === "published_comments")
+    return send(
+      tables.comments.map((c) => ({
+        ...c,
+        is_problem_author:
+          tables.problems.find((x) => x.id === c.problem_id)?.author_id ===
+          c.author_id,
+      })),
+    );
   if (table === "problem_reaction_counts") return send([]);
   if (["badges", "user_badges"].includes(table)) return send(tables[table]);
   if (!user) {
@@ -155,7 +163,8 @@ mock.listen(0, "127.0.0.1", async () => {
     page.setDefaultTimeout(5000);
     const click = (t) =>
       page.getByRole("button", { name: t, exact: true }).click();
-    await page.goto("http://localhost:3019");
+    await page.goto("http://127.0.0.1:3019");
+    await page.waitForSelector("#feedback:enabled");
     await click("Post a problem");
     await page.fill("[name=email]", "test@example.org");
     await click("Send code");
@@ -178,13 +187,13 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.context().clearCookies();
     for (let i = 0; i < 50; i++) {
       try {
-        await page.request.get("http://localhost:3019/");
+        await page.request.get("http://127.0.0.1:3019/");
         break;
       } catch {
         await page.waitForTimeout(100);
       }
     }
-    const invalid = await page.request.post("http://localhost:3019/api", {
+    const invalid = await page.request.post("http://127.0.0.1:3019/api", {
       data: {
         op: "onboard",
         verification: "invalid",
@@ -252,9 +261,21 @@ mock.listen(0, "127.0.0.1", async () => {
     await sender.addInitScript(() =>
       sessionStorage.setItem("unsolved-session", "private-test-token"),
     );
-    await sender.goto("http://localhost:3019");
+    await sender.goto("http://127.0.0.1:3019");
     await sender.waitForSelector("#list h2 a");
     const postId = tables.problems[0].id;
+    const path = "/problems/" + postId;
+    const html = await (await page.request.get(path)).text();
+    assert.match(html, /<h1>Community test<\/h1>/);
+    assert(
+      html.includes("First reply") && html.includes("DiscussionForumPosting"),
+    );
+    assert(
+      !html.includes("Returning User") && !html.includes("test@example.org"),
+    );
+    const sitemap = await (await page.request.get("/sitemap.xml")).text();
+    assert(sitemap.includes(path));
+    assert(html.includes('rel="canonical"') && html.includes(path));
     await sender.evaluate((id) => api({ op: "request", id }), postId);
     assert.equal(await sender.evaluate(() => d.requests[0].person), null);
     await page.reload();
@@ -302,6 +323,10 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.reload();
     await page.waitForSelector(".welcome");
     assert.equal(tables.problems.length, 0);
+    assert.equal((await page.request.get(path)).status(), 404);
+    assert(
+      !(await (await page.request.get("/sitemap.xml")).text()).includes(path),
+    );
     console.log(
       "OTP, community, delete authorization, cancellation and persistence passed",
     );

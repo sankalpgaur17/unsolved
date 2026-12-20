@@ -1928,3 +1928,19 @@ button:focus-visible,
 #panel form:has(#preview) button[aria-label="Delete"] {
   color: light-dark(#a82b35, #ffabb0);
 }
+.public-reader {
+  max-width: 860px;
+  padding-block: 40px;
+  overflow-wrap: anywhere;
+}
+.public-reader p {
+  white-space: pre-line;
+  margin-block: 16px;
+}
+.public-reader section {
+  margin-block: 32px;
+}
+.public-reader a {
+  color: var(--accent);
+  text-decoration: underline;
+}

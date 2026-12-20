@@ -149,6 +149,10 @@ function modal(title, html, submit, callback) {
 }
 function closeBox() {
   dlg.close();
+  if ($("#public-reader") && !$("#public-reader").hidden) {
+    location.assign("/#problems");
+    return;
+  }
   if (history.state?.problem)
     history.replaceState(null, "", history.state.from || location.pathname);
 }
@@ -365,6 +369,11 @@ function draw() {
       ? btn("", avatar(d.self), "dashboard()", "", "Dashboard")
       : btn("", "Sign in", "login()", "outline"));
   document.querySelectorAll("[data-post]").forEach((b) => (b.disabled = false));
+  $("#feedback").disabled = false;
+  if (!$("#query")) {
+    icons();
+    return;
+  }
   $("#q").value = $("#query").value;
   $("#clearSearch").hidden = !$("#query").value;
   const q = $("#query").value.toLowerCase().trim().replace(/^#/, "");
@@ -460,6 +469,10 @@ function tab(v) {
   draw();
 }
 function reset() {
+  if (!$("#query")) {
+    location.assign("/#problems");
+    return;
+  }
   $("#query").value = "";
   filters = {};
   tab("Trending");
@@ -524,15 +537,15 @@ function card(p, full = false) {
         h,
       );
   return `<article><div class="meta">${person(p.person)} · ${age(p)} ${space}${p.status ? '<span class="' + (p.status === "Closed" ? "tag" : "badge") + '">' + p.status + "</span>" : ""}${act("save", "bookmark", "", "Save problem")}</div>
-<h2><a href="#${p.id}" onclick="event.preventDefault();${go}">${esc(p.title)}</a></h2><p class="${full ? "" : "clip"}">${esc(p.body)}</p><div class="row"><span style="${color(p.category)}">${btn("", esc(p.category), `closeBox();category(${JSON.stringify(p.category)})`, "tag category")}</span>${p.tags.map(tag).join("")}${esc(p.location)}</div>
+<h2><a href="/problems/${p.id}" onclick="event.preventDefault();${go}">${esc(p.title)}</a></h2><p class="${full ? "" : "clip"}">${esc(p.body)}</p><div class="row"><span style="${color(p.category)}">${btn("", esc(p.category), `closeBox();category(${JSON.stringify(p.category)})`, "tag category")}</span>${p.tags.map(tag).join("")}${esc(p.location)}</div>
 <div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> Comments</span>", go, "", "Discussion")}${space}${act("follow", "bell", p.active.includes("follow") ? "Following" : "Follow", "Follow")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
 }
 async function share(id) {
   try {
-    await navigator.clipboard.writeText(location.origin + "/#problem/" + id);
+    await navigator.clipboard.writeText(location.origin + "/problems/" + id);
     toast("Link copied");
   } catch {
-    prompt("Copy link", location.origin + "/#problem/" + id);
+    prompt("Copy link", location.origin + "/problems/" + id);
   }
 }
 async function react(id, kind, full) {
@@ -576,6 +589,10 @@ function report(id, comment) {
 function detail(id, parent) {
   let p = post(id);
   if (!p) return toast("Problem unavailable");
+  if (!$("#view-home") && $("#public-reader")?.dataset.id !== id) {
+    location.assign("/problems/" + encodeURIComponent(id));
+    return;
+  }
   const expandedView = openRoute(id);
   let r = d.requests.find((x) => x.post === id && !x.incoming);
   modal(
@@ -937,4 +954,3 @@ function settings() {
 if (localStorage.theme)
   document.documentElement.dataset.theme = localStorage.theme;
 icons();
-$("#list").innerHTML = '<article class="empty">Loading community…</article>';

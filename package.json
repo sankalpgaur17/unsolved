@@ -2,21 +2,31 @@
   "name": "unsolved",
   "version": "1.0.0",
   "description": "",
-  "main": "server.js",
   "scripts": {
     "test": "PORT=3001 DEMO_MODE=1 DB=:memory: SMTP_URL= node server.js & pid=$!; trap \"kill $pid\" EXIT; node ux-test.js && node test.js && node otp-test.js",
-    "start": "node server.js",
-    "postinstall": "node setup.js"
+    "start": "next start",
+    "postinstall": "node setup.js",
+    "build": "next build --webpack",
+    "dev": "next dev --webpack",
+    "pretest": "npm run build"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "@fontsource/geist": "^5.3.1",
     "lucide": "^0.468.0",
+    "next": "^16.5.3",
     "nodemailer": "^10.6.8",
     "playwright": "^1.66.1",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
   }
 }

@@ -11,8 +11,8 @@ const { chromium } = require("playwright"),
     for (let p of [a, c]) {
       p.setDefaultTimeout(6000);
       p.on("pageerror", console.log);
-      await p.goto("http://localhost:3001");
-      await p.waitForSelector("article");
+      await p.goto("http://127.0.0.1:3001");
+      await p.waitForSelector("#list .pc-side");
       await p.screenshot({ path: p === a ? "/tmp/a.png" : "/tmp/c.png" });
     }
     const click = (p, name) =>

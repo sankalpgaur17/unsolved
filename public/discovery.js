@@ -28,7 +28,7 @@ function tile(p, index) {
         : btn("", "I can help", `gate(()=>offer('${p.id}'))`, "primary");
   return `<article class="pc" style="animation-delay:${Math.min(index, 5) * 35}ms" onclick="if(!event.composedPath().some(el=>el.matches?.('a,button'))&&!getSelection().toString())${go}">
  <div><div class="meta">${btn("", esc(p.category), `category(${JSON.stringify(p.category)})`, "linkbtn")}${state(p)}${space}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div>
- <h2><a href="#problem/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey){event.preventDefault();${go}}">${esc(p.title)}</a></h2>
+ <h2><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey){event.preventDefault();${go}}">${esc(p.title)}</a></h2>
  <p class="ex">${esc(p.body)}</p><div class="tags">${p.tags.map(tag).join("")}</div>
  <div class="meta stats">${btn("hand", face(p) + " face this", reactTo("face"), active(p.active.includes("face")), "I face this too")}${btn("message-circle", p.comments.length + " comments", go, "", "Discussion")}</div>
  <div class="meta sub2">${person(p.person)} · ${age(p)} ${esc(p.location)}</div></div>
@@ -58,7 +58,7 @@ function slide(p, i) {
  <div class="meta">${esc(p.category)}<span class="state open">Example</span></div>
  <h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
  <div class="meta">${btn("plus", "Share your problem", "gate(()=>edit())", "outline")}</div></article>`;
-  return `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} ${state(p)}</div><h3><a href="#problem/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`;
+  return `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} ${state(p)}</div><h3><a href="/problems/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`;
 }
 function discovery(pub, rows) {
   const key = JSON.stringify([filters, mode, $("#query").value]);
@@ -152,8 +152,8 @@ function discovery(pub, rows) {
   }, 4500);
 }
 function browse() {
-  if ($("#view-home").hidden) {
-    location.hash = "problems";
+  if (!$("#view-home")) {
+    location.assign("/#problems");
     return;
   }
   $("#problems").scrollIntoView({
@@ -161,6 +161,7 @@ function browse() {
   });
 }
 function openRoute(id) {
+  if ($("#public-reader")) return true;
   const full =
     location.hash === "#problem/" + id ||
     (dlg.classList.contains("reader") && dlg.open);
@@ -177,23 +178,41 @@ function openRoute(id) {
   return full;
 }
 function expandProblem(id) {
-  history.pushState({ ...history.state, problem: id }, "", "#problem/" + id);
-  dlg.className = "reader";
-  $("#panel [aria-label=Expand]")?.remove();
+  // Keep the feed's state with this history entry when returning from a full page.
+  history.replaceState(
+    {
+      ...history.state,
+      feed: { query: $("#query").value, filters, mode, limit, y: scrollY },
+    },
+    "",
+  );
+  location.assign("/problems/" + encodeURIComponent(id));
 }
 function route() {
   if (dlg.open) dlg.close();
-  const hash = location.hash.slice(1),
-    about = hash === "about";
-  $("#view-home").hidden = about;
-  $("#view-about").hidden = !about;
-  $("#nav-about").setAttribute("aria-current", about ? "page" : "false");
-  if (about || hash === "top") scrollTo(0, 0);
+  const hash = location.hash.slice(1);
+  if ($("#public-reader")) {
+    detail($("#public-reader").dataset.id);
+    return;
+  }
+  if (hash === "about") {
+    location.replace("/about");
+    return;
+  }
+  if (!$("#view-home")) return;
+  if (hash === "top") scrollTo(0, 0);
   else if (["how", "problems"].includes(hash))
     document.getElementById(hash).scrollIntoView();
-  else if (hash && d) detail(hash.replace(/^(panel|problem)\//, ""));
+  else if (hash && d) {
+    const id = hash.replace(/^(panel|problem)\//, "");
+    if (hash.startsWith("panel/")) detail(id);
+    else if (post(id)) location.replace("/problems/" + encodeURIComponent(id));
+  }
 }
 window.addEventListener("hashchange", route);
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted && d) route();
+});
 function wireEditor(key, anonymous) {
   const form = $("form");
   const status = $("#autosave");
@@ -228,52 +247,68 @@ function wireEditor(key, anonymous) {
   };
 }
 $("#theme").onclick = theme;
+$("#feedback").onclick = () => gate(feedbackForm);
 document
   .querySelectorAll("[data-post]")
   .forEach((b) => (b.onclick = () => d && gate(() => edit())));
 document
   .querySelectorAll("[data-topic]")
   .forEach((b) => (b.onclick = () => d && category(b.dataset.topic)));
-$("#filterBtn").onclick = () => d && filterBox();
-$("#randomBtn").onclick = () => d && randomPost();
-$("#more").onclick = () => {
-  limit += 9;
-  draw();
-};
-$("#clearSearch").onclick = () => {
-  $("#query").value = "";
-  if (d) draw();
-  $("#query").focus();
-};
-$("#query").oninput = () => {
-  if (d) draw();
-};
-$("#q").oninput = () => {
-  $("#query").value = $("#q").value;
-  if (d) draw();
-};
-$("#go").onclick = browse;
-$("#q").onkeydown = (e) => {
-  if (e.key === "Enter") browse();
-};
-document.addEventListener("keydown", (e) => {
-  if (
-    e.key === "/" &&
-    !dlg.open &&
-    !$("#view-home").hidden &&
-    !e.target.matches("input,textarea,select")
-  ) {
-    e.preventDefault();
+if ($("#view-home")) {
+  $("#filterBtn").onclick = () => d && filterBox();
+  $("#randomBtn").onclick = () => d && randomPost();
+  $("#more").onclick = () => {
+    limit += 9;
+    draw();
+  };
+  $("#clearSearch").onclick = () => {
+    $("#query").value = "";
+    if (d) draw();
     $("#query").focus();
-  }
-});
+  };
+  $("#query").oninput = () => {
+    if (d) draw();
+  };
+  $("#q").oninput = () => {
+    $("#query").value = $("#q").value;
+    if (d) draw();
+  };
+  $("#go").onclick = browse;
+  $("#q").onkeydown = (e) => {
+    if (e.key === "Enter") browse();
+  };
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "/" &&
+      !dlg.open &&
+      !$("#view-home").hidden &&
+      !e.target.matches("input,textarea,select")
+    ) {
+      e.preventDefault();
+      $("#query").focus();
+    }
+  });
+}
+const returnedFeed = $("#query") && history.state?.feed;
+if (returnedFeed) {
+  $("#query").value = returnedFeed.query;
+  mode = returnedFeed.mode;
+  filters = returnedFeed.filters;
+}
 api()
   .then(() => {
+    if (returnedFeed) {
+      limit = returnedFeed.limit;
+      draw();
+      scrollTo(0, returnedFeed.y);
+    }
     route();
   })
   .catch(() => {
-    $("#list").innerHTML =
-      "<article>Could not load problems. " +
-      btn("rotate-cw", "Retry", "location.reload()") +
-      "</article>";
+    if ($("#list") && !$("#list").childElementCount)
+      $("#list").innerHTML =
+        "<article>Could not load problems. " +
+        btn("rotate-cw", "Retry", "location.reload()") +
+        "</article>";
+    else toast("Live updates are unavailable. Refresh to try again.");
   });

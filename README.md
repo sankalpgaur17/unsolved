@@ -4,9 +4,9 @@ A browser community for sharing problems, discussing them and making private int
 
 ## Run
 
-Use Node.js 24. Run `npm ci`, then `npm start`. Open http://localhost:3000. Set PORT to change the port. The default server reads and writes the configured Supabase project. It does not open the former SQLite database or import sample posts. Do not publish test content in the live project.
+Use Node.js 24. Run `npm ci`, then `npm run dev`. For a production build, run `npm run build` followed by `npm start`. Open http://localhost:3000. Set PORT to change the port. The default server reads and writes the configured Supabase project. It does not open the former SQLite database or import sample posts. Do not publish test content in the live project.
 
-For isolated sample data use `DEMO_MODE=1 npm start` locally. Demo accounts are shared and temporary. Never expose demo mode publicly.
+For isolated sample data build first, then use `PORT=3001 DEMO_MODE=1 DB=:memory: node server.js` at http://127.0.0.1:3001. Demo accounts are shared and temporary. Never expose demo mode publicly.
 
 ## Authentication and data
 
@@ -22,10 +22,20 @@ Run `npm test` with Chromium at /usr/bin/chromium. Local demo and simulated Supa
 
 The app fetches paged snapshots after actions. Reload to see other members' latest changes. Optimize queries and audit policies before scaling. Connection email preferences are stored but delivery is not active. Moderators can mark reports reviewed or dismissed. Removing another member's content requires additional permissions. Profile settings update several tables separately. Some changes can persist if another write fails. Uploads and long-lived sign-in remain open.
 
-Icons by Lucide, DM Sans and Lora via Fontsource, sample avatars via Pravatar. Fonts and icons are copied from installed packages during setup.
+Icons by Lucide, Geist via Fontsource, sample avatars via Pravatar. Fonts and icons are copied from installed packages during setup.
 
 ### Private feedback
 
 Run feedback.sql once in the project's Supabase SQL Editor before deploying this version. Signed-in members can submit feedback. Review submissions in Table Editor under public.app_feedback. The browser roles have no read access. The demo uses its local database instead.
 
 Run npm test for browser checks including slow requests, feedback retry and mobile layout.
+
+## Public discovery
+
+Next.js App Router renders the homepage, About and individual discussions using React and TypeScript. Browser scripts enhance these pages with the existing filters, account and discussion workflows after hydration. The Node API at /api handles authenticated actions. The public render reads anonymously and projects only display fields. It does not use session cookies. Keep server rendering request-scoped so removal takes effect on the next request.
+
+Each /problems/{id} page has a canonical URL, share metadata and DiscussionForumPosting JSON-LD. The About FAQ uses the same source for visible answers and structured data. Old fragment links open the corresponding page through the browser. The sitemap lists the homepage, About and all published problems. Example cards and drafts have no public URLs. Preview builds opt out of indexing.
+
+The default canonical origin is https://unsolved-silk.vercel.app. Set SITE_URL to the production origin before building if the domain changes. After production release, verify /robots.txt and /sitemap.xml. Submit the sitemap to Google Search Console and Bing Webmaster Tools in the verified property. Inspect a published problem after indexing. A crawlable page does not guarantee ranking or AI citations.
+
+The public reader currently loads the anonymous community snapshot. As the corpus grows, replace this with indexed per-problem queries and paginated listings. Do not cache personalized API responses.

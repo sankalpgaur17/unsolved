@@ -1,6 +1,6 @@
 const { DatabaseSync } = require("node:sqlite"),
   http = require("http"),
-  fs = require("fs"),
+
   { randomUUID: id } = require("crypto");
 if (process.env.DEMO_MODE !== "1") throw Error("Demo mode required");
 const db = new DatabaseSync(process.env.DB || ":memory:"),
@@ -158,29 +158,8 @@ function notify(s, to, p, text, pref) {
       })
       .catch(() => console.error("Notification delivery failed"));
 }
-http
-  .createServer(async (req, res) => {
-    res.setHeader("X-Content-Type-Options", "nosniff");
+module.exports=async function demoApi(req,res){
     try {
-      let path = req.url.split("?")[0];
-      if (path != "/api") {
-        res.setHeader("Cache-Control", "no-cache");
-        if (path == "/") path = "/index.html";
-        check(/^\/[\w.-]+\.(html|js|css|jpg|png|woff2|svg)$/.test(path));
-        res.setHeader(
-          "Content-Type",
-          {
-            html: "text/html; charset=utf-8",
-            js: "text/javascript",
-            css: "text/css",
-            woff2: "font/woff2",
-            jpg: "image/jpeg",
-            png: "image/png",
-            svg: "image/svg+xml",
-          }[path.split(".").pop()],
-        );
-        return res.end(fs.readFileSync("public" + path));
-      }
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "application/json");
       check(
@@ -481,5 +460,4 @@ http
         }),
       );
     }
-  })
-  .listen(process.env.PORT || 3000, "0.0.0.0");
+}

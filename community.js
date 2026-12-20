@@ -374,7 +374,10 @@ async function community(a, me, token) {
     feed.get(c.problem_id)?.comments.push({
       id: c.id,
       text: c.content,
-      person: c.is_anonymous ? null : users.get(c.author_id),
+      person:
+        c.is_anonymous || (c.is_problem_author && feed.get(c.problem_id)?.anon)
+          ? null
+          : users.get(c.author_id),
       parent: c.parent_comment_id,
       mine: replies.has(c.id),
       author: c.is_problem_author,

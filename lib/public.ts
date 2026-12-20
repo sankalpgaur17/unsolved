@@ -1,0 +1,57 @@
+import { cache } from "react";
+import { community } from "../community";
+
+export type Post = {
+  id: string;
+  title: string;
+  body: string;
+  category: string;
+  status: string;
+  tags: string[];
+  time: number;
+  person: { name: string } | null;
+  comments: { text: string; person: { name: string } | null }[];
+};
+type Row = Post & {
+  draft: boolean;
+  anon: boolean;
+  score: number;
+  counts: { face: number; urgent: number; interest: number };
+};
+const nameOnly = (p: Post["person"]) => (p ? { name: p.name } : null);
+const rank = (p: Row) =>
+  p.score +
+  p.counts.face +
+  p.comments.length * 2 +
+  p.counts.urgent +
+  p.counts.interest;
+
+// Request-scoped, anonymous read. Never pass cookies, session tokens or full profiles into HTML.
+export const published = cache(async (): Promise<Post[]> => {
+  const feed =
+    process.env.DEMO_MODE === "1" && !process.env.VERCEL
+      ? await fetch("http://127.0.0.1:3001/api", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+          cache: "no-store",
+        }).then((r) => r.json())
+      : await community({}, null, null);
+  return (feed.posts as Row[])
+    .filter((p) => !p.draft)
+    .sort((a, b) => rank(b) - rank(a))
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      body: p.body,
+      category: p.category,
+      status: p.status,
+      tags: p.tags,
+      time: p.time,
+      person: p.anon ? null : nameOnly(p.person),
+      comments: p.comments.map((c) => ({
+        text: c.text,
+        person: nameOnly(c.person),
+      })),
+    }));
+});

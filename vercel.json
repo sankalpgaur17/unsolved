@@ -1,6 +1,1 @@
-{
-  "framework": null,
-  "buildCommand": "node setup.js",
-  "outputDirectory": "public",
-  "rewrites": [{ "source": "/api", "destination": "/api/community" }]
-}
+{"framework":"nextjs"}

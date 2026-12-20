@@ -8,8 +8,8 @@ const assert = require("node:assert/strict");
   try {
     const p = await b.newPage();
     p.setDefaultTimeout(5000);
-    await p.goto("http://localhost:3001");
-    await p.waitForSelector("#list .meta");
+    await p.goto("http://127.0.0.1:3001");
+    await p.waitForSelector("#list .pc-side");
     for (const width of [320, 375, 390, 768, 980, 1024, 1440]) {
       await p.setViewportSize({ width, height: width === 390 ? 844 : 960 });
       assert(
@@ -49,6 +49,7 @@ const assert = require("node:assert/strict");
     await p.click("dialog [aria-label=Expand]");
     await p.waitForSelector("dialog.reader");
     const link = p.url();
+    assert(new URL(link).pathname.startsWith("/problems/"));
     await p.goBack();
     await p.waitForSelector("dialog.drawer");
     await p.goBack();
@@ -59,8 +60,8 @@ const assert = require("node:assert/strict");
     await p.keyboard.press("Escape");
     await p.click("#nav-about");
     await p.waitForSelector("#view-about h1");
-    await p.click(".links a[href='#problems']");
-    await p.waitForSelector("#problems");
+    await p.click(".links a[href='/#problems']");
+    await p.waitForSelector("#list .pc-side");
     let n = 0;
     await p.route("**/api", async (route) => {
       const op = route.request().postDataJSON().op;
