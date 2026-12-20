@@ -99,7 +99,14 @@ function modal(title, html, submit, callback) {
   dlg.scrollTop = 0;
   $("form").onsubmit = (e) => {
     e.preventDefault();
-    callback?.(Object.fromEntries(new FormData(e.target)));
+    const form = e.target,
+      submit = form.querySelector("button.primary:not([type=button])");
+    if (submit) submit.disabled = true;
+    Promise.resolve(callback?.(Object.fromEntries(new FormData(form))))
+      .catch((err) => (form.querySelector(".error").textContent = err.message))
+      .finally(() => {
+        if (submit) submit.disabled = false;
+      });
   };
   icons();
 }
@@ -123,7 +130,7 @@ async function api(a = {}) {
     toast(v.error);
     throw Error(v.error);
   }
-  if (v.sent) return v;
+  if (v.sent || v.setup) return v;
   d = v;
   draw();
 }
@@ -157,22 +164,47 @@ function login(f) {
             .join("")
       : field("email", "Email", "", "type=email required"),
     d.demo ? "" : "Send code",
-    async (a) => {
-      await api({ ...a, op: "login" });
-      modal(
-        "Check your email",
-        field("code", "Six-digit code", "", "required") +
-          "<p>New here? Add your name and username.</p>" +
-          field("name", "Display name") +
-          field("handle", "Username"),
-        "Continue",
-        (b) => enter({ ...a, ...b }),
-      );
-    },
+    (a) => sendCode(a.email),
   );
 }
+async function sendCode(email) {
+  await api({ email, op: "login" });
+  modal(
+    "Check your email",
+    "<p>Enter the six-digit code sent to <strong>" +
+      esc(email) +
+      "</strong>. It expires in 10 minutes.</p>" +
+      field(
+        "code",
+        "Verification code",
+        "",
+        'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required',
+      ) +
+      btn("", "Change email", "login(resume)") +
+      btn("", "Resend code", "sendCode(" + JSON.stringify(email) + ")"),
+    "Verify code",
+    (a) => enter({ ...a, email }),
+  );
+  $("[name=code]").focus();
+}
 async function enter(a) {
-  await api({ ...a, op: "login" });
+  const result = await api({ op: "login", ...a });
+  if (result?.setup) {
+    modal(
+      "Create your profile",
+      "<p>Your email is verified. These details will appear on your public profile.</p>" +
+        field("name", "Display name", "", 'required maxlength="80"') +
+        field(
+          "handle",
+          "Username",
+          "",
+          'required pattern="[a-zA-Z0-9_]{3,25}" placeholder="3–25 letters, numbers or underscores"',
+        ),
+      "Continue",
+      (b) => enter({ ...b, op: "onboard" }),
+    );
+    return;
+  }
   closeBox();
   resume?.();
 }

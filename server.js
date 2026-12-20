@@ -1,12 +1,13 @@
 const { DatabaseSync } = require("node:sqlite"),
   http = require("http"),
   fs = require("fs"),
-  { randomUUID: id, randomInt } = require("crypto");
+  { randomUUID: id } = require("crypto");
 const db = new DatabaseSync(process.env.DB || "community.db"),
-  demo = !process.env.SMTP_URL,
-  mail = demo
-    ? null
-    : require("nodemailer").createTransport(process.env.SMTP_URL);
+  demo = process.env.DEMO_MODE === "1",
+  mail =
+    demo || !process.env.SMTP_URL
+      ? null
+      : require("nodemailer").createTransport(process.env.SMTP_URL);
 db.exec(
   "CREATE TABLE IF NOT EXISTS community(k INTEGER PRIMARY KEY,data TEXT)",
 );
@@ -139,7 +140,7 @@ const save = (s) =>
     .run(JSON.stringify(s));
 if (!db.prepare("select k from community").get())
   save({ users, posts, requests: [], sessions: {}, reports: [] });
-const codes = new Map();
+const authenticate = require("./auth");
 function check(v) {
   if (!v) throw Error("Check the fields or sign in again.");
 }
@@ -189,12 +190,33 @@ http
         raw += chunk;
         check(raw.length < 30000);
       }
-      const a = JSON.parse(raw),
-        s = JSON.parse(db.prepare("select data from community").get().data),
+      const a = JSON.parse(raw);
+      const cookie = (name, value, age) =>
+        name +
+        "=" +
+        value +
+        "; HttpOnly; SameSite=Lax; Path=/; Max-Age=" +
+        age +
+        (req.socket.encrypted || req.headers["x-forwarded-proto"] === "https"
+          ? "; Secure"
+          : "");
+      let auth;
+      if (!demo && ["login", "onboard"].includes(a.op)) {
+        auth = await authenticate(a, req);
+        if (auth.key) {
+          res.setHeader("Set-Cookie", cookie("setup", auth.key, 600));
+          return res.end(JSON.stringify({ setup: true }));
+        }
+        if (!auth.profile) return res.end(JSON.stringify(auth));
+      }
+      const s = JSON.parse(db.prepare("select data from community").get().data),
         { users, posts, requests } = s;
       let token = req.headers.cookie?.match(/sid=([\w-]+)/)?.[1],
         session = s.sessions[token],
-        me = session?.end > Date.now() ? session.me : null,
+        me =
+          session?.end > Date.now() && session.demo === demo
+            ? session.me
+            : null,
         u = users[me],
         p = posts.find((x) => x.id === a.id);
       const send = (o) => res.end(JSON.stringify(o)),
@@ -202,56 +224,34 @@ http
           String(v || "")
             .trim()
             .slice(0, l);
-      if (a.op === "login") {
+      if (a.op === "login" || auth) {
         if (demo) {
           check([0, 1, 2, 3, 4, 5].includes(a.index));
           me = a.index;
         } else {
-          const email = str(a.email).toLowerCase();
-          check(/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]+$/.test(email));
-          const old = codes.get(email);
-          if (!a.code) {
-            check(!old || Date.now() - old.time > 60000);
-            const code = String(randomInt(100000, 1000000));
-            codes.set(email, { code, time: Date.now(), tries: 0 });
-            await mail.sendMail({
-              from: process.env.MAIL_FROM,
-              to: email,
-              subject: "Unsolved sign-in",
-              text: "Your code is " + code,
-            });
-            return send({ sent: true });
-          }
-          check(
-            old &&
-              Date.now() - old.time < 600000 &&
-              ++old.tries <= 5 &&
-              old.code === a.code,
-          );
-          me = users.findIndex((x) => x.email === email);
-          if (me < 0) {
-            check(
-              str(a.name) &&
-                /^[\w]{3,25}$/.test(a.handle) &&
-                !users.some((x) => x.handle === a.handle),
-            );
+          const { profile, email } = auth;
+          me = users.findIndex((x) => x.uid === profile.id);
+          if (me < 0)
             me =
               users.push({
-                ...user(str(a.name), null, email),
-                handle: a.handle,
+                ...user(profile.display_name, null, email),
+                uid: profile.id,
+                handle: profile.username,
+                bio: profile.bio,
               }) - 1;
-          }
-          codes.delete(email);
+          users[me].email = email;
         }
+        delete s.sessions[token];
         token = id();
-        s.sessions[token] = { me, end: Date.now() + 2592000000 };
-        res.setHeader(
-          "Set-Cookie",
-          "sid=" + token + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000",
-        );
+        s.sessions[token] = { me, demo, end: Date.now() + 2592000000 };
+        res.setHeader("Set-Cookie", [
+          cookie("sid", token, 2592000),
+          cookie("setup", "", 0),
+        ]);
         u = users[me];
       } else if (a.op === "logout") {
         delete s.sessions[token];
+        res.setHeader("Set-Cookie", cookie("sid", "", 0));
         me = null;
         u = null;
       } else if (a.op) {
