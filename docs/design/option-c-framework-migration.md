@@ -1,6 +1,6 @@
 # Option C: Rebuild the front end on a framework
 
-Status: documented, not chosen. Recommended path is Option B (redesign in place); this is the reference if you later want C.
+Status: documented, not chosen. Option B (redesign in place) was agreed; see `unsolved-redesign.md`. This is the reference if you later want C.
 
 ## What it is
 Replace the hand-written `public/` front end with a component framework (Next.js with React, or Vite with React or Svelte). The Supabase data, auth rules and the API logic stay; the UI is rebuilt as components.
@@ -43,8 +43,8 @@ lib/supabase.ts         browser and server clients
 
 ## Migration plan
 1. Scaffold Next.js beside the current app on a branch; keep the existing app deployed.
-2. Port design tokens and the logo from the Option B prototype.
-3. Rebuild read-only pages first: home feed, problem detail.
+2. Port design tokens, the logo, the About page and the search and filter behaviour from the agreed prototype (`prototype-v3.html`, spec in `unsolved-redesign.md`).
+3. Rebuild read-only pages first: home feed with the same search, sort tabs and filters (category, status, tag, posted in, location), problem detail.
 4. Port auth (email code sign-in) and protected actions: post, comment, react, bookmark.
 5. Port connection requests, notifications and feedback.
 6. Rewrite the Playwright tests; reach parity with the current suite.
