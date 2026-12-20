@@ -1,0 +1,758 @@
+const $ = (s) => document.querySelector(s),
+  dlg = $("dialog"),
+  esc = (v) =>
+    String(v ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;"),
+  icon = (n) => (n ? '<i data-lucide="' + n + '"></i>' : ""),
+  icons = () => lucide.createIcons(),
+  space = '<span class="spacer"></span>',
+  btn = (i, t, f, c = "", hint = "") =>
+    `<button type="button" class="${c}" onclick="${esc(f)}" title="${esc(hint || i || "")}" aria-label="${esc(hint || t.replace(/<[^>]*>/g, "") || i)}">${icon(i)}${t}</button>`,
+  field = (k, t, v = "", extra = "") =>
+    `<label>${t}<input name="${k}" value="${esc(v)}" ${extra}></label>`,
+  select = (k, t, opts, v) =>
+    `<label>${t}<select name="${k}">${opts.map((o) => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`,
+  check = (k, t, v) =>
+    `<label><input name="${k}" type="checkbox" ${v ? "checked" : ""}> ${t}</label>`;
+const cats = [
+    "Technology",
+    "Healthcare",
+    "Education",
+    "Environment",
+    "Transportation",
+    "Finance",
+    "Everyday Life",
+    "Accessibility",
+    "Food & Agriculture",
+    "Housing",
+    "Business",
+    "Mental Health",
+    "Energy",
+    "Manufacturing",
+    "Public Services",
+    "Social Impact",
+    "Arts",
+    "Fitness",
+    "Animals",
+    "Logistics",
+    "Research",
+    "Security",
+    "Retail",
+    "Other",
+  ],
+  symbols = [
+    "laptop",
+    "heart-pulse",
+    "graduation-cap",
+    "leaf",
+    "bus-front",
+    "landmark",
+    "coffee",
+    "accessibility",
+  ],
+  colors = [
+    "#5862bd",
+    "#c44561",
+    "#be7618",
+    "#268060",
+    "#3178ac",
+    "#9070b9",
+    "#aa5732",
+    "#337274",
+  ],
+  statuses = ["No status", "Looking for solutions", "Closed"],
+  levels = ["Hidden", "Public", "Logged-in users", "Accepted connections"];
+let d,
+  mode = "Trending",
+  filters = {},
+  expanded = false,
+  resume,
+  timeout;
+const active = (v) => (v ? "active" : ""),
+  post = (id) => d.posts.find((p) => p.id === id),
+  age = (p) => {
+    let m = Math.floor((Date.now() - p.time) / 60000);
+    return m < 1
+      ? "Just now"
+      : m < 60
+        ? m + "m ago"
+        : m < 1440
+          ? Math.floor(m / 60) + "h ago"
+          : Math.floor(m / 1440) + "d ago";
+  },
+  color = (c) => "--c:" + colors[cats.indexOf(c) % 8];
+function toast(t) {
+  let el = $("output");
+  (dlg.open ? dlg : document.body).append(el);
+  el.hidden = false;
+  el.textContent = t;
+  clearTimeout(timeout);
+  timeout = setTimeout(() => (el.hidden = true), 2600);
+}
+function modal(title, html, submit, callback) {
+  $("#panel").innerHTML =
+    `<div class="row"><h2>${esc(title)}</h2>${space}${btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    callback?.(Object.fromEntries(new FormData(e.target)));
+  };
+  icons();
+}
+function closeBox() {
+  dlg.close();
+  history.replaceState(null, "", location.pathname);
+}
+dlg.oncancel = closeBox;
+dlg.onclick = (e) => {
+  if (e.target === dlg && e.clientX < dlg.getBoundingClientRect().left)
+    closeBox();
+};
+async function api(a = {}) {
+  let r = await fetch("/api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(a),
+    }),
+    v = await r.json();
+  if (v.error) {
+    toast(v.error);
+    throw Error(v.error);
+  }
+  if (v.sent) return v;
+  d = v;
+  draw();
+}
+function gate(f) {
+  if (d.self) return f();
+  login(f);
+}
+function login(f) {
+  resume = f;
+  modal(
+    "Sign in",
+    d.demo
+      ? "<p>Local demo • Choose a sample member. These accounts are shared. Use fictional details only.</p>" +
+          [0, 1, 2, 3, 4, 5]
+            .map((n) =>
+              btn(
+                "",
+                avatar({ pic: [11, 47, 32, 68, 44, 12][n] }) +
+                  [
+                    "Alex Morgan",
+                    "Maya Chen",
+                    "Priya Shah",
+                    "Daniel Park",
+                    "Sarah Lee",
+                    "James Wilson",
+                  ][n],
+                `enter({index:${n}})`,
+                "cat",
+              ),
+            )
+            .join("")
+      : field("email", "Email", "", "type=email required"),
+    d.demo ? "" : "Send code",
+    async (a) => {
+      await api({ ...a, op: "login" });
+      modal(
+        "Check your email",
+        field("code", "Six-digit code", "", "required") +
+          "<p>New here? Add your name and username.</p>" +
+          field("name", "Display name") +
+          field("handle", "Username"),
+        "Continue",
+        (b) => enter({ ...a, ...b }),
+      );
+    },
+  );
+}
+async function enter(a) {
+  await api({ ...a, op: "login" });
+  closeBox();
+  resume?.();
+}
+const avatar = (x) =>
+    x?.pic
+      ? `<img src="/${x.pic}.jpg" alt="">`
+      : `<span class="avatar">${x ? esc(x.name[0]) : icon("ghost")}</span>`,
+  person = (x, label = "Anonymous") =>
+    x
+      ? btn("", avatar(x) + esc(x.name), `profile(${x.i})`, "person")
+      : `<span class="row">${avatar(null)}${label}</span>`;
+function profile(i) {
+  let x = [
+    ...d.posts.flatMap((p) => [p.person, ...p.comments.map((c) => c.person)]),
+    ...d.requests.map((r) => r.person),
+  ].find((x) => x?.i === i);
+  modal(
+    x.name,
+    avatar(x) +
+      " @" +
+      esc(x.handle) +
+      "<p>" +
+      esc(x.bio) +
+      "</p>" +
+      Object.entries(x.contacts)
+        .map(([k, c]) =>
+          c.value
+            ? `<a class="outline" href="${k === "Email" ? "mailto:" + encodeURIComponent(c.value) : "https://" + (k === "X" ? "x.com/" : "www.linkedin.com/in/") + encodeURIComponent(c.value)}" target="_blank" rel="noopener noreferrer">${esc(k + " · " + c.value)}</a>`
+            : "",
+        )
+        .join("") +
+      "<h3>Public problems</h3>" +
+      links(d.posts.filter((p) => p.person?.i === i && !p.draft)),
+  );
+}
+function draw() {
+  $("nav").innerHTML =
+    btn("puzzle", "<span>Unsolved</span>", "reset()", "brand") +
+    btn(
+      "compass",
+      "<span>Explore</span>",
+      "reset()",
+      mode !== "Saved" ? "current" : "",
+    ) +
+    btn(
+      "bookmark",
+      "<span>Saved</span>",
+      "gate(()=>tab('Saved'))",
+      mode === "Saved" ? "current" : "",
+    ) +
+    btn("users-round", "<span>Connections</span>", "gate(connections)") +
+    space +
+    btn("plus", "Post a problem", "gate(()=>edit())", "primary") +
+    btn("bell", "", "gate(notes)", "", "Notifications") +
+    (d.self
+      ? btn("", avatar(d.self), "dashboard()", "", "Dashboard")
+      : btn("", "Sign in", "login()", "outline"));
+  const q = $("#query").value.toLowerCase().trim().replace(/^#/, "");
+  const pub = d.posts.filter((p) => !p.draft),
+    tags = [...new Set(pub.flatMap((p) => p.tags))];
+  $("#hints").innerHTML = [...cats, ...tags]
+    .map((t) => '<option value="' + esc(t) + '">')
+    .join("");
+  let rows = pub.filter(
+    (p) =>
+      (!q ||
+        [p.title, p.category, p.body, ...p.tags]
+          .join(" ")
+          .toLowerCase()
+          .includes(q)) &&
+      (mode !== "Saved" || p.active.includes("save")) &&
+      (!filters.category || p.category === filters.category) &&
+      (!filters.status || p.status === filters.status) &&
+      (!filters.empty || !p.requested) &&
+      (!filters.tag || p.tags.includes(filters.tag)) &&
+      (!filters.days || Date.now() - p.time < +filters.days * 86400000) &&
+      (!filters.location ||
+        p.location?.toLowerCase().includes(filters.location.toLowerCase())),
+  );
+  let score = (p) => p.score + p.counts.face;
+  let rank = (p) =>
+    mode === "Latest"
+      ? p.time
+      : mode === "Most discussed"
+        ? p.comments.length
+        : mode === "Most faced"
+          ? score(p)
+          : score(p) +
+            p.comments.length * 2 +
+            p.counts.urgent +
+            p.counts.interest;
+  rows.sort((a, b) => rank(b) - rank(a));
+  $("#tools").innerHTML =
+    (mode === "Saved"
+      ? "<h3>Saved problems</h3>"
+      : [
+          ["flame", "Trending"],
+          ["clock-3", "Latest"],
+          ["users", "Most faced"],
+          ["message-circle", "Most discussed"],
+        ]
+          .map(([i, t], n) =>
+            btn(
+              i,
+              t,
+              `tab('${t}')`,
+              active(mode === t) + (n === 3 ? " hide" : ""),
+            ),
+          )
+          .join("")) +
+    space +
+    btn(
+      "sliders-horizontal",
+      "Filters",
+      "filterBox()",
+      Object.keys(filters).length ? "active" : "outline",
+    ) +
+    btn("shuffle", "", "randomPost()", "outline", "Random problem");
+  $("#list").innerHTML =
+    (Object.keys(filters).length
+      ? '<div class="row">' +
+        Object.entries(filters)
+          .map(([k, v]) =>
+            btn(
+              "x",
+              esc(
+                k === "empty" ? "No requests" : k === "days" ? v + " days" : v,
+              ),
+              `delete filters['${k}'];draw()`,
+              "active",
+            ),
+          )
+          .join("") +
+        btn("", "Clear all", "filters={};draw()") +
+        "</div><br>"
+      : "") +
+    (rows.map((p) => card(p)).join("") ||
+      "<article><h3>No problems here yet</h3>" +
+        btn("compass", "Explore all problems", "reset()") +
+        "</article>");
+  $("aside").innerHTML =
+    '<div class="box"><h3>Browse categories</h3>' +
+    cats
+      .slice(0, expanded ? 24 : 7)
+      .map(
+        (c, i) =>
+          `<div style="${color(c)}">${btn(symbols[i] || "shapes", esc(c), `category('${c}')`, "cat " + active(filters.category === c))}</div>`,
+      )
+      .join("") +
+    btn(
+      "",
+      (expanded ? "Show fewer" : "View all categories") +
+        icon(expanded ? "chevron-up" : "arrow-right"),
+      "expanded=!expanded;draw()",
+      "more",
+    ) +
+    '</div><div class="box"><h3>Popular tags</h3><div class="row">' +
+    tags.slice(0, 8).map(tag).join("") +
+    "</div></div>" +
+    btn("moon", "Switch theme", "theme()");
+  icons();
+}
+function theme() {
+  localStorage.theme = document.body.classList.toggle("dark")
+    ? "dark"
+    : "light";
+}
+function tab(v) {
+  mode = v;
+  draw();
+}
+function reset() {
+  $("#query").value = "";
+  filters = {};
+  tab("Trending");
+  scrollTo(0, 0);
+}
+function category(c) {
+  filters.category = c;
+  draw();
+  scrollTo(0, 0);
+}
+function randomPost() {
+  let l = d.posts.filter((p) => !p.draft);
+  if (l.length) detail(l[Math.floor(Math.random() * l.length)].id);
+}
+function filterBox() {
+  modal(
+    "Filters",
+    select("category", "Category", ["", ...cats], filters.category) +
+      select("status", "Status", ["", ...statuses.slice(1)], filters.status) +
+      select(
+        "tag",
+        "Tag",
+        ["", ...new Set(d.posts.flatMap((p) => p.tags))],
+        filters.tag,
+      ) +
+      select(
+        "days",
+        "Posted in the last (days)",
+        ["", "1", "7", "30"],
+        filters.days,
+      ) +
+      field("location", "Location", filters.location) +
+      check("empty", "Without solution requests", filters.empty) +
+      btn("", "Clear all", "filters={};closeBox();draw()"),
+    "Apply filters",
+    (a) => {
+      filters = Object.fromEntries(Object.entries(a).filter(([, v]) => v));
+      closeBox();
+      draw();
+    },
+  );
+}
+function tag(t) {
+  return btn(
+    "",
+    "#" + esc(t),
+    `closeBox();filters.tag=${JSON.stringify(t)};draw();scrollTo(0,0)`,
+    "tag",
+  );
+}
+function card(p, full = false) {
+  let go = `detail('${p.id}')`,
+    act = (k, i, t, h) =>
+      btn(
+        i,
+        t,
+        `gate(()=>react('${p.id}','${k}',${full}))`,
+        active(p.active.includes(k)),
+        h,
+      );
+  return `<article><div class="meta">${person(p.person)} · ${age(p)} ${space}${p.status ? '<span class="' + (p.status === "Closed" ? "tag" : "badge") + '">' + p.status + "</span>" : ""}${act("save", "bookmark", "", "Save problem")}</div>
+<h2><a href="#${p.id}" onclick="event.preventDefault();${go}">${esc(p.title)}</a></h2><p class="${full ? "" : "clip"}">${esc(p.body)}</p><div class="row"><span style="${color(p.category)}">${btn("", esc(p.category), `closeBox();category(${JSON.stringify(p.category)})`, "tag category")}</span>${p.tags.map(tag).join("")}${esc(p.location)}</div>
+<div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> Comments</span>", go, "", "Discussion")}${space}${act("follow", "bell", p.active.includes("follow") ? "Following" : "Follow", "Follow")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
+}
+async function share(id) {
+  try {
+    await navigator.clipboard.writeText(location.origin + "/#" + id);
+    toast("Link copied");
+  } catch {
+    prompt("Copy link", location.origin + "/#" + id);
+  }
+}
+async function react(id, kind, full) {
+  await api({ op: "react", id, kind });
+  if (full) detail(id);
+}
+function options(id) {
+  let p = post(id);
+  modal(
+    "Problem actions",
+    btn("book-open", "Open discussion", `detail('${id}')`, "cat") +
+      (p.owner
+        ? btn("pencil", "Edit problem", `edit('${id}')`, "cat")
+        : btn("flag", "Report problem", `gate(()=>report('${id}'))`, "cat")),
+  );
+}
+function report(id, comment) {
+  modal(
+    "Report content",
+    select("reason", "Reason", [
+      "Spam",
+      "Harassment",
+      "Misleading information",
+      "Duplicate",
+      "Irrelevant content",
+    ]),
+    "Submit report",
+    async (a) => {
+      await api({ ...a, op: "report", id, comment });
+      closeBox();
+      toast("Report submitted");
+    },
+  );
+}
+function detail(id, parent) {
+  let p = post(id);
+  if (!p) return toast("Problem unavailable");
+  history.replaceState(null, "", "#" + id);
+  let r = d.requests.find((x) => x.post === id && !x.incoming);
+  modal(
+    "Problem",
+    card(p, true) +
+      '<div class="row">' +
+      (p.owner
+        ? btn("pencil", "Edit problem", `edit('${id}')`, "primary")
+        : p.status === "Closed"
+          ? ""
+          : r
+            ? btn("users", r.state, "connections()", "outline")
+            : btn(
+                "lightbulb",
+                "I have a solution",
+                `gate(()=>offer('${id}'))`,
+                "primary",
+              )) +
+      ["urgent", "interest"]
+        .map((k, i) =>
+          btn(
+            i ? "hammer" : "flame",
+            (i ? "I want to solve this" : "Needs attention") +
+              " " +
+              p.counts[k],
+            `gate(()=>react('${id}','${k}',true))`,
+            active(p.active.includes(k)),
+          ),
+        )
+        .join("") +
+      "</div><hr><h3>Discussion</h3>" +
+      p.comments
+        .map(
+          (c) =>
+            `<div class="item">${person(c.person, "Anonymous Author")}${c.parent ? "<p><small>Reply to “" + esc(p.comments.find((x) => x.id === c.parent)?.text.slice(0, 65) || "Removed") + "”</small></p>" : ""}<p>${esc(c.text)}</p>${btn("reply", "Reply", `detail('${id}','${c.id}')`)}${btn("flag", "", `gate(()=>report('${id}','${c.id}'))`)}</div>`,
+        )
+        .join("") +
+      '<textarea name="text" required placeholder="' +
+      (parent ? "Write a reply" : "Join the discussion") +
+      '"></textarea>',
+    parent ? "Reply" : "Comment",
+    (a) =>
+      gate(async () => {
+        await api({ ...a, op: "comment", id, parent });
+        detail(id);
+        dlg.scrollTop = dlg.scrollHeight;
+      }),
+  );
+  if (parent) $("textarea").focus();
+}
+function edit(id) {
+  let p = post(id) || {};
+  modal(
+    id ? "Edit problem" : "Post a problem",
+    field("title", "Title", p.title, 'required maxlength="200"') +
+      '<label>Description<textarea name="body" required maxlength="6000">' +
+      esc(p.body) +
+      "</textarea></label>" +
+      select("category", "Category", ["", ...cats], p.category) +
+      select("status", "Status (optional)", statuses, p.status) +
+      "<details><summary>Add more details</summary>" +
+      field(
+        "tags",
+        "Tags (up to five, separated by commas)",
+        p.tags?.join(", "),
+      ) +
+      field("location", "Location", p.location) +
+      "</details>" +
+      (id
+        ? p.anon
+          ? "<p>Anonymous post</p>"
+          : ""
+        : check("anon", "Post anonymously")) +
+      (!id || p.draft ? btn("file", "Save draft", "saveDraft()") : "") +
+      (id ? btn("trash", "Delete", `removePost('${id}')`) : ""),
+    "Publish",
+    async (a) => {
+      await api({ ...a, id, op: "post" });
+      closeBox();
+      reset();
+      tab("Latest");
+      toast("Published");
+    },
+  );
+  $("[name=category]").required = true;
+  window.saveDraft = async () => {
+    if (!$("form").reportValidity()) return;
+    await api({
+      ...Object.fromEntries(new FormData($("form"))),
+      id,
+      op: "post",
+      draft: true,
+    });
+    dashboard();
+  };
+}
+async function removePost(id) {
+  if (confirm("Delete this problem?")) {
+    await api({ op: "delete", id });
+    closeBox();
+  }
+}
+function offer(id) {
+  modal(
+    "Request a connection",
+    "<p>The author will see your profile and can accept or decline. Check your contact settings so they can reach you. Conversations take place outside Unsolved.</p>" +
+      btn("settings", "Contact settings", "settings()"),
+    "Send request",
+    async () => {
+      await api({ op: "request", id });
+      connections();
+    },
+  );
+}
+function connections() {
+  modal(
+    "Connections",
+    d.requests
+      .map(
+        (r) =>
+          `<div class="item">${r.incoming ? "Received" : "Sent"} · ${r.state}<h3>${esc(post(r.post).title)}</h3>${r.person ? person(r.person) : ""}${r.incoming && r.state === "Pending" ? "<p>Accepting reveals your profile and connection-visible contact details to this person, even for an anonymous post.</p>" + btn("check", "Accept", `decide('${r.id}',true)`, "primary") + btn("x", "Decline", `decide('${r.id}',false)`) : ""}${r.state === "Accepted" ? "<p>Open their profile for available contact methods.</p>" : ""}</div>`,
+      )
+      .join("") ||
+      "<p>No requests yet. Choose “I have a solution” on a problem to connect with its author.</p>",
+  );
+}
+async function decide(request, accept) {
+  await api({
+    op: "decide",
+    id: d.requests.find((r) => r.id === request).post,
+    request,
+    accept,
+  });
+  connections();
+}
+function notes() {
+  modal(
+    "Notifications",
+    d.self.notes
+      .map((n) =>
+        btn(
+          "bell",
+          esc(n.text + " · " + n.title),
+          d.requests.some((r) => r.post === n.id) &&
+            /solution|accepted/.test(n.text)
+            ? "connections()"
+            : `detail('${n.id}')`,
+          "cat",
+        ),
+      )
+      .join("") || "<p>You’re all caught up.</p>",
+  );
+}
+function links(l) {
+  return (
+    l
+      .map((p) =>
+        btn(
+          p.draft ? "file" : "arrow-up-right",
+          esc(p.title) + (p.anon ? " · Anonymous" : ""),
+          `${p.draft ? "edit" : "detail"}('${p.id}')`,
+          "cat",
+        ),
+      )
+      .join("") || "<p>Nothing here yet.</p>"
+  );
+}
+function dashboard() {
+  let mine = d.posts.filter((p) => p.owner && !p.draft),
+    comments = d.posts.flatMap((p) => p.comments).filter((c) => c.mine).length;
+  modal(
+    d.self.name,
+    btn("settings", "Settings", "settings()") +
+      btn("moon", "Theme", "theme()") +
+      btn(
+        "log-out",
+        "Sign out",
+        "api({op:'logout'}).then(()=>{closeBox();reset()})",
+      ) +
+      "<h3>My problems</h3>" +
+      links(mine) +
+      "<h3>Drafts</h3>" +
+      links(d.posts.filter((p) => p.draft)) +
+      "<h3>Following</h3>" +
+      links(d.posts.filter((p) => p.active.includes("follow"))) +
+      "<h3>My badges</h3>" +
+      [
+        [
+          mine.length,
+          [1, 5, 10, 25, 50, 100, 500],
+          [
+            "First Step",
+            "Observer",
+            "Explorer",
+            "Investigator",
+            "Problem Hunter",
+            "Visionary",
+            "Legend",
+          ],
+        ],
+        [
+          comments,
+          [1, 25, 100, 500],
+          [
+            "Conversation Starter",
+            "Active Voice",
+            "Community Builder",
+            "Distinguished Contributor",
+          ],
+        ],
+        [
+          Math.max(0, ...mine.map((p) => p.score + p.counts.face)),
+          [10, 100, 1000],
+          ["Relatable", "Crowd Resonance", "Widespread Impact"],
+        ],
+      ]
+        .map(([n, limits, names]) =>
+          limits
+            .map((v, i) =>
+              n >= v
+                ? btn("award", names[i], "", "active")
+                : !i || limits[i - 1] <= n
+                  ? "<p>" + names[i] + " · " + n + " / " + v + "</p>"
+                  : "",
+            )
+            .join(""),
+        )
+        .join("") +
+      (d.reports || [])
+        .map(
+          (r) =>
+            '<div class="item">' +
+            esc(r.reason + " · " + (post(r.post)?.title || "Removed")) +
+            btn("check", "Dismiss", `review('${r.id}',false)`) +
+            btn("trash", "Remove", `review('${r.id}',true)`) +
+            "</div>",
+        )
+        .join(""),
+  );
+}
+async function review(report, remove) {
+  await api({
+    report,
+    remove,
+    id: d.reports.find((r) => r.id === report).post,
+    op: "review",
+  });
+  dashboard();
+}
+function settings() {
+  let u = d.self;
+  modal(
+    "Profile and privacy",
+    field("name", "Display name", u.name, "required") +
+      field("bio", "Bio", u.bio) +
+      "<h3>Contact methods</h3>" +
+      ["LinkedIn", "X", "Email"]
+        .map(
+          (k) =>
+            field(
+              k,
+              k + (k === "Email" ? " address" : " username"),
+              u.contacts[k]?.value,
+              k === "Email" ? "type=email" : "",
+            ) +
+            select(
+              k + "level",
+              "Visible to",
+              levels,
+              levels[u.contacts[k]?.level],
+            ),
+        )
+        .join("") +
+      "<h3>Optional email notifications</h3>" +
+      check(
+        "incoming",
+        "Someone has a solution",
+        u.prefs.includes("incoming"),
+      ) +
+      check(
+        "accepted",
+        "My connection request is accepted",
+        u.prefs.includes("accepted"),
+      ),
+    "Save changes",
+    async (a) => {
+      for (let k of ["LinkedInlevel", "Xlevel", "Emaillevel"])
+        a[k] = levels.indexOf(a[k]);
+      await api({ ...a, op: "profile" });
+      dashboard();
+    },
+  );
+}
+if (localStorage.theme === "dark") document.body.classList.add("dark");
+$("#query").oninput = draw;
+onkeydown = (e) => {
+  if (e.key === "/" && !dlg.open && document.activeElement !== $("#query")) {
+    e.preventDefault();
+    $("#query").focus();
+  }
+};
+api().then(() => {
+  if (location.hash) detail(location.hash.slice(1));
+});

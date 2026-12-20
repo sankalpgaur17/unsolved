@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Unsolved • Explore problems</title
+  ><link rel="stylesheet" href="/style.css" />
+  <header><nav></nav></header>
+  <section id="hero">
+    <svg
+      class="sketch"
+      viewBox="0 0 1440 260"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      stroke-linecap="round"
+    >
+      <path
+        d="M-5 164 Q60 116 173 151 C226 168 230 80 146 102 C83 119 144 220 206 173 C267 126 166 57 142 113 C118 166 239 215 226 141 C213 66 107 75 128 147 C147 211 253 192 237 127 C222 66 93 111 159 178 C228 248 258 80 176 82 C95 84 114 165 207 152 C293 141 188 58 136 131 C95 190 211 216 209 133 C207 60 125 78 157 136 C193 202 291 153 316 123 Q349 84 357 124 C367 160 302 156 331 126 C365 91 378 142 417 144"
+      />
+      <g transform="translate(1215 94) rotate(16)">
+        <circle cx="10" cy="3" r="45" fill="#f6c5a5" stroke="none" />
+        <path
+          d="M-17 55 C-16 33 -44 28 -44 -3 A44 44 0 1 1 44 -3 C44 25 19 33 18 53 L-17 55 M-18 62 L18 60 M-15 69 L15 67 M-9 75 Q1 87 11 74 M-6 53 C-7 31 -25 -10 -13 -4 Q0 13 12 -6 C26 -17 6 31 5 54 M-59 -13 l-19 -5 M-49 -40 l-12 -13 M-17 -59 l-4 -17 M15 -58 l6 -17 M45 -41 l17 -14 M59 -10 l23 -3"
+        />
+      </g>
+      <path
+        d="M1020 149 C1099 145 1097 221 1194 166 M1212 154 C1272 192 1387 149 1342 120 C1306 97 1283 178 1443 172"
+      />
+      <g fill="currentColor" stroke-width="1">
+        <path
+          id="star"
+          d="M0 -14 Q1 -1 10 0 Q1 1 0 14 Q-1 1 -10 0 Q-1 -1 0 -14"
+          transform="translate(265 72)"
+        />
+        <use href="#star" x="841" y="16" />
+        <use href="#star" x="1035" y="126" />
+        <use href="#star" x="-161" y="115" />
+      </g>
+    </svg>
+    <h1>Discover problems <em>worth solving.</em></h1>
+    <div class="search">
+      <i data-lucide="search"></i
+      ><input
+        id="query"
+        type="search"
+        list="hints"
+        placeholder="Search problems, categories, or tags…"
+        aria-label="Search problems"
+      /><datalist id="hints"></datalist><kbd>/</kbd>
+    </div>
+  </section>
+  <main>
+    <div id="stream">
+      <div id="tools"></div>
+      <div id="list"></div>
+    </div>
+    <aside></aside>
+  </main>
+  <dialog><div id="panel"></div></dialog>
+  <output hidden></output>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</html>
