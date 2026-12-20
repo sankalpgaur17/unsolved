@@ -109,7 +109,10 @@ const mock = http.createServer(async (req, res) => {
         ([k, v]) => !v.startsWith("eq.") || String(x[k]) === v.slice(3),
       );
     if (req.method === "DELETE") {
+      const removed = rows.filter(matches);
       tables[table] = rows.filter((x) => !matches(x));
+      if (req.headers.prefer === "return=representation")
+        return send(removed.map(({ id }) => ({ id })));
       return res.end();
     }
     if (req.method === "PATCH") {
@@ -277,7 +280,31 @@ mock.listen(0, "127.0.0.1", async () => {
       tables.notification_preferences[0].email_connection_accepted,
       true,
     );
-    console.log("OTP and Supabase community flow passed");
+    const denied = await sender.evaluate(async (id) => {
+      try {
+        await api({ op: "delete", id });
+        return false;
+      } catch (e) {
+        return e.message;
+      }
+    }, postId);
+    assert.match(denied, /Nothing was deleted/);
+    assert.equal(tables.problems.length, 1);
+    await page.keyboard.press("Escape");
+    await click("More actions");
+    await click("Delete problem");
+    await click("Cancel");
+    assert.equal(tables.problems.length, 1);
+    await click("Edit problem");
+    await click("Delete");
+    await click("Delete problem");
+    await page.waitForSelector("text=Problem deleted");
+    await page.reload();
+    await page.waitForSelector(".welcome");
+    assert.equal(tables.problems.length, 0);
+    console.log(
+      "OTP, community, delete authorization, cancellation and persistence passed",
+    );
   } finally {
     await browser?.close();
     server.kill();

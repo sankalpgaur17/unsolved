@@ -122,8 +122,23 @@ async function write(db, a, me) {
         });
       return db("problems?id=eq." + uuid(a.id), "PATCH", row);
     }
-    case "delete":
-      return db("problems?id=eq." + uuid(a.id), "DELETE");
+    case "delete": {
+      const removed = await db(
+        "problems?id=eq." +
+          uuid(a.id) +
+          "&author_id=eq." +
+          encodeURIComponent(me) +
+          "&select=id",
+        "DELETE",
+        undefined,
+        "return=representation",
+      );
+      if (removed.length !== 1 || removed[0].id !== a.id)
+        fail(
+          "Nothing was deleted. This problem is unavailable or belongs to another account.",
+        );
+      return;
+    }
     case "comment":
       return db("comments", "POST", {
         problem_id: uuid(a.id),

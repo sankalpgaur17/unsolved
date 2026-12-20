@@ -512,7 +512,13 @@ function options(id) {
     "Problem actions",
     btn("book-open", "Open discussion", `detail('${id}')`, "cat") +
       (p.owner
-        ? btn("pencil", "Edit problem", `edit('${id}')`, "cat")
+        ? btn("pencil", "Edit problem", `edit('${id}')`, "cat") +
+          btn(
+            "trash",
+            "Delete problem",
+            "removePost(" + JSON.stringify(id) + ")",
+            "cat",
+          )
         : btn("flag", "Report problem", `gate(()=>report('${id}'))`, "cat")),
   );
 }
@@ -633,11 +639,50 @@ function edit(id) {
     dashboard();
   };
 }
-async function removePost(id) {
-  if (confirm("Delete this problem?")) {
-    await api({ op: "delete", id });
-    closeBox();
-  }
+function removePost(id) {
+  const p = post(id);
+  if (!p?.owner) return;
+  const item = p.draft ? "draft" : "problem";
+  const panel = $("#panel");
+  const previous = document.createDocumentFragment();
+  previous.append(...panel.childNodes);
+  modal(
+    "Delete this " + item + "?",
+    "<strong>" +
+      esc(p.title) +
+      "</strong><p>" +
+      (p.draft
+        ? "This permanently removes your draft."
+        : "This permanently removes the problem, comments and related requests.") +
+      " This cannot be undone.</p>" +
+      btn("", "Cancel", "", "outline"),
+    "Delete " + item,
+    async () => {
+      const form = $("form"),
+        submit = form.querySelector("button.primary");
+      const controls = panel.querySelectorAll("button");
+      controls.forEach((b) => (b.disabled = true));
+      submit.textContent = "Deleting…";
+      try {
+        await api({ op: "delete", id });
+        if (post(id))
+          throw Error(
+            "The item is still visible. Refresh to check its status.",
+          );
+        if (panel.contains(form)) closeBox();
+        toast(p.draft ? "Draft deleted" : "Problem deleted");
+      } finally {
+        controls.forEach((b) => (b.disabled = false));
+        submit.textContent = "Delete " + item;
+      }
+    },
+  );
+  const cancel = panel.querySelector("form .outline");
+  cancel.onclick = () => {
+    panel.replaceChildren(previous);
+    icons();
+  };
+  cancel.focus();
 }
 function offer(id) {
   modal(
