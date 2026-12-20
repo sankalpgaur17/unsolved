@@ -89,17 +89,19 @@ section.blk{padding-top:64px}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sel{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
 .sel select{min-height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;background:var(--bg)}
-.list{display:grid;gap:14px}
-.pc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;padding:22px 24px;border:1px solid var(--edge);border-radius:var(--r);background:var(--bg)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pc{display:flex;flex-direction:column;gap:14px;padding:24px;border:1px solid var(--edge);border-radius:var(--r);background:var(--bg);min-height:300px}
+.pc>div:first-child{display:flex;flex-direction:column;gap:0;flex:1}
 .pc:hover{border-color:var(--muted)}
 .meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .state{font-weight:500;padding:2px 10px;border-radius:999px;border:1px solid var(--edge)}
 .state.open{color:var(--accent)}
 .state.solved{color:var(--good)}
-.pc h3{font-size:21px;margin:8px 0 6px}
-.pc .ex{color:var(--muted);font-size:16px}
-.pc-side{display:flex;gap:10px;align-items:center;justify-content:flex-end}
-.pc-side .btn:first-child{min-width:132px}
+.pc h3{font-size:21px;margin:12px 0 8px}
+.pc .ex{color:var(--muted);font-size:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc .stats{margin-top:auto;padding-top:14px}
+.pc-side{display:flex;gap:10px;align-items:center;padding-top:16px;border-top:1px solid var(--edge)}
+.pc-side .btn:first-child{flex:1}
 .help{font-size:14px;color:var(--muted);text-align:center}
 .empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--edge);border-radius:var(--r)}
 .more{text-align:center;margin-top:24px}
@@ -120,8 +122,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .hero-grid{grid-template-columns:1fr;gap:36px}
   .steps{grid-template-columns:1fr}
   .links{display:none}
-  .pc{grid-template-columns:1fr}
-  .pc-side .btn:first-child{flex:1}
   .hide-sm{display:none}
 }
 </style>
@@ -212,10 +212,10 @@ const DATA=[
  {t:"Peer tutoring marketplace that students actually trust",c:"Education",s:"solved",by:"Sana A.",d:"3 weeks ago",h:6,cm:14,ex:"Verified reviews and short intro calls fixed the quality issue in our pilot."},
  {t:"Detecting crop disease from low-end phone cameras",c:"Climate",s:"open",by:"Imran H.",d:"3 weeks ago",h:7,cm:31,ex:"Farmers use older phones. Models must run offline and handle bad light. Where do we find leaf images?"},
 ];
-let cat="All",term="",status="all",shown=5;const bm=new Set(),sent=new Set();
+let cat="All",term="",status="all",shown=6;const bm=new Set(),sent=new Set();
 const cats=["All",...new Set(DATA.map(d=>d.c))];
 function item(d,i){return `<article class="pc"><div><div class="meta"><span>${d.c}</span><span class="state ${d.s}">${d.s==="open"?"Open":"Solved"}</span><span>${d.by} · ${d.d}</span></div>
-<h3>${d.t}</h3><p class="ex">${d.ex}</p><div class="meta" style="margin-top:10px"><span>${d.h} offered help</span><span>${d.cm} comments</span></div></div>
+<h3>${d.t}</h3><p class="ex">${d.ex}</p><div class="meta stats"><span>${d.h} offered help</span><span>${d.cm} comments</span></div></div>
 <div class="pc-side"><button class="btn ${d.s==="open"?"btn-primary":""}" data-help="${i}" ${sent.has(i)||d.s==="solved"?"disabled":""}>${sent.has(i)?"Request sent":d.s==="solved"?"Solved":"I can help"}</button>
 <button class="btn icon" data-bm="${i}" aria-pressed="${bm.has(i)}" aria-label="${bm.has(i)?"Remove bookmark":"Save for later"}"><svg><use href="#mark-b"/></svg></button></div></article>`}
 function render(){
@@ -224,11 +224,11 @@ function render(){
  $("#list").innerHTML=part.length?part.map(([d,i])=>item(d,i)).join(""):`<div class="empty">No problems match. Try a different topic, or <b>post the first one</b>.</div>`;
  $("#more").style.display=all.length>shown?"":"none"}
 $("#chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}">${c}</button>`).join("");
-function setCat(c){cat=c;shown=5;$$(".chip").forEach(x=>x.setAttribute("aria-pressed",x.textContent===c));render()}
+function setCat(c){cat=c;shown=6;$$(".chip").forEach(x=>x.setAttribute("aria-pressed",x.textContent===c));render()}
 $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(b)setCat(b.textContent)};
-$("#status").onchange=e=>{status=e.target.value;shown=5;render()};
-$("#more").onclick=()=>{shown+=5;render()};
-$("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();shown=5;render()};
+$("#status").onchange=e=>{status=e.target.value;shown=6;render()};
+$("#more").onclick=()=>{shown+=6;render()};
+$("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();shown=6;render()};
 const jump=()=>$("#problems").scrollIntoView({behavior:"smooth"});
 $("#go").onclick=jump;$("#q").onkeydown=e=>{if(e.key==="Enter")jump()};
 $$("[data-topic]").forEach(b=>b.onclick=()=>{setCat(b.dataset.topic);jump()});
