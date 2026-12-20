@@ -21,6 +21,30 @@ const assert = require("node:assert/strict");
       if ([390, 1440].includes(width))
         await p.screenshot({ path: "/tmp/unsolved-" + width + ".png" });
     }
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.fill("#q", "pharmacy");
+    assert.equal(await p.inputValue("#query"), "pharmacy");
+    await p.click("#go");
+    await p.click("#filterBtn");
+    await p.selectOption("dialog select[name=category]", "Healthcare");
+    await p.click("dialog button.primary");
+    await p.click("#list h2 a");
+    await p.waitForSelector("dialog.drawer");
+    await p.click("dialog [aria-label=Expand]");
+    await p.waitForSelector("dialog.reader");
+    const link = p.url();
+    await p.goBack();
+    await p.waitForSelector("dialog.drawer");
+    await p.goBack();
+    await p.waitForSelector("dialog", { state: "hidden" });
+    assert.equal(await p.inputValue("#query"), "pharmacy");
+    await p.goto(link);
+    await p.waitForSelector("dialog.reader");
+    await p.keyboard.press("Escape");
+    await p.click("#nav-about");
+    await p.waitForSelector("#view-about h1");
+    await p.click(".links a[href='#problems']");
+    await p.waitForSelector("#problems");
     let n = 0;
     await p.route("**/api", async (route) => {
       const op = route.request().postDataJSON().op;
@@ -43,6 +67,14 @@ const assert = require("node:assert/strict");
     await send.click();
     await p.waitForSelector("output:text('Thanks for sharing')");
     assert.equal(n, 2);
+    await p.click("header [data-post]");
+    await p.fill("input[name=title]", "Local draft");
+    await p.fill("textarea", "Preview test");
+    await p.click("#preview summary");
+    await p.waitForSelector("#preview article p:text('Preview test')");
+    await p.keyboard.press("Escape");
+    await p.click("header [data-post]");
+    assert.equal(await p.inputValue("input[name=title]"), "Local draft");
     console.log("Widths, button state, feedback failure and retry passed");
   } finally {
     await b.close();

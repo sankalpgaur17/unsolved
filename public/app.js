@@ -128,8 +128,9 @@ function busy(button) {
   };
 }
 function modal(title, html, submit, callback) {
+  dlg.className = "";
   $("#panel").innerHTML =
-    `<div class="row"><h2>${esc(title)}</h2>${space}${btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error" role="alert"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
+    `<div class="row"><h2 id="dialog-title">${esc(title)}</h2>${space}${btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error" role="alert"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   $("form").onsubmit = (e) => {
@@ -148,7 +149,8 @@ function modal(title, html, submit, callback) {
 }
 function closeBox() {
   dlg.close();
-  history.replaceState(null, "", location.pathname);
+  if (history.state?.problem)
+    history.replaceState(null, "", history.state.from || location.pathname);
 }
 dlg.oncancel = (e) => {
   if (dlg.querySelector("[aria-busy]")) e.preventDefault();
@@ -344,23 +346,14 @@ async function profile(i) {
   );
 }
 function draw() {
-  $("nav").innerHTML =
-    btn("infinity", "<span>Unsolved</span>", "reset()", "brand") +
+  $("#account").innerHTML =
     btn(
-      "compass",
-      "<span>Explore</span>",
-      "reset()",
-      mode !== "Saved" ? "current" : "",
+      "users-round",
+      "<span>Connections</span>",
+      "gate(connections)",
+      "",
+      "Connections",
     ) +
-    btn(
-      "bookmark",
-      "<span>Saved</span>",
-      "gate(()=>tab('Saved'))",
-      mode === "Saved" ? "current" : "",
-    ) +
-    btn("users-round", "<span>Connections</span>", "gate(connections)") +
-    space +
-    btn("plus", "Post a problem", "gate(()=>edit())", "primary") +
     btn(
       "bell",
       d.self?.notes.some((n) => n.unread) ? "•" : "",
@@ -371,6 +364,9 @@ function draw() {
     (d.self
       ? btn("", avatar(d.self), "dashboard()", "", "Dashboard")
       : btn("", "Sign in", "login()", "outline"));
+  document.querySelectorAll("[data-post]").forEach((b) => (b.disabled = false));
+  $("#q").value = $("#query").value;
+  $("#clearSearch").hidden = !$("#query").value;
   const q = $("#query").value.toLowerCase().trim().replace(/^#/, "");
   const pub = d.posts.filter((p) => !p.draft),
     tags = [...new Set(pub.flatMap((p) => p.tags))];
@@ -401,66 +397,36 @@ function draw() {
         ? p.comments.length
         : mode === "Most faced"
           ? score(p)
-          : score(p) +
-            p.comments.length * 2 +
-            p.counts.urgent +
-            p.counts.interest;
+          : trending(p);
   rows.sort((a, b) => rank(b) - rank(a));
-  $("#tools").innerHTML =
-    (mode === "Saved"
-      ? "<h3>Saved problems</h3>"
-      : [
-          ["flame", "Trending"],
-          ["clock-3", "Latest"],
-          ["users", "Most faced"],
-          ["message-circle", "Most discussed"],
-        ]
-          .map(([i, t], n) =>
-            btn(
-              i,
-              t,
-              `tab('${t}')`,
-              active(mode === t) + (n === 3 ? " hide" : ""),
-            ),
-          )
-          .join("")) +
-    space +
-    btn(
-      "sliders-horizontal",
-      "Filters",
-      "filterBox()",
-      Object.keys(filters).length ? "active" : "outline",
-    ) +
-    btn("shuffle", "", "randomPost()", "outline", "Random problem");
+  discovery(pub, rows);
+  $("#active").innerHTML = Object.keys(filters).length
+    ? '<div class="row">' +
+      Object.entries(filters)
+        .map(([k, v]) =>
+          btn(
+            "x",
+            esc(k === "empty" ? "No requests" : k === "days" ? v + " days" : v),
+            `delete filters['${k}'];draw()`,
+            "active",
+          ),
+        )
+        .join("") +
+      btn("", "Clear all", "filters={};draw()") +
+      "</div>"
+    : "";
   $("#list").innerHTML =
-    (Object.keys(filters).length
-      ? '<div class="row">' +
-        Object.entries(filters)
-          .map(([k, v]) =>
-            btn(
-              "x",
-              esc(
-                k === "empty" ? "No requests" : k === "days" ? v + " days" : v,
-              ),
-              `delete filters['${k}'];draw()`,
-              "active",
-            ),
-          )
-          .join("") +
-        btn("", "Clear all", "filters={};draw()") +
-        "</div><br>"
-      : "") +
-    (!pub.length && mode !== "Saved" && !q && !Object.keys(filters).length
+    !pub.length && mode !== "Saved" && !q && !Object.keys(filters).length
       ? '<article class="welcome">' +
         icon("lightbulb") +
         "<h2>What problem keeps coming up?</h2><p>Describe what happened, who it affects and what you’ve tried. You can share it anonymously.</p>" +
         btn("plus", "Share the first problem", "gate(()=>edit())", "primary") +
         "</article>"
-      : rows.map((p) => card(p)).join("") ||
+      : rows.slice(0, limit).map(tile).join("") ||
         "<article><h3>No problems here yet</h3>" +
           btn("compass", "Explore all problems", "reset()") +
-          "</article>");
-  $("aside").innerHTML =
+          "</article>";
+  $("#chips").innerHTML =
     btn(
       "",
       "All topics",
@@ -487,9 +453,11 @@ function draw() {
   icons();
 }
 function theme() {
-  localStorage.theme = document.body.classList.toggle("dark")
-    ? "dark"
-    : "light";
+  const dark =
+    getComputedStyle(document.documentElement).colorScheme === "dark";
+  localStorage.theme = document.documentElement.dataset.theme = dark
+    ? "light"
+    : "dark";
 }
 function tab(v) {
   mode = v;
@@ -499,12 +467,12 @@ function reset() {
   $("#query").value = "";
   filters = {};
   tab("Trending");
-  scrollTo(0, 0);
+  browse();
 }
 function category(c) {
   filters.category = c;
   draw();
-  scrollTo(0, 0);
+  browse();
 }
 function randomPost() {
   let l = d.posts.filter((p) => !p.draft);
@@ -545,7 +513,7 @@ function tag(t) {
   return btn(
     "",
     "#" + esc(t),
-    `closeBox();filters.tag=${JSON.stringify(t)};draw();scrollTo(0,0)`,
+    `closeBox();filters.tag=${JSON.stringify(t)};draw();browse()`,
     "tag",
   );
 }
@@ -565,10 +533,10 @@ function card(p, full = false) {
 }
 async function share(id) {
   try {
-    await navigator.clipboard.writeText(location.origin + "/#" + id);
+    await navigator.clipboard.writeText(location.origin + "/#problem/" + id);
     toast("Link copied");
   } catch {
-    prompt("Copy link", location.origin + "/#" + id);
+    prompt("Copy link", location.origin + "/#problem/" + id);
   }
 }
 async function react(id, kind, full) {
@@ -612,7 +580,7 @@ function report(id, comment) {
 function detail(id, parent) {
   let p = post(id);
   if (!p) return toast("Problem unavailable");
-  history.replaceState(null, "", "#" + id);
+  const expandedView = openRoute(id);
   let r = d.requests.find((x) => x.post === id && !x.incoming);
   modal(
     "Problem",
@@ -660,10 +628,32 @@ function detail(id, parent) {
         dlg.scrollTop = dlg.scrollHeight;
       }),
   );
+  dlg.className = expandedView ? "reader" : "drawer";
+  if (!expandedView)
+    $("#dialog-title").insertAdjacentHTML(
+      "afterend",
+      btn("expand", "Expand", `expandProblem('${id}')`),
+    );
+  const related = d.posts
+    .filter((x) => !x.draft && x.category === p.category && x.id !== id)
+    .slice(0, 3);
+  if (related.length)
+    $("#panel").insertAdjacentHTML(
+      "beforeend",
+      '<section class="item"><h3>Related problems</h3>' +
+        related
+          .map((x) =>
+            btn("arrow-right", esc(x.title), `detail('${x.id}')`, "cat"),
+          )
+          .join("") +
+        "</section>",
+    );
+  icons();
   if (parent) $("textarea").focus();
 }
 function edit(id) {
   let p = post(id) || {};
+  const draftKey = "unsolved-draft:" + d.me + ":" + (id || "new");
   modal(
     id ? "Edit problem" : "Post a problem",
     field("title", "Title", p.title, 'required maxlength="200"') +
@@ -671,8 +661,8 @@ function edit(id) {
       esc(p.body) +
       "</textarea></label>" +
       select("category", "Category", ["", ...cats], p.category) +
+      "<details><summary>Add details</summary>" +
       select("status", "Status (optional)", statuses, p.status) +
-      "<details><summary>Add more details</summary>" +
       field(
         "tags",
         "Tags (up to five, separated by commas)",
@@ -686,17 +676,20 @@ function edit(id) {
           : ""
         : check("anon", "Post anonymously")) +
       (!id || p.draft ? btn("file", "Save draft", "saveDraft()") : "") +
-      (id ? btn("trash", "Delete", `removePost('${id}')`) : ""),
+      (id ? btn("trash", "Delete", `removePost('${id}')`) : "") +
+      '<details id="preview"><summary>Live preview</summary><article></article></details><small id="autosave"></small>',
     "Publish",
     async (a) => {
       await api({ ...a, id, op: "post" });
       closeBox();
+      sessionStorage.removeItem(draftKey);
       reset();
       tab("Latest");
       toast("Published");
     },
   );
   $("[name=category]").required = true;
+  wireEditor(draftKey, p.anon);
   window.saveDraft = async () => {
     if (!$("form").reportValidity()) return;
     await api({
@@ -705,6 +698,7 @@ function edit(id) {
       op: "post",
       draft: true,
     });
+    sessionStorage.removeItem(draftKey);
     dashboard();
   };
 }
@@ -942,26 +936,7 @@ function settings() {
     },
   );
 }
-if (localStorage.theme === "dark") document.body.classList.add("dark");
-$("#feedback").disabled = true;
+if (localStorage.theme)
+  document.documentElement.dataset.theme = localStorage.theme;
 icons();
-$("#query").oninput = () => {
-  if (d) draw();
-};
-onkeydown = (e) => {
-  if (e.key === "/" && !dlg.open && document.activeElement !== $("#query")) {
-    e.preventDefault();
-    $("#query").focus();
-  }
-};
-$("#list").innerHTML = "<article>Loading community…</article>";
-api()
-  .then(() => {
-    if (location.hash) detail(location.hash.slice(1));
-  })
-  .catch(() => {
-    $("#list").innerHTML =
-      "<article>Could not load problems. " +
-      btn("rotate-cw", "Retry", "location.reload()") +
-      "</article>";
-  });
+$("#list").innerHTML = '<article class="empty">Loading community…</article>';

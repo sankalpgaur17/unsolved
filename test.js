@@ -31,13 +31,13 @@ const { chromium } = require("playwright"),
     await a.waitForSelector('h2 a:text("Private test")');
     await c.reload();
     await c.fill("#query", "Private test");
-    await click(c, "Private test");
+    await c.locator("#list h2 a").first().click();
     await click(c, "I have a solution");
     await c.locator("dialog button.cat").nth(1).click();
     await click(c, "Send request");
     await c.waitForSelector("text=Sent · Pending");
     await a.reload();
-    await click(a, "Connections");
+    await a.getByLabel("Connections").click();
     await click(a, "Accept");
     await a.waitForSelector("text=Received · Accepted");
     await c.reload();

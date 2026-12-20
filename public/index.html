@@ -1,44 +1,434 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  /><title>Unsolved • Explore problems</title
-  ><link rel="stylesheet" href="/style.css?v=6" />
-  <header><nav></nav></header>
-  <section id="hero">
-    <h1>Discover problems <em>worth solving.</em></h1>
-    <div class="search">
-      <i data-lucide="search"></i
-      ><input
-        id="query"
-        type="search"
-        list="hints"
-        placeholder="Search problems, categories, or tags…"
-        aria-label="Search problems"
-      /><datalist id="hints"></datalist><kbd>/</kbd>
-    </div>
-    <aside></aside>
-  </section>
-  <main>
-    <div id="stream">
-      <div id="tools"></div>
-      <div id="list"></div>
-    </div>
-  </main>
-  <footer>
-    <button onclick="theme()"><i data-lucide="moon"></i>Switch theme</button>
-    <button
-      id="feedback"
-      disabled
-      onclick="gate(feedbackForm)"
-      aria-label="Feedback"
-    >
-      <i data-lucide="message-square-plus"></i><span>Feedback</span>
-    </button>
-  </footer>
-  <dialog><div id="panel"></div></dialog>
-  <output hidden></output>
-  <script src="icons.js"></script>
-  <script src="app.js?v=6"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unsolved · Find problems worth solving</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="icon" sizes="32x32" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/apple.png" />
+    <meta
+      property="og:image"
+      content="https://unsolved-silk.vercel.app/share.png"
+    />
+    <meta
+      name="description"
+      content="Explore real problems, join public discussions and connect privately with people who can help."
+    />
+    <link rel="stylesheet" href="/style.css?v=7" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="mark" viewBox="0 0 40 40">
+          <path
+            d="M20 5a15 15 0 1 0 14.2 10"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="4.5"
+            stroke-linecap="round"
+          />
+          <circle cx="31.5" cy="8.5" r="4.2" fill="var(--amber)" />
+        </symbol>
+        <symbol id="search" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </g>
+        </symbol>
+        <symbol id="plus" viewBox="0 0 24 24">
+          <path
+            d="M12 5v14M5 12h14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 24 24">
+          <path
+            d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="mark-b" viewBox="0 0 24 24">
+          <path
+            d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="sliders" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="8" cy="17" r="2" />
+          </g>
+        </symbol>
+        <symbol id="shuffle" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M4 7h3c5 0 5 10 10 10h3M4 17h3c1.6 0 2.8-.8 3.7-2M14 9c.9-1.2 2-2 3.700-2H20M17 4l3 3-3 3M17 14l3 3-3 3"
+            />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#top" aria-label="Unsolved home"
+          ><svg aria-hidden="true"><use href="#mark" /></svg>Unsolved</a
+        >
+        <nav class="links" aria-label="Main">
+          <a href="#problems">Problems</a><a href="#how">How it works</a
+          ><a href="#about" id="nav-about">About</a>
+        </nav>
+        <div class="sp"></div>
+        <div class="acts">
+          <button
+            class="btn icon"
+            id="theme"
+            aria-label="Switch light or dark theme"
+          >
+            <svg><use href="#moon" /></svg>
+          </button>
+          <div id="account"></div>
+          <button class="btn btn-primary" data-post disabled>
+            <svg><use href="#plus" /></svg>Post a problem
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <div id="view-home">
+        <section class="hero">
+          <div class="wrap hero-grid">
+            <div>
+              <h1>Share a problem. Find people who can help.</h1>
+              <p class="lead">
+                Unsolved is a public place for students, innovators and builders
+                to post real problems and talk with people who might solve them.
+              </p>
+              <div class="find">
+                <label class="search"
+                  ><svg aria-hidden="true"><use href="#search" /></svg
+                  ><input
+                    id="q"
+                    type="search"
+                    list="hints"
+                    placeholder="Search problems"
+                    aria-label="Search problems"
+                /></label>
+                <button class="btn btn-primary" id="go">Search</button>
+              </div>
+              <div class="quick">
+                <span>Explore</span
+                ><button data-topic="Healthcare">Healthcare</button
+                ><button data-topic="Education">Education</button
+                ><button data-topic="Environment">Environment</button
+                ><button data-topic="Technology">Technology</button>
+              </div>
+              <div class="facts"></div>
+            </div>
+            <div class="stack" id="stack" aria-label="Trending problems"></div>
+          </div>
+        </section>
+
+        <section class="blk wrap" id="how">
+          <h2>How it works</h2>
+          <p class="sub">
+            Three steps. You decide who sees your contact details.
+          </p>
+          <div class="steps">
+            <div class="step">
+              <div class="n">1</div>
+              <h3>Post your problem</h3>
+              <p>
+                Say what is wrong, who it affects and what you have tried. You
+                can post anonymously.
+              </p>
+            </div>
+            <div class="step">
+              <div class="n">2</div>
+              <h3>Get ideas</h3>
+              <p>
+                Other members comment and offer help. Discussions are public so
+                others can learn from them.
+              </p>
+            </div>
+            <div class="step">
+              <div class="n">3</div>
+              <h3>Connect privately</h3>
+              <p>
+                Send an introduction request. Choose which contact details to
+                share with accepted connections.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="blk wrap" id="problems">
+          <h2>Browse problems</h2>
+          <div class="toolbar">
+            <label class="search grow"
+              ><svg aria-hidden="true"><use href="#search" /></svg
+              ><input
+                id="query"
+                type="search"
+                list="hints"
+                placeholder="Search problems, categories or #tags"
+                aria-label="Search problems"
+              /><button
+                class="x"
+                id="clearSearch"
+                aria-label="Clear search"
+                hidden
+              >
+                ×
+              </button></label
+            >
+            <button class="btn" id="filterBtn" aria-haspopup="dialog">
+              <svg><use href="#sliders" /></svg>Filters
+              <span class="badge" id="fcount" hidden></span>
+            </button>
+            <button class="btn" id="randomBtn">
+              <svg><use href="#shuffle" /></svg>Surprise me
+            </button>
+          </div>
+          <div
+            class="tabs"
+            id="tabs"
+            role="group"
+            aria-label="Sort problems"
+          ></div>
+          <div class="chips" id="chips" role="group" aria-label="Topics"></div>
+          <div class="chips" id="active" aria-label="Active filters"></div>
+          <p class="count" id="count" aria-live="polite"></p>
+          <div class="list" id="list"></div>
+          <div class="more">
+            <button class="btn" id="more">Show more problems</button>
+          </div>
+          <datalist id="hints"></datalist>
+        </section>
+      </div>
+
+      <div id="view-about" hidden>
+        <div class="wrap">
+          <section class="about-hero">
+            <h1>Good problems should not stay stuck.</h1>
+            <p>
+              Unsolved is a public place to post a real problem, get ideas from
+              people who care, and connect with someone who can help.
+            </p>
+          </section>
+
+          <section class="blk">
+            <h2>What we believe</h2>
+            <div class="vals">
+              <div class="val">
+                <div class="ic">
+                  <svg viewBox="0 0 24 24">
+                    <g
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path
+                        d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"
+                      />
+                    </g>
+                  </svg>
+                </div>
+                <h3>Problems belong in the open</h3>
+                <p>
+                  Every post is public, so the next person with the same problem
+                  starts with answers, not a blank page.
+                </p>
+              </div>
+              <div class="val">
+                <div class="ic">
+                  <svg viewBox="0 0 24 24">
+                    <g
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="5" y="11" width="14" height="9" rx="2" />
+                      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                    </g>
+                  </svg>
+                </div>
+                <h3>You control your contact details</h3>
+                <p>
+                  You can post anonymously. Choose who can see your email and
+                  social links in your profile settings.
+                </p>
+              </div>
+              <div class="val">
+                <div class="ic">
+                  <svg viewBox="0 0 24 24">
+                    <g
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="9" cy="8" r="3.2" />
+                      <path
+                        d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 6.2a3.2 3.2 0 0 1 0 6M18 14.8c2 .6 3.3 2.4 3.3 5.2"
+                      />
+                    </g>
+                  </svg>
+                </div>
+                <h3>Everyone can help</h3>
+                <p>
+                  Students, makers and experts all start on equal ground. A good
+                  idea counts more than a title.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="blk">
+            <h2>Who it is for</h2>
+            <div class="who-list">
+              <div>
+                <b>Students</b
+                ><span
+                  >Bring a project idea or a campus problem and find people to
+                  work with.</span
+                >
+              </div>
+              <div>
+                <b>Innovators</b
+                ><span
+                  >Test whether a problem is real before you build
+                  anything.</span
+                >
+              </div>
+              <div>
+                <b>Builders</b
+                ><span
+                  >Find real problems that are worth your skills and time.</span
+                >
+              </div>
+              <div>
+                <b>Anyone with a problem</b
+                ><span
+                  >You do not need to be technical to post. Just describe what
+                  is wrong.</span
+                >
+              </div>
+            </div>
+          </section>
+
+          <section class="blk">
+            <h2>Questions people ask</h2>
+            <div class="faq">
+              <details>
+                <summary>Who can see my post?</summary>
+                <p>
+                  Anyone can read posts. You need an account to comment, offer
+                  help or ask for an introduction.
+                </p>
+              </details>
+              <details>
+                <summary>Can I post without my name?</summary>
+                <p>
+                  Yes. Anonymous posts hide your identity. You choose later
+                  whether to accept a request to connect.
+                </p>
+              </details>
+              <details>
+                <summary>How do introductions work?</summary>
+                <p>
+                  Someone offers help and asks to connect. Accepting unlocks
+                  contact details marked for connections. Public profile links
+                  remain visible to everyone.
+                </p>
+              </details>
+              <details>
+                <summary>How is the community kept safe?</summary>
+                <p>
+                  Members can report posts and comments, and moderators review
+                  each report.
+                </p>
+              </details>
+              <details>
+                <summary>How do I give feedback?</summary>
+                <p>
+                  Signed-in members can send private feedback from the footer of
+                  any page.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <div class="cta">
+            <h2>Have a problem that needs fresh eyes?</h2>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <button class="btn btn-primary" data-post>
+                <svg><use href="#plus" /></svg>Post a problem</button
+              ><a class="btn" href="#problems">Browse problems</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#top" style="font-size: 18px"
+          ><svg aria-hidden="true" style="width: 24px; height: 24px">
+            <use href="#mark" /></svg
+          >Unsolved</a
+        ><span>A community repository of open problems.</span
+        ><span
+          ><a href="#about">About</a>
+          <button
+            class="btn"
+            id="feedback"
+            disabled
+            onclick="gate(feedbackForm)"
+          >
+            Feedback
+          </button></span
+        >
+      </div>
+    </footer>
+    <dialog aria-labelledby="dialog-title"><div id="panel"></div></dialog>
+    <output hidden></output>
+    <script src="icons.js"></script>
+    <script src="app.js?v=7"></script>
+    <script src="discovery.js"></script>
+  </body>
 </html>

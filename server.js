@@ -16,7 +16,7 @@ http
       if (path != "/api") {
         res.setHeader("Cache-Control", "no-cache");
         if (path == "/") path = "/index.html";
-        check(/^\/[\w.-]+\.(html|js|css|jpg|woff2|svg)$/.test(path));
+        check(/^\/[\w.-]+\.(html|js|css|jpg|png|woff2|svg)$/.test(path));
         res.setHeader(
           "Content-Type",
           {
@@ -25,6 +25,7 @@ http
             css: "text/css",
             woff2: "font/woff2",
             jpg: "image/jpeg",
+            png: "image/png",
             svg: "image/svg+xml",
           }[path.split(".").pop()],
         );

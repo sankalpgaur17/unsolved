@@ -1,0 +1,264 @@
+let limit = 9,
+  lastFilter,
+  heroData,
+  rotation,
+  paused = false;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const face = (p) => p.score + p.counts.face;
+const trending = (p) =>
+  face(p) + 2 * p.comments.length + p.counts.urgent + p.counts.interest;
+const state = (p) =>
+  p.status
+    ? '<span class="state ' +
+      (p.status === "Closed" ? "closed" : "open") +
+      '">' +
+      esc(p.status) +
+      "</span>"
+    : "";
+function tile(p, index) {
+  const go = `detail('${p.id}')`;
+  const reactTo = (k) => `gate(()=>react('${p.id}','${k}',false))`;
+  const sent = d.requests.some((x) => x.post === p.id && !x.incoming);
+  const help = p.owner
+    ? btn("pencil", "Edit", `edit('${p.id}')`, "outline")
+    : p.status === "Closed"
+      ? "<button disabled>Closed</button>"
+      : sent
+        ? btn("users", "View request", "connections()", "outline")
+        : btn("", "I can help", `gate(()=>offer('${p.id}'))`, "primary");
+  return `<article class="pc" style="animation-delay:${Math.min(index, 5) * 35}ms" onclick="if(!event.composedPath().some(el=>el.matches?.('a,button'))&&!getSelection().toString())${go}">
+ <div><div class="meta">${btn("", esc(p.category), `category(${JSON.stringify(p.category)})`, "linkbtn")}${state(p)}${space}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div>
+ <h2><a href="#problem/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey){event.preventDefault();${go}}">${esc(p.title)}</a></h2>
+ <p class="ex">${esc(p.body)}</p><div class="tags">${p.tags.map(tag).join("")}</div>
+ <div class="meta stats">${btn("hand", face(p) + " face this", reactTo("face"), active(p.active.includes("face")), "I face this too")}${btn("message-circle", p.comments.length + " comments", go, "", "Discussion")}</div>
+ <div class="meta sub2">${person(p.person)} · ${age(p)} ${esc(p.location)}</div></div>
+ <div class="pc-side">${help}${btn("share-2", "", `share('${p.id}')`, "outline", "Share link")}${btn("bookmark", "", reactTo("save"), "outline " + active(p.active.includes("save")), "Save problem")}</div></article>`;
+}
+function discovery(pub, rows) {
+  const key = JSON.stringify([filters, mode, $("#query").value]);
+  if (lastFilter !== key) limit = 9;
+  lastFilter = key;
+  $("#count").textContent =
+    rows.length + " problem" + (rows.length === 1 ? "" : "s");
+  $("#more").hidden = rows.length <= limit;
+  $("#tabs").innerHTML = [
+    "Trending",
+    "Latest",
+    "Most faced",
+    "Most discussed",
+    "Saved",
+  ]
+    .map((t) =>
+      btn(
+        "",
+        t,
+        t === "Saved" ? "gate(()=>tab('Saved'))" : `tab('${t}')`,
+        "tab " + active(t === mode),
+      ),
+    )
+    .join("");
+  $("#fcount").textContent = Object.keys(filters).length;
+  $("#fcount").hidden = !Object.keys(filters).length;
+  if (heroData === d) return;
+  heroData = d;
+  $(".facts").innerHTML = [
+    [pub.length, pub.length === 1 ? "Problem" : "Problems"],
+    [pub.reduce((n, p) => n + p.comments.length, 0), "Comments"],
+    [pub.filter((p) => p.status === "Closed").length, "Closed"],
+  ]
+    .map(([n, label]) => `<span><b>${n}</b> ${label}</span>`)
+    .join("");
+  const picks = pub.sort((a, b) => trending(b) - trending(a)).slice(0, 3);
+  const el = $("#stack");
+  clearInterval(rotation);
+  el.classList.toggle("vacant", !picks.length);
+  if (!picks.length) {
+    el.innerHTML =
+      '<div class="step"><h3>What keeps getting in your way?</h3><p>Start with something you experienced. Tell people what happened and what you tried.</p>' +
+      btn("plus", "Share the first problem", "gate(()=>edit())", "primary") +
+      "</div>";
+    return;
+  }
+  el.innerHTML =
+    picks
+      .map(
+        (p, i) =>
+          `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} ${state(p)}</div><h3><a href="#problem/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`,
+      )
+      .join("") +
+    (picks.length > 1
+      ? '<div class="dots">' +
+        picks
+          .map(
+            (_, i) =>
+              `<button aria-label="Trending problem ${i + 1}"></button>`,
+          )
+          .join("") +
+        '<button id="pause" aria-label="Pause rotation"></button></div>'
+      : "");
+  let current = 0;
+  const cards = el.querySelectorAll(".sc"),
+    dots = el.querySelectorAll(".dots button:not(#pause)");
+  function show(i) {
+    current = i;
+    cards.forEach((card, j) => {
+      card.inert = i !== j;
+      card.dataset.pos = (j - i + cards.length) % cards.length;
+    });
+    dots.forEach((dot, j) => dot.setAttribute("aria-current", i === j));
+  }
+  show(0);
+  dots.forEach((dot, i) => (dot.onclick = () => show(i)));
+  if (picks.length < 2) return;
+  const pause = $("#pause");
+  function paint() {
+    pause.setAttribute(
+      "aria-label",
+      paused ? "Resume rotation" : "Pause rotation",
+    );
+    pause.innerHTML = icon(paused ? "play" : "pause");
+    el.classList.toggle("paused", paused);
+    icons();
+  }
+  pause.onclick = () => {
+    paused = !paused;
+    paint();
+  };
+  paint();
+  rotation = setInterval(() => {
+    if (
+      !paused &&
+      !reduced.matches &&
+      !document.hidden &&
+      !dlg.open &&
+      !el.matches(":hover,:focus-within")
+    )
+      show((current + 1) % cards.length);
+  }, 4500);
+}
+function browse() {
+  if ($("#view-home").hidden) {
+    location.hash = "problems";
+    return;
+  }
+  $("#problems").scrollIntoView({
+    behavior: reduced.matches ? "instant" : "smooth",
+  });
+}
+function openRoute(id) {
+  const full =
+    location.hash === "#problem/" + id ||
+    (dlg.classList.contains("reader") && dlg.open);
+  const hash = (full ? "#problem/" : "#panel/") + id;
+  const direct = location.hash === hash || location.hash === "#" + id;
+  const from =
+    history.state?.from ||
+    (direct ? location.pathname : location.pathname + location.hash);
+  history[direct || history.state?.problem ? "replaceState" : "pushState"](
+    { problem: id, from },
+    "",
+    hash,
+  );
+  return full;
+}
+function expandProblem(id) {
+  history.pushState({ ...history.state, problem: id }, "", "#problem/" + id);
+  dlg.className = "reader";
+  $("#panel [aria-label=Expand]")?.remove();
+}
+function route() {
+  if (dlg.open) dlg.close();
+  const hash = location.hash.slice(1),
+    about = hash === "about";
+  $("#view-home").hidden = about;
+  $("#view-about").hidden = !about;
+  $("#nav-about").setAttribute("aria-current", about ? "page" : "false");
+  if (about || hash === "top") scrollTo(0, 0);
+  else if (["how", "problems"].includes(hash))
+    document.getElementById(hash).scrollIntoView();
+  else if (hash && d) detail(hash.replace(/^(panel|problem)\//, ""));
+}
+window.addEventListener("hashchange", route);
+function wireEditor(key, anonymous) {
+  const form = $("form");
+  const status = $("#autosave");
+  const preview = () => {
+    const f = form.elements;
+    $("#preview article").innerHTML =
+      `<small>${esc(f.category.value)} · ${anonymous || f.anon?.checked ? "Anonymous" : esc(d.self.name)}</small><h3>${esc(f.title.value || "Your title")}</h3><p>${esc(f.body.value)}</p>`;
+  };
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(key));
+    if (draft) {
+      for (const field of form.elements)
+        if (field.name && Object.hasOwn(draft, field.name)) {
+          if (field.type === "checkbox") field.checked = true;
+          else field.value = draft[field.name];
+        }
+      status.textContent = "Draft restored from this tab";
+    }
+  } catch {}
+  preview();
+  form.oninput = () => {
+    preview();
+    try {
+      sessionStorage.setItem(
+        key,
+        JSON.stringify(Object.fromEntries(new FormData(form))),
+      );
+      status.textContent = "Draft saved in this tab";
+    } catch {
+      status.textContent = "Automatic saving unavailable";
+    }
+  };
+}
+$("#theme").onclick = theme;
+document
+  .querySelectorAll("[data-post]")
+  .forEach((b) => (b.onclick = () => d && gate(() => edit())));
+document
+  .querySelectorAll("[data-topic]")
+  .forEach((b) => (b.onclick = () => d && category(b.dataset.topic)));
+$("#filterBtn").onclick = () => d && filterBox();
+$("#randomBtn").onclick = () => d && randomPost();
+$("#more").onclick = () => {
+  limit += 9;
+  draw();
+};
+$("#clearSearch").onclick = () => {
+  $("#query").value = "";
+  if (d) draw();
+  $("#query").focus();
+};
+$("#query").oninput = () => {
+  if (d) draw();
+};
+$("#q").oninput = () => {
+  $("#query").value = $("#q").value;
+  if (d) draw();
+};
+$("#go").onclick = browse;
+$("#q").onkeydown = (e) => {
+  if (e.key === "Enter") browse();
+};
+document.addEventListener("keydown", (e) => {
+  if (
+    e.key === "/" &&
+    !dlg.open &&
+    !$("#view-home").hidden &&
+    !e.target.matches("input,textarea,select")
+  ) {
+    e.preventDefault();
+    $("#query").focus();
+  }
+});
+api()
+  .then(() => {
+    route();
+  })
+  .catch(() => {
+    $("#list").innerHTML =
+      "<article>Could not load problems. " +
+      btn("rotate-cw", "Retry", "location.reload()") +
+      "</article>";
+  });

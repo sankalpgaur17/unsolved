@@ -253,7 +253,7 @@ mock.listen(0, "127.0.0.1", async () => {
       sessionStorage.setItem("unsolved-session", "private-test-token"),
     );
     await sender.goto("http://localhost:3019");
-    await sender.waitForSelector("h2 a");
+    await sender.waitForSelector("#list h2 a");
     const postId = tables.problems[0].id;
     await sender.evaluate((id) => api({ op: "request", id }), postId);
     assert.equal(await sender.evaluate(() => d.requests[0].person), null);
@@ -264,7 +264,7 @@ mock.listen(0, "127.0.0.1", async () => {
     assert.equal(tables.connection_requests[0].status, "accepted");
     assert.equal(await page.evaluate(() => d.self.notes[0].id), postId);
     await sender.reload();
-    await sender.waitForSelector("h2 a");
+    await sender.waitForSelector("#list h2 a");
     assert.equal(await sender.evaluate(() => d.requests[0].person), null);
     await page.evaluate(() =>
       api({
