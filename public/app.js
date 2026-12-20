@@ -92,20 +92,56 @@ function toast(t) {
   clearTimeout(timeout);
   timeout = setTimeout(() => (el.hidden = true), 2600);
 }
+function feedbackForm() {
+  modal(
+    "Share feedback",
+    "<p>What could we improve? Only the team can see your message and account ID.</p>" +
+      select("kind", "Type", ["Suggestion", "Bug", "Other"], "Suggestion") +
+      '<label>Message<textarea name="message" required maxlength="1500" placeholder="Tell us about your experience…"></textarea></label>',
+    "Send feedback",
+    async ({ kind, message }) => {
+      if (!message.trim()) throw Error("Please enter a message.");
+      await api({ op: "feedback", kind, message: message.trim() });
+      closeBox();
+      toast("Thanks for sharing your feedback.");
+    },
+  );
+}
+
+// Capture the initiating control even in browsers that don't focus on tap.
+let clicked;
+document.addEventListener(
+  "click",
+  (e) => {
+    clicked = e.target.closest("button");
+    setTimeout(() => (clicked = null), 0);
+  },
+  true,
+);
+function busy(button) {
+  if (!button || button.disabled) return () => {};
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  return () => {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  };
+}
 function modal(title, html, submit, callback) {
   $("#panel").innerHTML =
-    `<div class="row"><h2>${esc(title)}</h2>${space}${btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
+    `<div class="row"><h2>${esc(title)}</h2>${space}${btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error" role="alert"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   $("form").onsubmit = (e) => {
     e.preventDefault();
     const form = e.target,
       submit = form.querySelector("button.primary:not([type=button])");
-    if (submit) submit.disabled = true;
+    if (submit?.disabled) return;
+    const restore = busy(submit);
     Promise.resolve(callback?.(Object.fromEntries(new FormData(form))))
       .catch((err) => (form.querySelector(".error").textContent = err.message))
       .finally(() => {
-        if (submit) submit.disabled = false;
+        restore();
       });
   };
   icons();
@@ -114,9 +150,20 @@ function closeBox() {
   dlg.close();
   history.replaceState(null, "", location.pathname);
 }
-dlg.oncancel = closeBox;
+dlg.oncancel = (e) => {
+  if (dlg.querySelector("[aria-busy]")) e.preventDefault();
+  else closeBox();
+};
 dlg.onclick = (e) => {
-  if (e.target === dlg && e.clientX < dlg.getBoundingClientRect().left)
+  const r = dlg.getBoundingClientRect();
+  if (
+    e.target === dlg &&
+    !dlg.querySelector("[aria-busy]") &&
+    (e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY < r.top ||
+      e.clientY > r.bottom)
+  )
     closeBox();
 };
 // Only used when the preview strips the server's HttpOnly cookie.
@@ -125,15 +172,33 @@ try {
   tabSession = sessionStorage.getItem("unsolved-session");
 } catch {}
 async function api(a = {}) {
-  let r = await fetch("/api", {
+  const restore = busy(clicked);
+  try {
+    return await request(a);
+  } finally {
+    restore();
+  }
+}
+async function request(a) {
+  let v;
+  try {
+    const r = await fetch("/api", {
+      signal: AbortSignal.timeout(30000),
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         ...(tabSession ? { "X-Unsolved-Session": tabSession } : {}),
       },
       body: JSON.stringify(a),
-    }),
+    });
     v = await r.json();
+  } catch {
+    const message =
+      "Couldn’t reach Unsolved. Check your connection and try again.";
+    toast(message);
+    throw Error(message);
+  }
+  if (v.received) return v;
   if (v.error === "Please sign in again to continue.") {
     toast(v.error);
     setTimeout(() => login(), 0);
@@ -280,7 +345,7 @@ async function profile(i) {
 }
 function draw() {
   $("nav").innerHTML =
-    btn("puzzle", "<span>Unsolved</span>", "reset()", "brand") +
+    btn("infinity", "<span>Unsolved</span>", "reset()", "brand") +
     btn(
       "compass",
       "<span>Explore</span>",
@@ -396,25 +461,29 @@ function draw() {
           btn("compass", "Explore all problems", "reset()") +
           "</article>");
   $("aside").innerHTML =
-    '<div class="box"><h3>Browse categories</h3>' +
+    btn(
+      "",
+      "All topics",
+      "delete filters.category;draw()",
+      active(!filters.category),
+    ) +
     cats
-      .slice(0, expanded ? 24 : 7)
-      .map(
-        (c, i) =>
-          `<div style="${color(c)}">${btn(symbols[i] || "shapes", esc(c), `category(${JSON.stringify(c)})`, "cat " + active(filters.category === c))}</div>`,
+      .slice(0, expanded ? cats.length : 6)
+      .map((c) =>
+        btn(
+          "",
+          esc(c),
+          `category(${JSON.stringify(c)})`,
+          active(filters.category === c),
+        ),
       )
       .join("") +
     btn(
-      "",
-      (expanded ? "Show fewer" : "View all categories") +
-        icon(expanded ? "chevron-up" : "arrow-right"),
+      expanded ? "chevron-up" : "chevron-down",
+      expanded ? "Less" : "More",
       "expanded=!expanded;draw()",
-      "more",
-    ) +
-    '</div><div class="box"><h3>Popular tags</h3><div class="row">' +
-    tags.slice(0, 8).map(tag).join("") +
-    "</div></div>" +
-    btn("moon", "Switch theme", "theme()");
+    );
+  $("#feedback").disabled = false;
   icons();
 }
 function theme() {
@@ -874,7 +943,11 @@ function settings() {
   );
 }
 if (localStorage.theme === "dark") document.body.classList.add("dark");
-$("#query").oninput = draw;
+$("#feedback").disabled = true;
+icons();
+$("#query").oninput = () => {
+  if (d) draw();
+};
 onkeydown = (e) => {
   if (e.key === "/" && !dlg.open && document.activeElement !== $("#query")) {
     e.preventDefault();

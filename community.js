@@ -238,6 +238,18 @@ async function write(db, a, me) {
 }
 async function community(a, me, token) {
   const db = rest(token);
+  if (a.op === "feedback") {
+    if (!me) fail("Please sign in again to continue.");
+    const message = text(a.message, 1500);
+    if (!message || !["Suggestion", "Bug", "Other"].includes(a.kind))
+      fail("Check your feedback and try again.");
+    try {
+      await db("app_feedback", "POST", { kind: a.kind, message });
+    } catch {
+      fail("Feedback is unavailable right now. Please try again later.");
+    }
+    return { received: true };
+  }
   if (a.op === "contacts")
     return {
       visible: contacts(

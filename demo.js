@@ -260,6 +260,16 @@ http
         u = null;
       } else if (a.op) {
         check(u);
+        if (a.op === "feedback") {
+          check(str(a.message));
+          (s.feedback ??= []).push({
+            kind: a.kind,
+            message: str(a.message),
+            author: me,
+          });
+          save(s);
+          return res.end(JSON.stringify({ received: true }));
+        }
         switch (a.op) {
           case "profile":
             check(str(a.name));

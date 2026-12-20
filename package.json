@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "PORT=3001 DEMO_MODE=1 DB=:memory: SMTP_URL= node server.js & pid=$!; trap \"kill $pid\" EXIT; node test.js && node otp-test.js",
+    "test": "PORT=3001 DEMO_MODE=1 DB=:memory: SMTP_URL= node server.js & pid=$!; trap \"kill $pid\" EXIT; node ux-test.js && node test.js && node otp-test.js",
     "start": "node server.js",
     "postinstall": "node setup.js"
   },

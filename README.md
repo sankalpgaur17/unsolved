@@ -23,3 +23,9 @@ Run `npm test` with Chromium at /usr/bin/chromium. Local demo and simulated Supa
 The app fetches paged snapshots after actions. Reload to see other members' latest changes. Optimize queries and audit policies before scaling. Connection email preferences are stored but delivery is not active. Moderators can mark reports reviewed or dismissed. Removing another member's content requires additional permissions. Profile settings update several tables separately. Some changes can persist if another write fails. Uploads and long-lived sign-in remain open.
 
 Icons by Lucide, DM Sans and Lora via Fontsource, sample avatars via Pravatar. Fonts and icons are copied from installed packages during setup.
+
+### Private feedback
+
+Run feedback.sql once in the project's Supabase SQL Editor before deploying this version. Signed-in members can submit feedback. Review submissions in Table Editor under public.app_feedback. The browser roles have no read access. The demo uses its local database instead.
+
+Run npm test for browser checks including slow requests, feedback retry and mobile layout.
