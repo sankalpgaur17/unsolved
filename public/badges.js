@@ -114,5 +114,70 @@ function badgeSvg(b, size = 112) {
     big = String(b.threshold),
     hex = "M56 2 L106 31 V93 L56 122 L6 93 V31 Z",
     hex2 = "M56 10 L99 35 V89 L56 114 L13 89 V35 Z";
-  return `<div class="bdg-art${on ? "" : " bdg-locked"}" style="width:${size}px;--g:${glow}" role="img" aria-label="${esc(b.name)}${on ? "" : " (locked)"}"><svg viewBox="0 0 112 124" aria-hidden="true"><path d="${hex}" fill="${metal}"/><path d="${hex2}" fill="url(#g-face)"/><path d="${hex2}" fill="none" stroke="${glow}" stroke-opacity="${on ? 0.35 : 1}"/><g opacity="${on ? 0.9 : 0.5}">${badgeLaurel("l", on ? metal : "#2a313b")}${badgeLaurel("r", on ? metal : "#2a313b")}</g><text x="56" y="72" text-anchor="middle" font-weight="700" font-size="${big.length >= 3 ? 27 : 34}" letter-spacing="-1" fill="${on ? metal : "#3a434f"}">${big}</text><path d="M14 94 H98 L92 104 L98 114 H14 L20 104 Z" fill="${metal}"/><text x="56" y="108" text-anchor="middle" font-weight="700" font-size="8.5" letter-spacing="1.4" fill="${on ? "#14171c" : "#5b6574"}">${b.unit}</text></svg>${icon(b.icon)}<span class="bdg-shine"></span></div>`;
+  return `<div class="bdg-art${on ? "" : " bdg-locked"}" style="width:${size}px;--g:${glow}" role="img" aria-label="${esc(b.name)}${on ? "" : " (locked)"}"><svg viewBox="0 0 112 124" aria-hidden="true"><path d="${hex}" fill="${metal}"/><path d="${hex2}" fill="url(#g-face)"/><path d="${hex2}" fill="none" stroke="${glow}" stroke-opacity="${on ? 0.35 : 1}"/><g opacity="${on ? 0.9 : 0.5}">${badgeLaurel("l", on ? metal : "#2a313b")}${badgeLaurel("r", on ? metal : "#2a313b")}</g><text x="56" y="72" text-anchor="middle" font-weight="700" font-size="${big.length >= 3 ? 27 : 34}" letter-spacing="-1" fill="${on ? metal : "#3a434f"}">${big}</text><path d="M14 94 H98 L92 104 L98 114 H14 L20 104 Z" fill="${metal}"/><text x="56" y="108" text-anchor="middle" font-weight="700" font-size="8.5" letter-spacing="1.4" fill="${on ? "#14171c" : "#5b6574"}">${b.unit}</text></svg><span class="bdg-ico">${icon(b.icon)}</span><span class="bdg-shine"></span></div>`;
 }
+const BADGE_TRACKS = {
+  contributor: "Post",
+  community: "Talk",
+  special: "Special",
+  other: "Echo",
+};
+function badgeSheet(i) {
+  const b = badgeModel()[i];
+  modal(
+    b.name,
+    '<div class="bdg-sheet">' +
+      badgeSvg(b, 160) +
+      "<p>" +
+      esc(b.rule) +
+      '.</p><p class="muted">' +
+      (b.earned ? "Earned." : b.progress + " of " + b.threshold + " so far.") +
+      "</p></div>",
+  );
+}
+views.badges = (body) => {
+  const all = badgeModel(),
+    next = all
+      .filter((b) => !b.earned && b.category !== "special")
+      .sort((a, b) => b.progress / b.threshold - a.progress / a.threshold)[0],
+    groups = [];
+  all.forEach((b, i) => {
+    const key = BADGE_KINDS[b.category] ? b.category : "other";
+    let g = groups.find((x) => x.key === key);
+    if (!g) groups.push((g = { key, rows: [] }));
+    g.rows.push([b, i]);
+  });
+  body.innerHTML =
+    "<h1>Badges</h1>" +
+    (next
+      ? `<div class="bdg-next"><span class="muted">Next up</span> <b>${esc(next.name)}</b> <span class="muted">${next.progress} of ${next.threshold}</span><div class="bdg-meter"><i style="width:${Math.round((next.progress / next.threshold) * 100)}%"></i></div></div>`
+      : "") +
+    groups
+      .map(
+        (g) =>
+          `<section class="bdg-group"><h2>${BADGE_TRACKS[g.key]}</h2><div class="bdg-row">` +
+          g.rows
+            .map(
+              ([b, i]) =>
+                `<button class="bdg-slot" onclick="badgeSheet(${i})" aria-label="${esc(b.name)}, ${b.earned ? "earned" : b.progress + " of " + b.threshold}">${badgeSvg(b, 88)}<span class="bdg-name">${esc(b.name)}</span><span class="muted bdg-sub">${b.earned ? "Earned" : b.progress + " / " + b.threshold}</span></button>`,
+            )
+            .join("") +
+          "</div></section>",
+      )
+      .join("") +
+    (d.reports || [])
+      .map(
+        (r) =>
+          '<div class="item">' +
+          esc(r.reason + " · " + (post(r.post)?.title || "Removed")) +
+          btn("check", "Dismiss", `review('${r.id}',false)`) +
+          btn(
+            d.demo ? "trash" : "check",
+            d.demo ? "Remove" : "Mark reviewed",
+            `review('${r.id}',true)`,
+          ) +
+          "</div>",
+      )
+      .join("");
+  icons();
+};

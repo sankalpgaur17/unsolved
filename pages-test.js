@@ -96,7 +96,7 @@ async function signIn(page) {
       () => document.documentElement.dataset.theme === "dark",
     );
     await page.goto(base + "/badges");
-    await page.waitForSelector("#account-body h2");
+    await page.waitForSelector("#account-body h1");
     assert.equal(await page.locator("dialog[open]").count(), 0);
     assert.match(await page.innerText("#account-body"), /Badges/);
     await page.goto(base + "/following");
@@ -332,6 +332,29 @@ async function signIn(page) {
       "C:bronze:FACED IT",
       "S:obs:SPECIAL",
     ]);
+
+    // Badges Task 2: minimal Badges page and detail sheet.
+    await page.goto(base + "/badges");
+    await page.waitForSelector("#account-body .bdg-slot");
+    assert.equal(await page.innerText("#account-body h1"), "Badges");
+    assert.doesNotMatch(await page.innerText("#account-body"), /undefined/);
+    assert.match(await page.innerText("#account-body"), /Next up/);
+    await page.locator("#account-body .bdg-slot").first().click();
+    await page.waitForSelector("dialog[open] .bdg-art");
+    assert.match(await page.innerText("dialog"), /Post 1 public problem/);
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => {
+      d.self.badges = d.milestones
+        ? d.milestones.map((m) => m.name)
+        : ["First Step"];
+      draw();
+    });
+    assert.equal(await page.getByText("Next up").count(), 0);
+    assert.doesNotMatch(await page.innerText("#account-body"), /undefined/);
+    await page.evaluate(() => {
+      d.self.badges = [];
+      draw();
+    });
     console.log("pages-test passed");
   } finally {
     await b.close();

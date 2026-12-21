@@ -9,7 +9,6 @@ function inPage(fn) {
   }
 }
 views.settings = () => inPage(settings);
-views.badges = () => inPage(dashboard);
 views.following = () => inPage(followingPanel);
 views.followers = () => inPage(followersPanel);
 function signInPrompt() {

@@ -2186,11 +2186,27 @@ dialog.rail-drawer {
 .account-page #account-body>h2{font-size:18px;margin:24px 0 12px}
 .profile-head img,.profile-head .avatar{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover}
 .bdg-art{position:relative;aspect-ratio:112/124;display:block;flex:none;font-family:inherit}
-.bdg-art svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
-.bdg-art svg text{font-family:inherit}
-.bdg-art>i{position:absolute;left:50%;top:19%;width:17%;height:15%;margin-left:-8.5%;color:var(--g)}
-.bdg-art>i svg{width:100%;height:100%;filter:none;stroke-width:1.8}
+.bdg-art>svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.bdg-art>svg text{font-family:inherit}
+.bdg-ico{position:absolute;left:50%;top:19%;width:17%;height:15%;margin-left:-8.5%;color:var(--g)}
+.bdg-ico svg{width:100%;height:100%;stroke-width:1.8}
 .bdg-locked svg{filter:none}
 .bdg-shine{position:absolute;inset:0;overflow:hidden;pointer-events:none;clip-path:polygon(50% 1%,98.5% 25.5%,98.5% 74.5%,50% 99%,1.5% 74.5%,1.5% 25.5%)}
 .bdg-shine::before{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-12deg)}
 .bdg-locked .bdg-shine{display:none}
+.bdg-next{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:4px 0 8px;max-width:420px}
+.bdg-next .bdg-meter{flex-basis:100%}
+.bdg-meter{height:4px;border-radius:9px;background:var(--edge);overflow:hidden}
+.bdg-meter i{display:block;height:100%;background:var(--accent)}
+.bdg-group{margin-top:28px}
+.bdg-group h2{font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;display:flex;gap:10px;align-items:center}
+.bdg-group h2::after{content:"";flex:1;height:1px;background:var(--edge)}
+.bdg-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.bdg-slot{background:none;border:0;border-radius:14px;padding:10px 4px;display:grid;justify-items:center;gap:4px;text-align:center;color:inherit;cursor:pointer;font:inherit}
+.bdg-slot:hover{background:var(--soft)}
+.bdg-slot:hover .bdg-shine::before{animation:bdg-sweep .9s ease}
+.bdg-name{font-weight:500;font-size:14px;line-height:1.25}
+.bdg-sub{font-size:12.5px;font-variant-numeric:tabular-nums}
+.bdg-sheet{display:grid;justify-items:center;gap:8px;text-align:center;padding:8px 0}
+@keyframes bdg-sweep{to{left:130%}}
+@media (prefers-reduced-motion:reduce){.bdg-slot:hover .bdg-shine::before{animation:none}}
