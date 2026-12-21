@@ -39,8 +39,7 @@ The owner chose the direction in conversation; option 1 is my call for how it is
 ### Routes
 | Address | Page |
 |---|---|
-| `/profile` | Own profile header, then own public problems timeline |
-| `/profile/edit` | The existing edit-profile form as a page |
+| `/profile` | Own profile header, then own public problems timeline. "Edit profile" opens the existing form in place of the timeline (no separate address). |
 | `/my-problems` | Timeline with tabs Published, Drafts, Followed |
 | `/discussions` | Threads the member joined or that happened on their problems |
 | `/badges` | Badges and progress (and the moderation reports list for moderators) |
