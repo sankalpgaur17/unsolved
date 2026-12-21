@@ -54,10 +54,10 @@ scene(
     }
   },
   `<div id="st-all" class="abs" style="inset:0">
-    <div id="st-head" class="big" style="top:64px;font-size:92px">Hunt problems.</div>
-    <div id="aud-0" class="chip" style="top:566px"><div><b>For students:</b><span>problems for projects</span></div></div>
-    <div id="aud-1" class="chip" style="top:690px"><div><b>For innovators:</b><span>problems worth building</span></div></div>
-    <div id="aud-2" class="chip" style="top:814px"><div><b style="display:block;margin:0">Have a problem?</b><span>meet the people who solve it</span></div></div>
+    <div id="st-head" class="big" style="top:70px;font-size:84px">Post and find problems.</div>
+    <div id="aud-0" class="chip" style="top:566px"><div><b>For students:</b><span>find problems for projects</span></div></div>
+    <div id="aud-1" class="chip" style="top:690px"><div><b>For innovators:</b><span>find problems worth building</span></div></div>
+    <div id="aud-2" class="chip" style="top:814px"><div><b style="display:block;margin:0">Have a problem?</b><span>post it, meet people who solve it</span></div></div>
   </div>`,
 );
 
@@ -96,7 +96,7 @@ const CATS = [
   ["Healthcare", "#e4574c"], ["Education", "#1f4e79"], ["Environment", "#1f7a55"],
   ["Technology", "#6b5bd6"], ["Transport", "#c8741a"], ["Fintech", "#0f8a8a"],
 ];
-const CAPS = ["Problems get posted", "Hunters face them too", "Solvers join the talk", "Hunt by sector", "Earn badges"];
+const CAPS = ["Post a problem", "Say you face it too", "Join the discussion", "Find problems fast", "Earn badges"];
 const REPLIES = [
   ["Maya", "#d6568f", "Same in my town. I walk to three shops."],
   ["Arjun", "#1f4e79", "I can build a live stock checker."],

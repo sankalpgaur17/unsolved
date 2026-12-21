@@ -37,9 +37,9 @@ export default function About() {
         <section className="about-hero">
           <h1>Good problems should not stay stuck.</h1>
           <p>
-            Unsolved is a place to hunt real problems worth solving. If you
-            have a problem of your own, post it and meet the people who want to
-            help solve it.
+            Unsolved is a place to post real problems and to find ones worth
+            solving. Share the problem you face, or pick one to build on, and
+            connect with the people who want to solve it.
           </p>
         </section>
 

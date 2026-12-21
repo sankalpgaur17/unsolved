@@ -30,11 +30,11 @@ export default async function Home() {
         <section className="hero">
           <div className="wrap hero-grid">
             <div>
-              <h1>Hunt problems worth solving.</h1>
+              <h1>Post a problem. Find one worth solving.</h1>
               <p className="lead">
-                Unsolved is a public repository of real problems for students,
-                innovators and builders to hunt. Have a problem of your own?
-                Post it and meet the people who want to solve it.
+                Unsolved is a public repository of real problems. Post the one
+                you face, or find one worth building on, then connect with the
+                people who want to solve it.
               </p>
               <div className="find">
                 <label className="search">
