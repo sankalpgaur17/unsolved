@@ -110,6 +110,8 @@ const mock = http.createServer(async (req, res) => {
         created_at: new Date().toISOString(),
         status: body.status || "pending",
       });
+      if (req.headers.prefer === "return=representation")
+        return send([rows.at(-1)]);
       return res.end();
     }
     const matches = (x) =>
@@ -120,11 +122,13 @@ const mock = http.createServer(async (req, res) => {
       const removed = rows.filter(matches);
       tables[table] = rows.filter((x) => !matches(x));
       if (req.headers.prefer === "return=representation")
-        return send(removed.map(({ id }) => ({ id })));
+        return send(removed.map(({ id, is_draft }) => ({ id, is_draft })));
       return res.end();
     }
     if (req.method === "PATCH") {
       rows.filter(matches).forEach((x) => Object.assign(x, body));
+      if (req.headers.prefer === "return=representation")
+        return send(rows.filter(matches));
       return res.end();
     }
     return send(

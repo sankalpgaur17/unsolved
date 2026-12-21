@@ -1,3 +1,4 @@
+const { notifyIndexNow } = require("./indexnow");
 const { url, apikey } = require("./auth").config;
 const kinds = {
   face: "face_this_too",
@@ -115,12 +116,22 @@ async function write(db, a, me) {
         is_draft: !!a.draft,
       };
       if (!a.id)
-        return db("problems", "POST", {
-          ...row,
-          author_id: me,
-          is_anonymous: !!a.anon,
-        });
-      return db("problems?id=eq." + uuid(a.id), "PATCH", row);
+        return db(
+          "problems?select=id,is_draft",
+          "POST",
+          {
+            ...row,
+            author_id: me,
+            is_anonymous: !!a.anon,
+          },
+          "return=representation",
+        );
+      return db(
+        "problems?id=eq." + uuid(a.id) + "&select=id,is_draft",
+        "PATCH",
+        row,
+        "return=representation",
+      );
     }
     case "delete": {
       const removed = await db(
@@ -128,7 +139,7 @@ async function write(db, a, me) {
           uuid(a.id) +
           "&author_id=eq." +
           encodeURIComponent(me) +
-          "&select=id",
+          "&select=id,is_draft",
         "DELETE",
         undefined,
         "return=representation",
@@ -137,7 +148,7 @@ async function write(db, a, me) {
         fail(
           "Nothing was deleted. This problem is unavailable or belongs to another account.",
         );
-      return;
+      return removed;
     }
     case "comment":
       return db("comments", "POST", {
@@ -258,8 +269,9 @@ async function community(a, me, token) {
         }),
       ),
     };
+  let changed;
   if (a.op && !["login", "onboard", "logout"].includes(a.op))
-    await write(db, a, me);
+    changed = await write(db, a, me);
   const read = async (path) => {
     const rows = [];
     for (let offset = 0; ;) {
@@ -305,6 +317,7 @@ async function community(a, me, token) {
         )
       : [],
     me ? db("rpc/is_admin", "POST", {}) : false,
+    notifyIndexNow(a.op, changed),
   ]);
   const [
     own = [],
