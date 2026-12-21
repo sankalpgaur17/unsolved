@@ -116,6 +116,63 @@ function feedbackForm() {
   );
 }
 
+// Ask for feedback once, right after a member's first problem or first comment, while the experience is fresh.
+function maybeAskFeedback(what) {
+  const key = "unsolved-feedback-asked:" + d.me;
+  try {
+    if (localStorage.getItem(key)) return;
+    const first =
+      d.posts.filter((p) => p.owner && !p.draft).length +
+      d.posts.flatMap((p) => p.comments).filter((c) => c.mine).length;
+    if (first !== 1) return; // only the very first contribution
+    localStorage.setItem(key, "1");
+  } catch {
+    return;
+  }
+  setTimeout(() => askFeedback(what), 1400);
+}
+function askFeedback(what) {
+  $("#fb-ask")?.remove();
+  const el = document.createElement("aside");
+  el.id = "fb-ask";
+  el.setAttribute("aria-label", "Quick feedback");
+  el.innerHTML =
+    '<button type="button" class="x" aria-label="Dismiss">×</button><b>How easy was posting your first ' +
+    what +
+    '?</b><div class="scale" role="group" aria-label="Rating">' +
+    [1, 2, 3, 4, 5].map((n) => '<button type="button" data-n="' + n + '">' + n + "</button>").join("") +
+    '</div><div class="ends"><span>Hard</span><span>Easy</span></div><form hidden><textarea maxlength="1200" placeholder="Anything we should improve? (optional)"></textarea><button class="primary">Send</button></form>';
+  document.body.append(el);
+  let rating = 0;
+  el.querySelector(".x").onclick = () => el.remove();
+  el.querySelectorAll(".scale button").forEach((b) => {
+    b.onclick = () => {
+      rating = +b.dataset.n;
+      el.querySelectorAll(".scale button").forEach((o) => o.classList.toggle("on", o === b));
+      el.querySelector("form").hidden = false;
+      el.querySelector("textarea").focus();
+    };
+  });
+  el.querySelector("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const text = el.querySelector("textarea").value.trim(),
+      send = el.querySelector(".primary"),
+      restore = busy(send);
+    try {
+      await api({
+        op: "feedback",
+        kind: "Suggestion",
+        message: ("First " + what + " · ease " + rating + "/5" + (text ? " · " + text : "")).slice(0, 1500),
+      });
+      el.remove();
+      toast("Thanks, that helps.");
+    } catch (err) {
+      restore();
+      toast(err.message);
+    }
+  };
+}
+
 // Capture the initiating control even in browsers that don't focus on tap.
 let clicked;
 document.addEventListener(
@@ -666,6 +723,7 @@ function detail(id, parent) {
         await api({ ...a, op: "comment", id, parent });
         detail(id);
         dlg.scrollTop = dlg.scrollHeight;
+        maybeAskFeedback("comment");
       }),
   );
   dlg.className = expandedView ? "reader" : "drawer";
@@ -728,6 +786,7 @@ function edit(id) {
       reset();
       tab("Latest");
       toast("Published");
+      if (!id || p.draft) maybeAskFeedback("problem");
     },
   );
   $("[name=category]").required = true;

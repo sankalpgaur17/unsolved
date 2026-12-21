@@ -29,6 +29,13 @@ const { chromium } = require("playwright"),
     await a.check("[name=anon]");
     await click(a, "Publish");
     await a.waitForSelector('h2 a:text("Private test")');
+    // first problem: a one-time feedback card appears and can be answered
+    await a.waitForSelector("#fb-ask");
+    assert.match(await a.innerText("#fb-ask"), /first problem/);
+    await a.click('#fb-ask .scale button[data-n="5"]');
+    await a.fill("#fb-ask textarea", "Easy");
+    await a.click("#fb-ask .primary");
+    await a.waitForSelector("#fb-ask", { state: "detached" });
     await c.reload();
     await c.fill("#query", "Private test");
     await c.locator("#list h2 a").first().click();
@@ -43,6 +50,18 @@ const { chromium } = require("playwright"),
     await c.locator("dialog button.cat").nth(1).click();
 
     await c.waitForSelector("text=Great post");
+    // first comment: the same card, once (the demo member may already have older comments, so make this their only one)
+    await c.evaluate(() => {
+      d.posts.flatMap((p) => p.comments).forEach((x) => (x.mine = x.text === "Great post"));
+      d.posts.forEach((p) => (p.owner = false));
+      localStorage.removeItem("unsolved-feedback-asked:" + d.me);
+      maybeAskFeedback("comment");
+    });
+    await c.waitForSelector("#fb-ask");
+    assert.match(await c.innerText("#fb-ask"), /first comment/);
+    await c.evaluate(() => maybeAskFeedback("comment"));
+    await c.waitForTimeout(1800);
+    assert.equal(await c.locator("#fb-ask").count(), 1, "asked only once per member");
     assert(await c.evaluate(() => d.posts[0].person === null));
     console.log("passed");
   } finally {

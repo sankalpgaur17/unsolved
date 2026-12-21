@@ -2761,3 +2761,76 @@ article button[aria-label="I face this too"] svg {
     transform: scale(1.5, 1.9);
   }
 }
+
+/* One-time feedback card after a member's first problem or comment */
+#fb-ask {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px 16px 14px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(20, 24, 31, 0.2);
+  display: grid;
+  gap: 10px;
+}
+#fb-ask .x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+}
+#fb-ask b {
+  padding-right: 28px;
+}
+#fb-ask .scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+#fb-ask .scale button {
+  min-height: 40px;
+  border: 1px solid var(--edge);
+  background: var(--soft);
+  font-weight: 600;
+}
+#fb-ask .scale button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+#fb-ask .ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: -4px;
+}
+#fb-ask form {
+  display: grid;
+  gap: 8px;
+}
+#fb-ask form[hidden] {
+  display: none;
+}
+#fb-ask textarea {
+  font: inherit;
+  min-height: 70px;
+  width: 100%;
+}
+@media (max-width: 600px) {
+  #fb-ask {
+    right: 16px;
+    bottom: 76px;
+  }
+}
