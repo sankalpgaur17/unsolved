@@ -27,7 +27,7 @@ const questions = [
   ],
   [
     "How do I give feedback?",
-    "Signed-in members can send private feedback from the footer of any page.",
+    "Signed-in members can send private feedback from the footer of any page. You can also email sankalpgaur@unsolved.live.",
   ],
 ];
 export default function About() {
@@ -40,6 +40,16 @@ export default function About() {
             Unsolved is a place to post real problems and to find ones worth
             solving. Share the problem you face, or pick one to build on, and
             connect with the people who want to solve it.
+          </p>
+        </section>
+
+        <section className="blk">
+          <h2>What is Unsolved?</h2>
+          <p className="about-p">
+            Unsolved is a public home for real problems. Students bring project
+            ideas, innovators test whether a problem is worth solving, and
+            builders find something meaningful to work on. Every problem is
+            open to read, discuss and build on.
           </p>
         </section>
 
@@ -164,6 +174,27 @@ export default function About() {
               </details>
             ))}
           </div>
+        </section>
+
+        <section className="blk">
+          <h2>About the founder</h2>
+          <p className="about-p">
+            <b>Sankalp Gaur</b> is an innovator who believes the best ideas
+            start with a real problem. He built Unsolved so that anyone can put
+            a problem in front of people who care enough to solve it.
+          </p>
+        </section>
+
+        <section className="blk">
+          <h2>Facing a problem or have feedback?</h2>
+          <p className="about-p">
+            If something is not working or you have an idea to make Unsolved
+            better, write to{" "}
+            <a href="mailto:sankalpgaur@unsolved.live">
+              sankalpgaur@unsolved.live
+            </a>
+            . Every message is read.
+          </p>
         </section>
 
         <div className="cta">

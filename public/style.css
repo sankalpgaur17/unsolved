@@ -2895,3 +2895,7 @@ article button[aria-label="I face this too"] svg {
   margin-left: 8px;
   color: var(--accent);
 }
+
+#view-about .about-p{max-width:680px;margin:0;color:var(--muted,#555d6b);font-size:16px;line-height:1.65}
+#view-about .about-p b{color:var(--ink,#14181f)}
+#view-about .about-p a{color:#1f4e79;font-weight:600}
