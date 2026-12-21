@@ -316,7 +316,7 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.waitForSelector("#feedback:enabled");
     await page
       .locator("#sidebar")
-      .getByRole("button", { name: "Profile", exact: true })
+      .getByRole("link", { name: "Profile", exact: true })
       .click();
     assert.equal(
       await page.inputValue("dialog input[readonly]"),
@@ -338,7 +338,7 @@ mock.listen(0, "127.0.0.1", async () => {
     assert(!tables.profile_contacts.some((x) => x.contact_type === "email"));
     await page
       .locator("#sidebar")
-      .getByRole("button", { name: "Discussions" })
+      .getByRole("link", { name: "Discussions" })
       .click();
     await page.waitForSelector("dialog .thread");
     assert.match(await page.innerText("dialog"), /First reply/);
