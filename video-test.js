@@ -86,6 +86,50 @@ test("scene 3 logo morph", async (page, at) => {
   assert(i.wop > 0.95, "wordmark visible");
   assert(i.w[1] >= i.m[3] - 1 || i.w[3] <= i.m[1] + 1, "wordmark does not overlap the mark");
 });
+test("scenes 4-5 site and features", async (page, at) => {
+  const box = (sel) =>
+    page.evaluate((sel) => {
+      const e = document.querySelector(sel);
+      if (!e) return null;
+      const r = e.getBoundingClientRect(), o = parseFloat(getComputedStyle(e).opacity);
+      return { x: r.x, y: r.y, r: r.right, b: r.bottom, o };
+    }, sel);
+  const inStage = (r, what) =>
+    assert(r && r.x >= 0 && r.y >= 0 && r.r <= 1080 && r.b <= 1080, what + " inside stage: " + JSON.stringify(r));
+  assert(flat(await at(16.5)).includes("One stop place."));
+  const h = await box("#st-head");
+  assert(h.o > 0.95, "headline opaque");
+  inStage(h, "headline");
+  const v = flat(await at(19.5));
+  for (const line of ["For students: projects and hackathons", "For innovators: what to build", "For people with real problems: curious minds to solve them"])
+    assert(v.includes(line), "audience line: " + line);
+  const cs = [await box("#aud-0"), await box("#aud-1"), await box("#aud-2")];
+  cs.forEach((c, i) => { assert(c.o > 0.95); inStage(c, "chip " + i); });
+  for (let i = 0; i < 2; i++) assert(cs[i].b <= cs[i + 1].y, "chips do not overlap");
+  assert(flat(await at(22.5)).includes("Post a problem"));
+  assert(flat(await at(22.5)).includes("Finding a nearby pharmacy that has your medicine in stock"), "title fully typed");
+  await at(25.8);
+  assert.equal(await page.evaluate(() => document.querySelector("#pc-count").textContent), "248");
+  await at(24.5);
+  const mid = +(await page.evaluate(() => document.querySelector("#pc-count").textContent));
+  assert(mid > 3 && mid < 248, "mid-count " + mid);
+  const r = flat(await at(28.8));
+  for (const n of ["Maya", "Arjun", "Lena"]) assert(r.includes(n), n + " reply");
+  const g = flat(await at(31.8));
+  for (const n of ["Healthcare", "Education", "Environment", "Technology", "Transport", "Community"]) assert(g.includes(n), n + " category");
+  assert.equal(await page.evaluate(() => document.querySelector("#search-text").textContent), "healthcare");
+  const bd = flat(await at(35.5));
+  assert(bd.includes("PROBLEMS") && bd.includes("First Step"), "badge: " + bd);
+  assert.equal(await page.evaluate(() => document.querySelector("#vb-num").textContent), "1");
+  inStage(await box("#vb-art"), "badge");
+  // captions never overlap the content above them at their hold times
+  for (const t of [22.5, 25.8, 28.8, 31.8, 35.5]) {
+    await at(t);
+    const cap = await box("#cap"), vis2 = await page.evaluate(() => {
+      const r = document.querySelector("#feat-body").getBoundingClientRect(); return r.bottom; });
+    assert(cap && cap.y >= vis2 - 1, `caption clear of content at ${t}: ${cap.y} vs ${vis2}`);
+  }
+});
 (async () => {
   const b = await chromium.launch({
     executablePath: "/usr/bin/chromium",
