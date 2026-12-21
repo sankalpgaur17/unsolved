@@ -2179,3 +2179,4 @@ dialog.rail-drawer {
 .account-page .row > [aria-label=Close]{display:none}
 .timeline{display:grid;gap:12px;margin-top:16px}.account-page .tabs+.empty,.account-page .timeline+.more{margin-top:16px}
 .thread-replies{display:grid;gap:8px;margin:-4px 0 0;padding:12px 16px;border:1px solid var(--edge);border-top:0;border-radius:0 0 var(--r) var(--r)}.thread-replies .item{padding:0}
+.profile-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:8px}.profile-head h1{margin:0}.profile-head .muted{margin:2px 0 8px}.profile-head>div{min-width:0}.profile-head .row{gap:8px;flex-wrap:wrap}

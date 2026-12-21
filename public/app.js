@@ -131,8 +131,7 @@ let host = null;
 const panelEl = () => host || $("#panel");
 function modal(title, html, submit, callback) {
   dlg.className = "";
-  panelEl().innerHTML =
-    `<div class="row"><h2 id="dialog-title">${esc(title)}</h2>${space}${host ? "" : btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error" role="alert"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
+  panelEl().innerHTML = `<div class="row"><h2 id="dialog-title">${esc(title)}</h2>${space}${host ? "" : btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error" role="alert"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
   if (!host) {
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
@@ -337,7 +336,7 @@ async function membership(id, action, back) {
   const release = busy(clicked);
   try {
     await api({ op: "member", id, action });
-    await profile(back);
+    renderAccountPage();
   } finally {
     release();
   }
@@ -366,32 +365,9 @@ async function profile(i) {
     foundMember,
   ].find((x) => x?.i === i);
   if (!x) return toast("Profile unavailable");
-  if (i === d.me) return editAccount();
-  if (!d.demo) {
-    const result = await api({ op: "contacts", id: i });
-    x = { ...x, ...result.details, contacts: result.visible };
-  }
-  modal(
-    x.name,
-    avatar(x) +
-      " @" +
-      esc(x.handle) +
-      (x.profession ? "<p>" + esc(x.profession) + "</p>" : "") +
-      "<p>" +
-      esc(x.bio) +
-      "</p>" +
-      networkButtons(x) +
-      Object.entries(x.contacts || {})
-        .filter(([k]) => ["X", "LinkedIn"].includes(k))
-        .map(([k, c]) =>
-          c.value
-            ? `<a class="outline" href="${"https://" + (k === "X" ? "x.com/" : "www.linkedin.com/in/") + encodeURIComponent(c.value)}" target="_blank" rel="noopener noreferrer">${esc(k + " · " + c.value)}</a>`
-            : "",
-        )
-        .join("") +
-      (x.badges || []).map((b) => btn("award", esc(b), "", "active")).join("") +
-      "<h3>Public problems</h3>" +
-      links(d.posts.filter((p) => p.person?.i === i && !p.draft)),
+  if (dlg.open) closeBox();
+  location.assign(
+    i === d.me ? "/profile" : "/members/" + encodeURIComponent(x.handle),
   );
 }
 function draw() {

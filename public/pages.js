@@ -152,3 +152,90 @@ function moreThreads(limit) {
   views.discussions($("#account-body"), null, limit);
   icons();
 }
+function socialLinks(x) {
+  return Object.entries(x.contacts || {})
+    .filter(([k]) => ["X", "LinkedIn"].includes(k))
+    .map(([k, c]) =>
+      c.value
+        ? `<a class="outline" href="${"https://" + (k === "X" ? "x.com/" : "www.linkedin.com/in/") + encodeURIComponent(c.value)}" target="_blank" rel="noopener noreferrer">${esc(k + " · " + c.value)}</a>`
+        : "",
+    )
+    .join("");
+}
+function profileHeader(x, extra) {
+  return (
+    '<header class="profile-head">' +
+    avatar(x) +
+    "<div><h1>" +
+    esc(x.name) +
+    '</h1><p class="muted">@' +
+    esc(x.handle) +
+    (x.profession ? " · " + esc(x.profession) : "") +
+    "</p>" +
+    (x.bio ? "<p>" + esc(x.bio) + "</p>" : "") +
+    (extra || "") +
+    "</div></header>"
+  );
+}
+views.profile = (body, _data, limit = 10) => {
+  const u = d.self,
+    count = (l) => (Array.isArray(l) ? l.length : "—");
+  body.innerHTML =
+    profileHeader(
+      u,
+      '<div class="row">' +
+        btn("pencil", "Edit profile", "editMyProfile()", "outline") +
+        `<a class="rail-stat" href="/following"><b>${count(d.network)}</b> Following</a>` +
+        `<a class="rail-stat" href="/followers"><b>${count(u.followers)}</b> Followers</a></div>`,
+    ) +
+    "<h2>Problems</h2>" +
+    timeline(
+      d.posts.filter((p) => p.owner && !p.draft && !p.anon),
+      "You have not posted a public problem yet.",
+      limit,
+      "moreProfile",
+    );
+};
+function editMyProfile() {
+  inPage(editAccount);
+}
+function moreProfile(limit) {
+  views.profile($("#account-body"), null, limit);
+  icons();
+}
+views.member = async (body, data, limit = 10) => {
+  const handle = (data.handle || "").replace(/^@/, "");
+  let x = d.posts.map((p) => p.person).find((m) => m && m.handle === handle);
+  if (!x) {
+    try {
+      x = (await api({ op: "lookup", handle })).member;
+    } catch {}
+  }
+  if (!x) {
+    body.innerHTML = '<p class="empty">Member not found.</p>';
+    return;
+  }
+  if (x.i === d.me) return location.replace("/profile");
+  if (!d.demo) {
+    try {
+      const r = await api({ op: "contacts", id: x.i });
+      x = { ...x, ...r.details, contacts: r.visible };
+    } catch {}
+  }
+  body.innerHTML =
+    profileHeader(
+      x,
+      networkButtons(x) +
+        socialLinks(x) +
+        (x.badges || [])
+          .map((b) => btn("award", esc(b), "", "active"))
+          .join(""),
+    ) +
+    "<h2>Problems</h2>" +
+    timeline(
+      d.posts.filter((p) => p.person?.i === x.i && !p.draft),
+      "No public problems yet.",
+      limit,
+    );
+  icons();
+};

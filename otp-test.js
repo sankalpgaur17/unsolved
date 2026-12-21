@@ -318,8 +318,9 @@ mock.listen(0, "127.0.0.1", async () => {
       .locator("#sidebar")
       .getByRole("link", { name: "Profile", exact: true })
       .click();
+    await page.getByRole("button", { name: "Edit profile" }).click();
     assert.equal(
-      await page.inputValue("dialog input[readonly]"),
+      await page.inputValue("#account-body input[readonly]"),
       "test@example.org",
     );
     await page.fill("[name=name]", "Updated");
@@ -340,9 +341,10 @@ mock.listen(0, "127.0.0.1", async () => {
       .locator("#sidebar")
       .getByRole("link", { name: "Discussions" })
       .click();
-    await page.waitForSelector("dialog .thread");
-    assert.match(await page.innerText("dialog"), /First reply/);
-    await page.keyboard.press("Escape");
+    await page.waitForSelector("#account-body .thread-replies");
+    assert.match(await page.innerText("#account-body"), /First reply/);
+    await page.goto("http://127.0.0.1:3019");
+    await page.waitForSelector("#feedback:enabled");
     const denied = await sender.evaluate(async (id) => {
       try {
         await api({ op: "delete", id });
@@ -380,7 +382,8 @@ mock.listen(0, "127.0.0.1", async () => {
       ),
     );
     await sender.fill("#query", "");
-    await action("Following");
+    await sender.locator("#sidebar a[aria-label=Following]").click();
+    await sender.waitForSelector("#account-body [name=handle]");
     await sender.fill("[name=handle]", "@returning");
     await action("Find member");
     await action("Follow");
@@ -395,8 +398,9 @@ mock.listen(0, "127.0.0.1", async () => {
     assert.equal(await sender.locator("a[href^='mailto:']").count(), 0);
     await sender.reload();
     await sender.waitForSelector("#feedback:enabled");
-    await action("Following");
-    await sender.locator("dialog .person").first().click();
+    await sender.locator("#sidebar a[aria-label=Following]").click();
+    await sender.locator("#account-body .person").first().click();
+    await sender.waitForURL("**/members/returning");
     await page.reload();
     await page.waitForSelector("#sidebar [aria-label=Followers]");
     assert.equal(
@@ -414,7 +418,7 @@ mock.listen(0, "127.0.0.1", async () => {
       author_id: null,
       created_at: new Date().toISOString(),
     });
-    await sender.reload();
+    await sender.goto("http://127.0.0.1:3019");
     await sender.waitForSelector("#list .pc-side");
     assert.doesNotMatch(await sender.innerText("#list"), /Anonymous|Updated/);
     await sender.click("#list h2 a");

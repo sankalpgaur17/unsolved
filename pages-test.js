@@ -173,10 +173,7 @@ async function signIn(page) {
     );
     await page.goto(base + "/discussions");
     await page.waitForSelector("#account-body article");
-    assert.match(
-      await page.innerText("#account-body"),
-      /Pages test comment/,
-    );
+    assert.match(await page.innerText("#account-body"), /Pages test comment/);
     assert.equal(
       (await page.getByRole("link", { name: "Open full discussion" }).count()) +
         (await page
@@ -184,6 +181,73 @@ async function signIn(page) {
           .count()) >
         0,
       true,
+    );
+
+    // Task 6: profile and member pages.
+    await page.goto(base + "/");
+    await page.waitForSelector("#list .pc-side");
+    await page
+      .getByText("Post a problem", { exact: true })
+      .filter({ visible: true })
+      .first()
+      .click();
+    await page.fill("dialog [name=title]", "Anonymous pages check");
+    await page.fill(
+      "dialog [name=body]",
+      "An anonymous problem that must stay off the public profile.",
+    );
+    await page.selectOption("dialog [name=category]", { index: 1 });
+    await page.check("dialog [name=anon]");
+    await page.click("dialog button.primary");
+    await page.waitForSelector("dialog", { state: "hidden" });
+    await page.goto(base + "/profile");
+    await page.waitForSelector("#account-body h1");
+    const me = await page.evaluate(() => ({
+      name: d.self.name,
+      handle: d.self.handle,
+    }));
+    const profileText = await page.innerText("#account-body");
+    assert(
+      profileText.includes(me.name) && profileText.includes("@" + me.handle),
+    );
+    assert.doesNotMatch(profileText, /Anonymous pages check|undefined/);
+    assert.match(
+      await page.innerText('#account-body a[href="/following"]'),
+      /^\S+\s*Following/,
+    );
+    await page.click('#account-body a[href="/followers"]');
+    await page.waitForURL("**/followers");
+    await page.goto(base + "/my-problems");
+    await page.waitForSelector("#account-body article");
+    assert.match(
+      await page.innerText("#account-body"),
+      /Anonymous pages check/,
+    );
+    await page.goto(base + "/members/" + me.handle);
+    await page.waitForURL("**/profile");
+    await page.goto(base + "/members/does_not_exist_1");
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#account-body")
+        ?.textContent.includes("Member not found."),
+    );
+    await page.goto(base + "/");
+    await page.waitForSelector("#list .pc-side");
+    const other = await page.evaluate(
+      () => d.posts.find((p) => p.person && p.person.i !== d.me).person,
+    );
+    await page
+      .locator("#list button.person", { hasText: other.name })
+      .first()
+      .click();
+    await page.waitForURL("**/members/" + other.handle);
+    await page.waitForSelector("#account-body h1");
+    const memberText = await page.innerText("#account-body");
+    assert(memberText.includes(other.name));
+    assert.doesNotMatch(memberText, /Followers|undefined/);
+    assert.equal(
+      await page.locator("#account-body a[href='/followers']").count(),
+      0,
     );
     console.log("pages-test passed");
   } finally {
