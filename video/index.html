@@ -143,7 +143,7 @@
       window.ready = Promise.all([
         ...["400", "500", "600", "700"].map((w) => document.fonts.load(w + " 40px Geist")),
         // real site captures, decoded up front so a frame never renders a half-loaded image
-        ...["home-out", "home-full"].map((n) => {
+        ...["home-full"].map((n) => {
           const im = new Image();
           im.src = "shots/" + n + ".jpg";
           return im.decode();

@@ -185,7 +185,7 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   const r = flat(await at(40.5));
   assert(r.includes("A repository of problems."), "repo headline");
   assert(r.includes("Browse the whole repository"));
-  const shot = await page.evaluate(() => { const i = document.querySelector("#rp-win-img"), r = document.querySelector("#rp-win").getBoundingClientRect(); return [i.complete && i.naturalWidth >= 2400, r.x, r.y, r.right, r.bottom]; });
+  const shot = await page.evaluate(() => { const i = document.querySelector("#fr-img"), r = document.querySelector("#fr-win").getBoundingClientRect(); return [i.complete && i.naturalWidth >= 2400, r.x, r.y, r.right, r.bottom]; });
   assert(shot[0], "the real home-page capture is loaded");
   assert(shot[1] >= 0 && shot[3] <= 1080 && shot[4] <= 1080, "repository window inside the stage " + shot);
   // profile

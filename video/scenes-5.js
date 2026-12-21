@@ -40,8 +40,6 @@ const ROWS = [
 ];
 // A real capture of the live site (video/capture.js): home page, hero then the Browse problems grid.
 const SHOT_W = 1200; // css px the capture was taken at
-const shotWin = (id, src, h) =>
-  `<div id="${id}" class="card" style="left:30px;top:160px;width:1020px;height:${h}px;overflow:hidden;border-radius:18px"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:2"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="${id}-img" src="${src}" style="position:absolute;left:0;top:36px;width:${SHOT_W}px;transform-origin:0 0"></div>`;
 const REPO_KF = [ // [u, scale, tx, ty] camera over the capture
   [0.5, 0.85, 0, 0], [1.6, 0.85, 0, -140], [2.8, 0.85, 0, -655], [4.2, 0.85, 0, -655], [5.4, 1.15, -180, -1135],
 ];
@@ -57,16 +55,10 @@ scene(
   (u) => {
     pushRoot("rp-all", u, 5.6);
     fade($("#rp-head"), step(u, 0.35, 0.95), 30);
-    const [sc, tx, ty] = camAt(REPO_KF, u);
-    $("#rp-win-img").style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
-    const wp = step(u, 0.3, 1.1, ease.spring);
-    $("#rp-win").style.transform = `translateY(${lerp(120, 0, wp)}px)`;
-    $("#rp-win").style.opacity = step(u, 0.3, 0.7);
     capDraw("rp-cap", u, 5.2);
   },
   `<div id="rp-all" class="abs" style="inset:0">
     <div id="rp-head" class="big" style="top:48px;font-size:72px">A repository of problems.</div>
-    ${shotWin("rp-win", "shots/home-full.jpg", 740)}
     ${capBlock("rp-cap", "Browse the whole repository")}
   </div>`,
 );

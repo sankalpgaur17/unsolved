@@ -31,14 +31,9 @@ scene(
     const all = $("#st-all");
     all.style.opacity = 1 - e;
     all.style.transform = `translateY(${-70 * e}px)`;
-    const w = $("#st-win"), p = step(u, 0.1, 1.1, ease.spring);
-    w.style.opacity = step(u, 0.1, 0.5);
-    w.style.transform = `translateY(${lerp(140, 0, p)}px)`;
     const h = $("#st-head"), hp = step(u, 0.6, 1.2);
     h.style.opacity = hp;
     h.style.transform = `translateY(${lerp(30, 0, hp)}px)`;
-    // the hero cards inside the window drift up slowly like a scrolling feed
-    $("#st-feed").style.transform = `translateY(${-30 * clamp(u / 5)}px)`;
     for (let i = 0; i < 3; i++) {
       const c = step(u, 2.0 + 0.8 * i, 2.6 + 0.8 * i, ease.out), el = $("#aud-" + i);
       el.style.opacity = c;
@@ -47,11 +42,36 @@ scene(
   },
   `<div id="st-all" class="abs" style="inset:0">
     <div id="st-head" class="big" style="top:64px;font-size:92px">One stop place.</div>
-    <div id="st-win" class="card" style="left:110px;top:200px;width:860px;height:350px;overflow:hidden;border-radius:18px"><div class="abs" style="left:0;top:0;right:0;height:34px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:2"><i class="abs" style="left:14px;top:11px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:11px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:11px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="st-feed" src="shots/home-out.jpg" style="position:absolute;left:0;top:34px;width:860px"></div>
     <div id="aud-0" class="chip" style="top:566px"><div><b>For students:</b><span>projects and hackathons</span></div></div>
     <div id="aud-1" class="chip" style="top:690px"><div><b>For innovators:</b><span>what to build</span></div></div>
     <div id="aud-2" class="chip" style="top:814px"><div><b style="display:block;margin:0">For people with real problems:</b><span>curious minds to solve them</span></div></div>
   </div>`,
+);
+
+// ---- one continuous frame: a single browser window enters at 15 s, steps back behind the feature beats, then becomes the
+// repository browser (36.4-42 s). It shows one real capture of the live site throughout.
+const FR_END = 42.0 + 0.45;
+scene(
+  "frame", 15, FR_END,
+  (u, t) => {
+    const pose = step(t, 19.6, 20.5, ease.inOut), enter = step(t, 15.1, 16.1, ease.spring);
+    const l = lerp(110, 30, pose), tp = lerp(200, 160, pose), w = lerp(860, 1020, pose), h = lerp(350, 740, pose);
+    const win = $("#fr-win");
+    win.style.left = l + "px"; win.style.top = tp + "px"; win.style.width = w + "px"; win.style.height = h + "px";
+    const out = step(t, 42.0, 42.45, ease.inOut);
+    win.style.opacity = step(t, 15.1, 15.5) * (1 - out);
+    win.style.transform = `translateY(${lerp(140, 0, enter) - 110 * out}px) scale(${lerp(1, 0.94, out)})`;
+    win.style.filter = out > 0 ? `blur(${lerp(0, 8, out)}px)` : "none";
+    // camera: the page gently scrolls on arrival, sits still behind the features, then moves over the grid
+    const cam = t >= 36.4 ? camAt(REPO_KF, t - 36.4) : [0.85, 0, 0];
+    const k = (w / 1020) * cam[0];
+    const drift = t < 36.4 ? -30 * clamp((t - 15) / 5) * (1 - pose) : 0;
+    $("#fr-img").style.transform = `translate(${cam[1]}px, ${cam[2] + drift}px) scale(${k})`;
+    // behind the beats the page is veiled so the feature cards own the eye; the veil lifts as the repository arrives
+    const veil = 0.62 * pose * (1 - step(t, 35.9, 36.8, ease.inOut));
+    $("#fr-veil").style.opacity = veil;
+  },
+  `<div id="fr-win" class="card" style="left:110px;top:200px;width:860px;height:350px;overflow:hidden;border-radius:18px;opacity:0"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:3"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="fr-img" src="shots/home-full.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-veil" class="abs" style="left:0;top:36px;right:0;bottom:0;background:#f5f6f8;opacity:0;z-index:2"></div></div>`,
 );
 
 // ---- Scene 5: five features around one persistent problem card.
