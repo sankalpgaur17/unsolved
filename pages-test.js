@@ -10,6 +10,8 @@ async function signIn(page) {
     .click();
   await page.locator("dialog button.cat").first().click();
   await page.waitForSelector("#sidebar:not([hidden])");
+  // Signing in resumes the "Post a problem" form; close it.
+  await page.keyboard.press("Escape");
   await page.waitForSelector("dialog", { state: "hidden" });
 }
 (async () => {
@@ -38,6 +40,41 @@ async function signIn(page) {
     res = await page.goto(base + "/members/someone");
     assert.equal(res.status(), 200);
     await page.waitForSelector('#account-page[data-view="member"]');
+
+    // Task 2: the sidebar entries are real links, and the current page is marked.
+    await page.goto(base + "/");
+    await page.waitForSelector("#list .pc-side");
+    await signIn(page);
+    for (const href of [
+      "/profile",
+      "/my-problems",
+      "/discussions",
+      "/badges",
+      "/settings",
+    ])
+      assert.equal(
+        await page.locator('#sidebar a.rail-link[href="' + href + '"]').count(),
+        1,
+        href,
+      );
+    assert.equal(
+      await page.getAttribute("#sidebar a[aria-label=Following]", "href"),
+      "/following",
+    );
+    assert.equal(
+      await page.getAttribute("#sidebar a[aria-label=Followers]", "href"),
+      "/followers",
+    );
+    await page.goto(base + "/my-problems");
+    await page.waitForSelector("#sidebar a.rail-link");
+    assert.equal(
+      await page.getAttribute('#sidebar a[href="/my-problems"]', "aria-current"),
+      "page",
+    );
+    assert.equal(
+      await page.getAttribute('#sidebar a[href="/profile"]', "aria-current"),
+      null,
+    );
     console.log("pages-test passed");
   } finally {
     await b.close();

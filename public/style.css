@@ -2062,6 +2062,28 @@ button:focus-visible,
 .rail-content > .rail-link {
   color: var(--muted);
 }
+/* Sidebar links share the button look. */
+:where(a.rail-link, a.rail-stat) {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  min-height: 44px;
+  transition:
+    color 0.18s,
+    background 0.18s;
+}
+.rail-content a.rail-link:hover,
+.rail-content a.rail-link[aria-current="page"],
+.rail-content a.rail-stat:hover,
+.rail-content a.rail-stat[aria-current="page"] {
+  background: var(--soft);
+  color: var(--accent);
+}
 dialog.rail-drawer {
   margin: 0;
   inset: 0 auto 0 0;

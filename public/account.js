@@ -5,11 +5,14 @@ function preferences() {
     return {};
   }
 }
+// A sidebar link to an account page; the current page is marked for assistive tech and styling.
+function navLink(symbol, title, href) {
+  return `<a class="rail-link" href="${href}"${location.pathname === href ? ' aria-current="page"' : ""}>${icon(symbol)}${title}</a>`;
+}
 function railContent() {
   const u = d.self;
-  const nav = (symbol, title, call) => btn(symbol, title, call, "rail-link");
-  const stat = (n, label, call) =>
-    btn("", "<b>" + (n ?? "—") + "</b> " + label, call, "rail-stat", label);
+  const stat = (n, label, href) =>
+    `<a class="rail-stat" href="${href}" aria-label="${label}"${location.pathname === href ? ' aria-current="page"' : ""}><b>${n ?? "—"}</b> ${label}</a>`;
   return (
     '<div class="rail-content"><div class="rail-user">' +
     avatar(u) +
@@ -18,16 +21,16 @@ function railContent() {
     "</strong><small>@" +
     esc(u.handle) +
     '</small></div></div><div class="rail-counts">' +
-    stat(d.network?.length, "Following", "followingPanel()") +
-    stat(u.followers?.length, "Followers", "followersPanel()") +
+    stat(d.network?.length, "Following", "/following") +
+    stat(u.followers?.length, "Followers", "/followers") +
     '</div><div class="rail-nav">' +
-    nav("user-round", "Profile", "editAccount()") +
-    nav("files", "My problems", "myProblems()") +
-    nav("messages-square", "Discussions", "myDiscussions()") +
-    nav("award", "Badges", "dashboard()") +
-    nav("settings", "Settings", "settings()") +
+    navLink("user-round", "Profile", "/profile") +
+    navLink("files", "My problems", "/my-problems") +
+    navLink("messages-square", "Discussions", "/discussions") +
+    navLink("award", "Badges", "/badges") +
+    navLink("settings", "Settings", "/settings") +
     "</div>" +
-    nav("log-out", "Sign out", "signOutAccount()") +
+    btn("log-out", "Sign out", "signOutAccount()", "rail-link") +
     "</div>"
   );
 }
