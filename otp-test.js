@@ -236,9 +236,8 @@ mock.listen(0, "127.0.0.1", async () => {
     );
     await page.reload();
     await page.waitForSelector("#feedback:enabled");
-    await click("Account menu");
     await page
-      .locator("dialog")
+      .locator("#sidebar")
       .getByRole("button", { name: "Sign out" })
       .click();
     await page.waitForSelector('button:text("Sign in")');
@@ -250,7 +249,7 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.fill("[name=email]", "returning@example.org");
     await click("Send code");
     await verify("012345");
-    await click("Account menu");
+    await page.waitForFunction(() => d.self?.name);
     assert.equal(await page.evaluate(() => d.self.name), "Returning User");
     assert.equal(
       await page.evaluate(() => sessionStorage.getItem("unsolved-session")),

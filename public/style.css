@@ -2536,3 +2536,82 @@ dialog.rail-drawer {
 #account-body.as-panel h3 {
   margin-top: 24px;
 }
+
+/* Collapsible sidebar */
+.rail-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.rail-toggle:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+.rail-toggle svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+#account a.avatar-link {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 50%;
+}
+#account a.avatar-link :is(img, .avatar) {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+@media (max-width: 1239.98px) {
+  #sidebar:not([hidden]) {
+    display: block;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--edge);
+    background: var(--bg);
+  }
+  #rail-body {
+    display: none;
+    padding-bottom: 16px;
+  }
+  body[data-rail-open] #rail-body {
+    display: block;
+  }
+}
+@media (min-width: 1240px) {
+  .lbl-menu {
+    display: none;
+  }
+  #sidebar:not([hidden]) {
+    padding-top: 14px;
+  }
+  #rail-body {
+    margin-top: 6px;
+  }
+  body[data-rail-min]:has(#sidebar:not([hidden])) {
+    --rail: 68px;
+  }
+  body[data-rail-min] #sidebar:not([hidden]) {
+    padding: 14px 10px;
+  }
+  body[data-rail-min] :is(.rail-user, .rail-counts, .lbl) {
+    display: none;
+  }
+  body[data-rail-min] .rail-nav {
+    padding: 10px 0;
+  }
+  body[data-rail-min] .rail-content .rail-link {
+    justify-content: center;
+    padding: 12px 0;
+  }
+}

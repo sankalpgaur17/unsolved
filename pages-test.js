@@ -430,6 +430,74 @@ async function signIn(page) {
     });
     assert(box.selectHeight >= 40, "select height " + box.selectHeight);
     assert(box.titleGap < 4, "title offset " + box.titleGap);
+
+    // Collapsible sidebar: avatar links to the profile; a toggle under the logo collapses the sidebar.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + "/my-problems");
+    await page.waitForSelector("#rail-toggle");
+    assert.equal(
+      await page.getAttribute('#account a[aria-label="Your profile"]', "href"),
+      "/profile",
+    );
+    await page.click('#account a[aria-label="Your profile"]');
+    await page.waitForURL("**/profile");
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    const under = await page.evaluate(() => {
+      const t = document.querySelector("#rail-toggle").getBoundingClientRect(),
+        l = document.querySelector(".nav .brand").getBoundingClientRect();
+      return t.top >= l.bottom - 4 && Math.abs(t.left - l.left) < 40;
+    });
+    assert(under, "toggle sits under the logo");
+    assert.equal(
+      await page.getAttribute("#rail-toggle", "aria-expanded"),
+      "true",
+    );
+    const wide = await page.evaluate(
+      () => document.querySelector("#sidebar").getBoundingClientRect().width,
+    );
+    await page.click("#rail-toggle");
+    assert.equal(
+      await page.getAttribute("#rail-toggle", "aria-expanded"),
+      "false",
+    );
+    const slim = await page.evaluate(
+      () => document.querySelector("#sidebar").getBoundingClientRect().width,
+    );
+    assert(wide > 200 && slim < 100, wide + " -> " + slim);
+    assert.equal(
+      await page.locator('#sidebar a.rail-link[href="/badges"]').count(),
+      1,
+    );
+    assert.equal(await page.locator("#sidebar .rail-user").isVisible(), false);
+    await page.reload();
+    await page.waitForSelector("#rail-toggle");
+    assert.equal(
+      await page.getAttribute("#rail-toggle", "aria-expanded"),
+      "false",
+    );
+    await page.click("#rail-toggle");
+    assert.equal(
+      await page.getAttribute("#rail-toggle", "aria-expanded"),
+      "true",
+    );
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(base + "/profile");
+    await page.waitForSelector("#rail-toggle");
+    assert.equal(
+      await page.locator('#sidebar a.rail-link[href="/badges"]').isVisible(),
+      false,
+    );
+    await page.click("#rail-toggle");
+    assert.equal(
+      await page.locator('#sidebar a.rail-link[href="/badges"]').isVisible(),
+      true,
+    );
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.setViewportSize({ width: 1440, height: 960 });
     console.log("pages-test passed");
   } finally {
     await b.close();

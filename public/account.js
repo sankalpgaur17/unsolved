@@ -7,7 +7,7 @@ function preferences() {
 }
 // A sidebar link to an account page; the current page is marked for assistive tech and styling.
 function navLink(symbol, title, href) {
-  return `<a class="rail-link" href="${href}"${location.pathname === href ? ' aria-current="page"' : ""}>${icon(symbol)}${title}</a>`;
+  return `<a class="rail-link" href="${href}" title="${title}"${location.pathname === href ? ' aria-current="page"' : ""}>${icon(symbol)}<span class="lbl">${title}</span></a>`;
 }
 function railContent() {
   const u = d.self;
@@ -30,14 +30,44 @@ function railContent() {
     navLink("award", "Badges", "/badges") +
     navLink("settings", "Settings", "/settings") +
     "</div>" +
-    btn("log-out", "Sign out", "signOutAccount()", "rail-link") +
+    `<button class="rail-link" title="Sign out" onclick="signOutAccount()">${icon("log-out")}<span class="lbl">Sign out</span></button>` +
     "</div>"
   );
+}
+// Sidebar: on wide screens it collapses to an icon strip (remembered); on narrow screens the toggle opens it inline under the header.
+const wideRail = () => matchMedia("(min-width: 1240px)").matches;
+function railIsOpen() {
+  if (!wideRail()) return document.body.hasAttribute("data-rail-open");
+  try {
+    return localStorage.getItem("unsolved-rail") !== "min";
+  } catch {
+    return true;
+  }
+}
+function syncRail() {
+  const open = railIsOpen(),
+    t = $("#rail-toggle");
+  document.body.toggleAttribute("data-rail-min", wideRail() && !open);
+  if (!t) return;
+  t.setAttribute("aria-expanded", String(open));
+  t.setAttribute("aria-label", open ? "Collapse sidebar" : "Expand sidebar");
+  t.title = t.getAttribute("aria-label");
+}
+function toggleRail() {
+  if (wideRail()) {
+    try {
+      localStorage.setItem("unsolved-rail", railIsOpen() ? "min" : "open");
+    } catch {}
+  } else document.body.toggleAttribute("data-rail-open");
+  syncRail();
 }
 function drawRail() {
   const rail = $("#sidebar");
   rail.hidden = !d.self;
-  rail.innerHTML = d.self ? railContent() : "";
+  rail.innerHTML = d.self
+    ? `<button id="rail-toggle" class="rail-toggle" type="button" aria-controls="rail-body" onclick="toggleRail()">${icon("panel-left")}<span class="lbl-menu">Menu</span></button><div id="rail-body">${railContent()}</div>`
+    : "";
+  syncRail();
 }
 async function signOutAccount() {
   const release = busy(clicked);
@@ -49,10 +79,6 @@ async function signOutAccount() {
   } finally {
     release();
   }
-}
-function openRail() {
-  modal("Account", railContent());
-  dlg.className = "rail-drawer";
 }
 function followersPanel() {
   const people = d.self.followers;
