@@ -140,23 +140,14 @@ const save = (s) =>
     .prepare("INSERT OR REPLACE INTO community VALUES(1,?)")
     .run(JSON.stringify(s));
 if (!db.prepare("select k from community").get())
-  save({ users, posts, requests: [], sessions: {}, reports: [] });
+  save({ users, posts, sessions: {}, reports: [] });
 const authenticate = require("./auth");
 function check(v) {
   if (!v) throw Error("Check the fields or sign in again.");
 }
-function notify(s, to, p, text, pref) {
+function notify(s, to, p, text) {
   const u = s.users[to];
   u.notes.unshift({ id: p.id, text, title: p.title });
-  if (mail && u.email && u.prefs.includes(pref) && pref)
-    mail
-      .sendMail({
-        from: process.env.MAIL_FROM,
-        to: u.email,
-        subject: "Unsolved connection update",
-        text: "Open Unsolved to review your private connection update.",
-      })
-      .catch(() => console.error("Notification delivery failed"));
 }
 module.exports=async function demoApi(req,res){
     try {
@@ -190,7 +181,7 @@ module.exports=async function demoApi(req,res){
         if (!auth.profile) return res.end(JSON.stringify(auth));
       }
       const s = JSON.parse(db.prepare("select data from community").get().data),
-        { users, posts, requests } = s;
+        { users, posts } = s;
       const cookies = req.headers.cookie || "";
       const useTabSession =
         !!auth && !/(?:^|;\s*)unsolved_probe=1(?:;|$)/.test(cookies);
@@ -251,11 +242,24 @@ module.exports=async function demoApi(req,res){
           return res.end(JSON.stringify({ received: true }));
         }
         switch (a.op) {
+          case "lookup": {
+            const i=users.findIndex(x=>x.handle===str(a.handle).replace(/^@/,""));
+            check(i>=0&&i!==me);
+            const {name,handle,bio,pic}=users[i];
+            return send({member:{i,name,handle,bio,pic,contacts:{}}});
+          }
+          case "member":{
+            const i=Number(a.id);
+            check(Number.isInteger(i)&&users[i]&&i!==me&&["follow","remove"].includes(a.action));
+            u.following=(u.following||[]).filter(n=>n!==i);
+            if(a.action==="follow")u.following.push(i);
+            break;
+          }
           case "profile":
             check(str(a.name));
             u.name = str(a.name);
             u.bio = str(a.bio);
-            u.prefs = ["incoming", "accepted"].filter((k) => a[k]);
+
             for (let k of ["LinkedIn", "X", "Email"])
               u.contacts[k] = {
                 value: str(a[k]),
@@ -330,30 +334,6 @@ module.exports=async function demoApi(req,res){
                 notify(s, i, p, "New discussion activity");
             break;
           }
-          case "request":
-            check(
-              !p.draft &&
-                p.author !== me &&
-                p.status !== "Closed" &&
-                !requests.some((r) => r.post === p.id && r.from === me),
-            );
-            requests.unshift({
-              id: id(),
-              post: p.id,
-              from: me,
-              to: p.author,
-              state: "Pending",
-            });
-            notify(s, p.author, p, "Someone has a solution", "incoming");
-            break;
-          case "decide": {
-            let r = requests.find((x) => x.id === a.request);
-            check(r.to === me && r.state === "Pending" && r.post === p.id);
-            r.state = a.accept ? "Accepted" : "Declined";
-            if (a.accept)
-              notify(s, r.from, p, "Connection accepted", "accepted");
-            break;
-          }
           case "report":
             check(!p.draft);
             s.reports.push({
@@ -381,13 +361,7 @@ module.exports=async function demoApi(req,res){
       }
       if (a.op) save(s);
       const profile = (i) => {
-        let x = users[i],
-          connected = requests.some(
-            (r) =>
-              r.state === "Accepted" &&
-              [r.to, r.from].includes(me) &&
-              [r.to, r.from].includes(i),
-          );
+let x=users[i];
         return {
           i,
           name: x.name,
@@ -398,8 +372,7 @@ module.exports=async function demoApi(req,res){
             Object.entries(x.contacts).filter(
               ([k, c]) =>
                 c.level === 1 ||
-                (c.level === 2 && u) ||
-                (c.level === 3 && connected),
+(c.level===2 && u),
             ),
           ),
         };
@@ -408,6 +381,7 @@ module.exports=async function demoApi(req,res){
         tabSession: useTabSession ? token : undefined,
         demo,
         me,
+        network:u?(u.following||[]).map(i=>({id:i,person:profile(i)})):undefined,
         self: u && { ...u, email: undefined },
         reports:
           u?.email && u.email === process.env.ADMIN_EMAIL
@@ -431,24 +405,6 @@ module.exports=async function demoApi(req,res){
               ]),
             ),
             active: Object.keys(actions).filter((k) => actions[k].includes(me)),
-            requested: requests.some((r) => r.post === q.id),
-          })),
-        requests: requests
-          .filter(
-            (r) =>
-              [r.from, r.to].includes(me) && posts.some((p) => p.id === r.post),
-          )
-          .map((r) => ({
-            id: r.id,
-            post: r.post,
-            incoming: r.to === me,
-            state: r.state,
-            person:
-              r.to === me
-                ? profile(r.from)
-                : r.state === "Accepted"
-                  ? profile(r.to)
-                  : null,
           })),
       });
     } catch (e) {

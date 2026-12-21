@@ -16,7 +16,6 @@ const tables = {
   problem_bookmarks: [],
   problem_followers: [],
   problem_reactions: [],
-  connection_requests: [],
   notifications: [],
   user_badges: [],
   badges: [],
@@ -96,19 +95,10 @@ const mock = http.createServer(async (req, res) => {
       email_confirmed_at: new Date().toISOString(),
     });
   if (table === "get_visible_contacts") return send([]);
-  if (table === "direct_contacts") return send(tables.profile_contacts);
   if (table === "is_admin") return send(false);
   if (tables[table]) {
     let rows = tables[table];
     if (req.method === "POST") {
-      if (table === "connection_requests") {
-        tables.notifications.push({
-          id: crypto.randomUUID(),
-          user_id: "00000000-0000-4000-8000-000000000002",
-          problem_id: body.problem_id,
-          message: "Someone has a solution",
-        });
-      }
       if (table === "member_links") body.sender = user;
       rows.push({
         ...body,
@@ -291,32 +281,25 @@ mock.listen(0, "127.0.0.1", async () => {
     const sitemap = await (await page.request.get("/sitemap.xml")).text();
     assert(sitemap.includes(path));
     assert(html.includes('rel="canonical"') && html.includes(path));
-    await sender.evaluate((id) => api({ op: "request", id }), postId);
-    assert.equal(await sender.evaluate(() => d.requests[0].person), null);
+    await sender.click("#list h2 a");
+    await sender.waitForSelector("dialog.drawer");
+    assert.equal(await sender.locator("dialog button.person").count(), 0);
+    assert.doesNotMatch(
+      await sender.innerText("dialog"),
+      /Connect|Follow|I have a solution/,
+    );
+    await sender.keyboard.press("Escape");
     await page.reload();
     await page.waitForSelector("#feedback:enabled");
-    await click("Connections");
-    await click("Accept");
-    await page.waitForSelector("text=Received · Accepted");
-    assert.equal(tables.connection_requests[0].status, "accepted");
-    assert.equal(await page.evaluate(() => d.self.notes[0].id), postId);
-    await sender.reload();
-    await sender.waitForSelector("#list .pc-side");
-    assert.equal(await sender.evaluate(() => d.requests[0].person), null);
     await page.evaluate(() =>
       api({
         op: "profile",
         name: "Updated",
         Email: "test@example.org",
         Emaillevel: 3,
-        accepted: true,
       }),
     );
-    assert.equal(tables.profile_contacts[0].visibility, "connections_only");
-    assert.equal(
-      tables.notification_preferences[0].email_connection_accepted,
-      true,
-    );
+    assert.equal(tables.profile_contacts[0].visibility, "hidden");
     const denied = await sender.evaluate(async (id) => {
       try {
         await api({ op: "delete", id });
@@ -346,29 +329,24 @@ mock.listen(0, "127.0.0.1", async () => {
     );
     const action = (name) =>
       sender.getByRole("button", { name, exact: true }).click();
-    await action("Connections");
+    await action("Following");
     await sender.fill("[name=handle]", "@returning");
     await action("Find member");
     await action("Follow");
     await sender.waitForSelector("text=Unfollow");
     assert.equal(tables.member_links[0].kind, "follow");
-    await action("Connect");
-    await sender.waitForSelector("text=Request sent");
+    assert.equal(
+      await sender
+        .getByRole("button", { name: "Connect", exact: true })
+        .count(),
+      0,
+    );
     assert.equal(await sender.locator("a[href^='mailto:']").count(), 0);
-    await page.reload();
-    await page.waitForSelector("#feedback:enabled");
-    await click("Connections");
-    await click("Accept");
-    await page.waitForSelector("text=Disconnect");
     await sender.reload();
     await sender.waitForSelector("#feedback:enabled");
-    await action("Connections");
-    await sender.fill("[name=handle]", "@returning");
-    await action("Find member");
-    await sender.waitForSelector("a[href^='mailto:']");
+    await action("Following");
+    await sender.locator("dialog .person").first().click();
     await action("Unfollow");
-    await action("Connected");
-    await action("Disconnect");
     await sender.waitForFunction(() => d.network.length === 0);
     tables.problems.push({
       id: "ba5e1200-1eed-4a11-8820-000000000001",

@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 export const metadata = metadataFor(
   "/",
   "Unsolved | Discover real problems worth solving",
-  "Browse real problems shared by students, builders and communities. Discuss ideas, share a challenge or offer help privately.",
+  "Browse real problems shared by students, builders and communities. Discuss ideas, share a challenge or follow public profiles.",
 );
 function ProblemCard({ post: p }: { post: Post }) {
   return (

@@ -32,20 +32,16 @@ const { chromium } = require("playwright"),
     await c.reload();
     await c.fill("#query", "Private test");
     await c.locator("#list h2 a").first().click();
-    await click(c, "I have a solution");
-    await c.locator("dialog button.cat").nth(1).click();
-    await click(c, "Send request");
-    await c.waitForSelector("text=Sent · Pending");
-    await a.reload();
-    await a.getByLabel("Connections").click();
-    await click(a, "Accept");
-    await a.waitForSelector("text=Received · Accepted");
-    await c.reload();
-    await c.getByLabel("Connections").click();
-    await c.waitForSelector("text=Sent · Accepted");
-    await c.evaluate(() => detail(d.posts[0].id));
+    await c.waitForSelector("dialog.drawer");
+    assert.equal(await c.locator("dialog button.person").count(), 0);
+    assert.doesNotMatch(
+      await c.innerText("dialog"),
+      /Connect|Follow|solution request/,
+    );
     await c.fill("textarea", "Great post");
     await click(c, "Comment");
+    await c.locator("dialog button.cat").nth(1).click();
+
     await c.waitForSelector("text=Great post");
     assert(await c.evaluate(() => d.posts[0].person === null));
     console.log("passed");

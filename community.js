@@ -5,7 +5,7 @@ const kinds = {
   urgent: "needs_attention",
   interest: "want_to_solve",
 };
-const privacy = ["hidden", "public", "logged_in", "connections_only"];
+const privacy = ["hidden", "public", "logged_in"];
 const fields = { LinkedIn: "linkedin", X: "x", Email: "email" };
 const states = {
   looking_for_solutions: "Looking for solutions",
@@ -85,7 +85,7 @@ function contacts(rows) {
     if (c)
       out[label] = {
         value: c.contact_value,
-        level: privacy.indexOf(c.visibility),
+        level: Math.max(0, privacy.indexOf(c.visibility)),
       };
   }
   return out;
@@ -178,39 +178,22 @@ async function write(db, a, me) {
     case "member": {
       const id = uuid(a.id);
       if (id === me) fail("Choose another member.");
-      if (["follow", "connect"].includes(a.action))
-        return db("member_links", "POST", { recipient: id, kind: a.action });
-      const path = "member_links?id=eq." + id + "&select=id";
-      const rows =
-        a.action === "remove"
-          ? await db(path, "DELETE", undefined, "return=representation")
-          : ["accepted", "declined"].includes(a.action)
-            ? await db(
-                path +
-                  "&recipient=eq." +
-                  me +
-                  "&kind=eq.connect&status=eq.pending",
-                "PATCH",
-                { status: a.action },
-                "return=representation",
-              )
-            : [];
-      if (rows.length !== 1) fail("This request is no longer available.");
+      if (a.action === "follow")
+        return db("member_links", "POST", { recipient: id, kind: "follow" });
+      if (a.action !== "remove") fail("Unknown action.");
+      const rows = await db(
+        "member_links?id=eq." +
+          id +
+          "&sender=eq." +
+          me +
+          "&kind=eq.follow&select=id",
+        "DELETE",
+        undefined,
+        "return=representation",
+      );
+      if (rows.length !== 1) fail("You are no longer following this member.");
       return;
     }
-    case "request":
-      if (uuid(a.id).startsWith("ba5e1200-1eed-4a11-8820-"))
-        fail("This prompt has no author. Join the discussion instead.");
-      return db("connection_requests", "POST", {
-        sender_id: me,
-        problem_id: uuid(a.id),
-      });
-    case "decide":
-      return db(
-        "connection_requests?id=eq." + uuid(a.request) + "&status=eq.pending",
-        "PATCH",
-        { status: a.accept ? "accepted" : "declined" },
-      );
     case "report":
       return db("reports", "POST", {
         reporter_id: me,
@@ -257,16 +240,7 @@ async function write(db, a, me) {
           );
         }),
       );
-      return db(
-        "notification_preferences",
-        "POST",
-        {
-          ...user,
-          email_solution_request: !!a.incoming,
-          email_connection_accepted: !!a.accepted,
-        },
-        merge,
-      );
+      return;
     }
     default:
       fail("Unknown action.");
@@ -307,14 +281,16 @@ async function community(a, me, token) {
   }
   if (a.op === "contacts")
     return {
-      visible: contacts([
-        ...(await db("rpc/get_visible_contacts", "POST", {
-          target_user_id: uuid(a.id),
-        })),
-        ...(me && a.direct
-          ? await db("rpc/direct_contacts", "POST", { other_id: uuid(a.id) })
-          : []),
-      ]),
+      visible: contacts(
+        (
+          await db("rpc/get_visible_contacts", "POST", {
+            target_user_id: uuid(a.id),
+          })
+        ).filter(
+          (c) =>
+            c.visibility === "public" || (me && c.visibility === "logged_in"),
+        ),
+      ),
     };
   let changed;
   if (a.op && !["login", "onboard", "logout"].includes(a.op))
@@ -357,15 +333,19 @@ async function community(a, me, token) {
             "problem_reactions?order=id",
             "problem_bookmarks?order=id",
             "problem_followers?order=id",
-            "connection_requests?order=created_at.desc,id",
             "notifications?order=created_at.desc,id",
             "profile_contacts?order=id",
-            "notification_preferences",
           ].map(read),
         )
       : [],
     me ? db("rpc/is_admin", "POST", {}) : false,
-    me ? read("member_links?order=created_at.desc,id").catch(() => null) : null,
+    me
+      ? read(
+          "member_links?kind=eq.follow&sender=eq." +
+            me +
+            "&order=created_at.desc,id",
+        ).catch(() => null)
+      : null,
     notifyIndexNow(a.op, changed),
   ]);
   const [
@@ -374,10 +354,8 @@ async function community(a, me, token) {
     reactions = [],
     saved = [],
     followed = [],
-    requests = [],
     notes = [],
     channels = [],
-    prefs = [],
   ] = privateRows;
   const users = new Map(
     people.map((x) => [
@@ -457,21 +435,6 @@ async function community(a, me, token) {
         ?.active.push(
           kind || Object.keys(kinds).find((k) => kinds[k] === r.reaction_type),
         );
-  const connections = requests.map((r) => {
-    const incoming = r.sender_id !== me,
-      p = feed.get(r.problem_id);
-    return {
-      id: r.id,
-      incoming,
-      post: r.problem_id,
-      state: r.status[0].toUpperCase() + r.status.slice(1),
-      person: incoming
-        ? users.get(r.sender_id)
-        : r.status === "accepted"
-          ? p?.person
-          : null,
-    };
-  });
   const reports =
     admin === true
       ? (await read("reports?status=eq.pending&order=id")).map((r) => ({
@@ -495,13 +458,9 @@ async function community(a, me, token) {
     network: memberLinks
       ?.map((r) => ({
         id: r.id,
-        kind: r.kind,
-        state: r.status,
-        incoming: r.recipient === me,
-        person: users.get(r.sender === me ? r.recipient : r.sender),
+        person: users.get(r.recipient),
       }))
       .filter((r) => r.person),
-    requests: connections,
     reports,
     self: self && {
       ...self,
@@ -510,10 +469,6 @@ async function community(a, me, token) {
         .filter((r) => r.user_id === me)
         .map((r) => catalog.get(r.badge_id)?.name)
         .filter(Boolean),
-      prefs: [
-        prefs[0]?.email_solution_request && "incoming",
-        prefs[0]?.email_connection_accepted && "accepted",
-      ].filter(Boolean),
       notes: notes.map((n) => ({
         id: n.problem_id,
         text: n.message,

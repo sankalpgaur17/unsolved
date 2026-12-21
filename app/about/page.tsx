@@ -2,24 +2,24 @@ import { metadataFor, Schema } from "../../lib/seo";
 export const metadata = metadataFor(
   "/about",
   "How Unsolved works | Community questions and privacy",
-  "Learn how to share a problem, post anonymously, join discussions and connect privately on Unsolved.",
+  "Learn how to share a problem, post anonymously, join discussions and follow members on Unsolved.",
 );
 const questions = [
   [
     "What is Unsolved?",
-    "Unsolved is a public collection of real problems. Anyone can browse it. Members can post problems, discuss ideas and request a private introduction.",
+    "Unsolved is a public collection of real problems. Anyone can browse it. Members can post problems, discuss ideas and follow members.",
   ],
   [
     "Who can see my post?",
-    "Anyone can read posts. You need an account to comment, offer help or ask for an introduction.",
+    "Anyone can read posts. You need an account to comment, offer help or follow someone.",
   ],
   [
     "Can I post without my name?",
-    "Yes. Anonymous posts hide your identity. You choose later whether to accept a request to connect.",
+    "Yes. Your anonymous posts and replies on those posts have no profile link. People can join the discussion without seeing who you are.",
   ],
   [
-    "How do introductions work?",
-    "Someone offers help and asks to connect. Accepting unlocks contact details marked for connections. Public profile links remain visible to everyone.",
+    "How do I follow someone?",
+    "Open a named profile and choose Follow. Their public posts appear under Following. Following never reveals private contact details or anonymous posts.",
   ],
   [
     "How is the community kept safe?",
@@ -38,7 +38,7 @@ export default function About() {
           <h1>Good problems should not stay stuck.</h1>
           <p>
             Unsolved is a public place to post a real problem, get ideas from
-            people who care, and connect with someone who can help.
+            people who care, and follow people who share your interests.
           </p>
         </section>
 

@@ -2,7 +2,7 @@ import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/how-it-works",
   "How it works | Unsolved",
-  "Learn how to post a problem, get ideas from the community and connect privately with people who can help.",
+  "Learn how to post a problem, get ideas from the community and follow public profiles.",
 );
 export default function HowItWorks() {
   return (
@@ -30,10 +30,10 @@ export default function HowItWorks() {
         </div>
         <div className="step">
           <div className="n">3</div>
-          <h3>Connect privately</h3>
+          <h3>Follow people</h3>
           <p>
-            Send an introduction request. Choose which contact details to share
-            with accepted connections.
+            Follow a named profile to see their public problems. For anonymous
+            posts, join the discussion on the problem itself.
           </p>
         </div>
       </div>

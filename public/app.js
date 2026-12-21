@@ -64,7 +64,7 @@ const cats = [
     "#337274",
   ],
   statuses = ["No status", "Looking for solutions", "Closed"],
-  levels = ["Hidden", "Public", "Logged-in users", "Accepted connections"];
+  levels = ["Hidden", "Public", "Logged-in users"];
 let d,
   mode = "Trending",
   filters = {},
@@ -332,48 +332,28 @@ async function membership(id, action, back) {
   const release = busy(clicked);
   try {
     await api({ op: "member", id, action });
-    if (back) await profile(back);
-    else connections();
+    await profile(back);
   } finally {
     release();
   }
 }
 function networkButtons(x) {
   if (!d.network || x.i === d.me) return "";
-  const links = d.network.filter((l) => l.person.i === x.i);
-  const follow = links.find((l) => l.kind === "follow"),
-    connect = links.find((l) => l.kind === "connect");
-  const action = (label, icon, id, op) =>
-    btn(icon, label, `membership('${id}','${op}','${x.i}')`, "outline");
+  const follow = d.network.find((l) => l.person.i === x.i);
   return (
     '<div class="row">' +
-    (follow
-      ? action("Unfollow", "user-minus", follow.id, "remove")
-      : action("Follow", "user-plus", x.i, "follow")) +
-    (!connect
-      ? action("Connect", "users", x.i, "connect")
-      : btn(
-          "users",
-          connect.state === "accepted"
-            ? "Connected"
-            : connect.state === "declined"
-              ? "Declined"
-              : connect.incoming
-                ? "Review request"
-                : "Request sent",
-          "connections()",
-          "outline",
-        )) +
-    "</div>" +
-    (!connect
-      ? "<small>Connecting shares contact details marked for accepted connections once both people agree.</small>"
-      : "")
+    btn(
+      follow ? "user-minus" : "user-plus",
+      follow ? "Unfollow" : "Follow",
+      `membership(${JSON.stringify(follow?.id ?? x.i)},'${follow ? "remove" : "follow"}',${JSON.stringify(x.i)})`,
+      "outline",
+    ) +
+    "</div>"
   );
 }
 async function profile(i) {
   let x = [
     ...d.posts.flatMap((p) => [p.person, ...p.comments.map((c) => c.person)]),
-    ...d.requests.map((r) => r.person),
     ...(d.network || []).map((r) => r.person),
     foundMember,
   ].find((x) => x?.i === i);
@@ -384,12 +364,6 @@ async function profile(i) {
         await api({
           op: "contacts",
           id: i,
-          direct: d.network?.some(
-            (l) =>
-              l.kind === "connect" &&
-              l.state === "accepted" &&
-              l.person.i === i,
-          ),
         })
       ).visible,
     };
@@ -418,11 +392,10 @@ function draw() {
   $("#account").innerHTML =
     btn(
       "users-round",
-      "<span>Connections</span>" +
-        (d.network?.some((l) => l.incoming && l.state === "pending") ? "•" : ""),
-      "gate(connections)",
+      "<span>Following</span>",
+      "gate(followingPanel)",
       "",
-      "Connections",
+      "Following",
     ) +
     btn(
       "bell",
@@ -454,7 +427,6 @@ function draw() {
       (mode !== "Saved" || p.active.includes("save")) &&
       (!filters.category || p.category === filters.category) &&
       (!filters.status || p.status === filters.status) &&
-      (!filters.empty || !p.requested) &&
       (!filters.tag || p.tags.includes(filters.tag)) &&
       (!filters.days || Date.now() - p.time < +filters.days * 86400000) &&
       (!filters.location ||
@@ -477,7 +449,7 @@ function draw() {
         .map(([k, v]) =>
           btn(
             "x",
-            esc(k === "empty" ? "No requests" : k === "days" ? v + " days" : v),
+            esc(k === "days" ? v + " days" : v),
             `delete filters['${k}'];draw()`,
             "active",
           ),
@@ -572,9 +544,6 @@ function filterBox() {
         filters.days,
       ) +
       field("location", "Location", filters.location) +
-      (d.demo
-        ? check("empty", "Without solution requests", filters.empty)
-        : "") +
       btn("", "Clear all", "filters={};closeBox();draw()"),
     "Apply filters",
     (a) => {
@@ -604,7 +573,7 @@ function card(p, full = false) {
       );
   return `<article><div class="meta">${byline(p)}${age(p)} ${space}${p.status ? '<span class="' + (p.status === "Closed" ? "tag" : "badge") + '">' + p.status + "</span>" : ""}${act("save", "bookmark", "", "Save problem")}</div>
 <h2><a href="/problems/${p.id}" onclick="event.preventDefault();${go}">${esc(p.title)}</a></h2><p class="${full ? "" : "clip"}">${esc(p.body)}</p><div class="row"><span style="${color(p.category)}">${btn("", esc(p.category), `closeBox();category(${JSON.stringify(p.category)})`, "tag category")}</span>${p.tags.map(tag).join("")}${esc(p.location)}</div>
-<div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> Comments</span>", go, "", "Discussion")}${space}${act("follow", "bell", p.active.includes("follow") ? "Following" : "Follow", "Follow")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
+<div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> Comments</span>", go, "", "Discussion")}${space}${p.anon ? "" : act("follow", "bell", p.active.includes("follow") ? "Following problem" : "Follow problem", "Follow problem")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
 }
 async function share(id) {
   try {
@@ -660,23 +629,13 @@ function detail(id, parent) {
     return;
   }
   const expandedView = openRoute(id);
-  let r = d.requests.find((x) => x.post === id && !x.incoming);
   modal(
     "Problem",
     card(p, true) +
       '<div class="row">' +
       (p.owner
         ? btn("pencil", "Edit problem", `edit('${id}')`, "primary")
-        : p.starter || p.status === "Closed"
-          ? ""
-          : r
-            ? btn("users", r.state, "connections()", "outline")
-            : btn(
-                "lightbulb",
-                "I have a solution",
-                `gate(()=>offer('${id}'))`,
-                "primary",
-              )) +
+        : "") +
       ["urgent", "interest"]
         .map((k, i) =>
           btn(
@@ -797,7 +756,7 @@ function removePost(id) {
       "</strong><p>" +
       (p.draft
         ? "This permanently removes your draft."
-        : "This permanently removes the problem, comments and related requests.") +
+        : "This permanently removes the problem and its comments.") +
       " This cannot be undone.</p>" +
       btn("", "Cancel", "", "outline"),
     "Delete " + item,
@@ -828,24 +787,9 @@ function removePost(id) {
   };
   cancel.focus();
 }
-function offer(id) {
-  modal(
-    "Request a connection",
-    "<p>The author will see your profile and can accept or decline. Check your contact settings so they can reach you. Conversations take place outside Unsolved.</p>" +
-      btn("settings", "Contact settings", "settings()"),
-    "Send request",
-    async () => {
-      await api({ op: "request", id });
-      connections();
-    },
-  );
-}
 function peoplePanel() {
-  if (!d.network) return "";
-  const following = d.network.filter((l) => l.kind === "follow");
-  const requests = d.network.filter(
-    (l) => l.kind === "connect" && l.state !== "declined",
-  );
+  if (!d.network) return "<p>Member following is currently unavailable.</p>";
+  const following = d.network;
   const posts = d.posts.filter(
     (p) =>
       !p.draft && p.person && following.some((l) => l.person.i === p.person.i),
@@ -858,56 +802,14 @@ function peoplePanel() {
       "autocomplete=off placeholder=@username",
     ) +
     '<button type="submit" class="primary">Find member</button>' +
-    "<h3>People</h3>" +
-    (requests
-      .map((l) => {
-        const action = (label, icon, op) =>
-          btn(icon, label, `membership('${l.id}','${op}')`, "outline");
-        return (
-          '<div class="item">' +
-          person(l.person) +
-          (l.state === "accepted"
-            ? " · Connected " + action("Disconnect", "user-minus", "remove")
-            : l.incoming
-              ? "<p>Accepting shares contact details marked for connections.</p>" +
-                action("Accept", "check", "accepted") +
-                action("Decline", "x", "declined")
-              : " · Request sent " + action("Cancel request", "x", "remove")) +
-          "</div>"
-        );
-      })
-      .join("") ||
-      "<p>Connect from a profile without choosing a problem.</p>") +
-    "<h3>Following</h3>" +
+    "<h3>People you follow</h3>" +
     (following.map((l) => person(l.person)).join("") ||
       "<p>Follow people to see their public problems here.</p>") +
-    (following.length ? links(posts) : "") +
-    "<h3>Problem introductions</h3>"
+    (following.length ? "<h3>Public problems</h3>" + links(posts) : "")
   );
 }
-function connections() {
-  modal(
-    "Connections",
-    peoplePanel() +
-      (d.requests
-        .map(
-          (r) =>
-            `<div class="item">${r.incoming ? "Received" : "Sent"} · ${r.state}<h3>${esc(post(r.post)?.title || "Unavailable problem")}</h3>${r.person ? person(r.person) : ""}${r.incoming && r.state === "Pending" ? "<p>Accepting shares connection-only contact methods on your profile. For anonymous posts, contact the requester yourself to keep your name off the post.</p>" + btn("check", "Accept", `decide('${r.id}',true)`, "primary") + btn("x", "Decline", `decide('${r.id}',false)`) : ""}${r.state === "Accepted" ? (r.person ? "<p>Open their profile for available contact methods.</p>" : "<p>The author can contact you through your profile. Their identity stays private.</p>") : ""}</div>`,
-        )
-        .join("") ||
-        "<p>No requests yet. Choose “I have a solution” on a problem to connect with its author.</p>"),
-    undefined,
-    d.network ? findMember : undefined,
-  );
-}
-async function decide(request, accept) {
-  await api({
-    op: "decide",
-    id: d.requests.find((r) => r.id === request).post,
-    request,
-    accept,
-  });
-  connections();
+function followingPanel() {
+  modal("Following", peoplePanel(), undefined, findMember);
 }
 function notes() {
   if (!d.demo && d.self.notes.some((n) => n.unread)) api({ op: "read" });
@@ -918,12 +820,7 @@ function notes() {
         btn(
           "bell",
           esc(n.text + (n.title ? " · " + n.title : "")),
-          !n.id
-            ? "dashboard()"
-            : d.requests.some((r) => r.post === n.id) &&
-                /solution|accepted/.test(n.text)
-              ? "connections()"
-              : `detail('${n.id}')`,
+          !n.id ? "dashboard()" : `detail('${n.id}')`,
           "cat",
         ),
       )
@@ -960,7 +857,7 @@ function dashboard() {
       links(mine) +
       "<h3>Drafts</h3>" +
       links(d.posts.filter((p) => p.draft)) +
-      "<h3>Following</h3>" +
+      "<h3>Followed problems</h3>" +
       links(d.posts.filter((p) => p.active.includes("follow"))) +
       "<h3>My badges</h3>" +
       (d.self.badges || [])
@@ -1044,18 +941,7 @@ function settings() {
               levels[u.contacts[k]?.level],
             ),
         )
-        .join("") +
-      "<h3>Email preferences</h3><p>Preferences are saved. Connection emails are not active yet.</p>" +
-      check(
-        "incoming",
-        "Someone has a solution",
-        u.prefs.includes("incoming"),
-      ) +
-      check(
-        "accepted",
-        "My connection request is accepted",
-        u.prefs.includes("accepted"),
-      ),
+        .join(""),
     "Save changes",
     async (a) => {
       for (let k of ["LinkedInlevel", "Xlevel", "Emaillevel"])

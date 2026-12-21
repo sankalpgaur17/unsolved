@@ -18,14 +18,9 @@ const state = (p) =>
 function tile(p, index) {
   const go = `detail('${p.id}')`;
   const reactTo = (k) => `gate(()=>react('${p.id}','${k}',false))`;
-  const sent = d.requests.some((x) => x.post === p.id && !x.incoming);
   const help = p.owner
     ? btn("pencil", "Edit", `edit('${p.id}')`, "outline")
-    : p.status === "Closed"
-      ? "<button disabled>Closed</button>"
-      : sent
-        ? btn("users", "View request", "connections()", "outline")
-        : btn("", "I can help", `gate(()=>offer('${p.id}'))`, "primary");
+    : btn("", "Discuss", go, "primary");
   return `<article class="pc" style="animation-delay:${Math.min(index, 5) * 35}ms" onclick="if(!event.composedPath().some(el=>el.matches?.('a,button'))&&!getSelection().toString())${go}">
  <div><div class="meta">${btn("", esc(p.category), `category(${JSON.stringify(p.category)})`, "linkbtn")}${state(p)}${space}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div>
  <h2><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey){event.preventDefault();${go}}">${esc(p.title)}</a></h2>

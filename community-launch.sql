@@ -1,37 +1,32 @@
--- Run once in Supabase SQL Editor. Re-running preserves existing entries.
+-- Run in Supabase SQL Editor. Existing posts and follow records are preserved.
 begin;
 create table if not exists public.member_links (
  id uuid primary key default gen_random_uuid(),
  sender uuid not null default auth.uid() references public.profiles(id) on delete cascade,
  recipient uuid not null references public.profiles(id) on delete cascade,
- kind text not null check(kind in ('follow','connect')),
- status text not null default 'pending' check(status in ('pending','accepted','declined')),
+ kind text not null check(kind='follow'),
  created_at timestamptz not null default now(),
  check(sender<>recipient), unique(sender,recipient,kind)
 );
-create unique index if not exists member_pair on public.member_links(least(sender,recipient),greatest(sender,recipient)) where kind='connect';
 alter table public.member_links enable row level security;
 revoke all on public.member_links from public,anon,authenticated;
-grant select,insert(recipient,kind),update(status),delete on public.member_links to authenticated;
+grant select,insert(recipient,kind),delete on public.member_links to authenticated;
+-- Also secure installations of the previous version, without deleting historical rows.
 do $$begin
-if not exists(select from pg_policies where schemaname='public' and tablename='member_links' and policyname='participants') then
- create policy participants on public.member_links for select to authenticated using(sender=auth.uid() or (kind='connect' and recipient=auth.uid()));
- create policy initiate on public.member_links for insert to authenticated with check(sender=auth.uid() and status='pending');
- create policy respond on public.member_links for update to authenticated using(recipient=auth.uid() and kind='connect' and status='pending') with check(recipient=auth.uid() and status in ('accepted','declined'));
- create policy remove_link on public.member_links for delete to authenticated using((sender=auth.uid() and (kind='follow' or status<>'declined')) or (recipient=auth.uid() and kind='connect' and status='accepted'));
-end if;
+ if exists(select from information_schema.columns where table_schema='public' and table_name='member_links' and column_name='status') then
+   revoke update(status) on public.member_links from public,anon,authenticated;
+ end if;
+ if to_regprocedure('public.direct_contacts(uuid)') is not null then
+   revoke execute on function public.direct_contacts(uuid) from public,anon,authenticated;
+ end if;
+ if to_regclass('public.connection_requests') is not null then
+   revoke all on public.connection_requests from public,anon,authenticated;
+ end if;
+ if not exists(select from pg_policies where schemaname='public' and tablename='member_links' and policyname='only_follow') then
+ create policy only_follow on public.member_links as restrictive for all to authenticated using(sender=auth.uid() and kind='follow') with check(sender=auth.uid() and kind='follow');
+ create policy own_follows on public.member_links for all to authenticated using(sender=auth.uid() and kind='follow') with check(sender=auth.uid() and kind='follow');
+ end if;
 end$$;
-create or replace function public.direct_contacts(other_id uuid)
-returns table(contact_type text,contact_value text,visibility text)
-language sql stable security definer set search_path='' as $$
-select c.contact_type::text,c.contact_value::text,c.visibility::text from public.profile_contacts c
-where c.user_id=other_id and c.visibility='connections_only' and exists (
- select 1 from public.member_links l where kind='connect' and status='accepted'
- and ((sender=auth.uid() and recipient=other_id) or (recipient=auth.uid() and sender=other_id))
-);
-$$;
-revoke all on function public.direct_contacts(uuid) from public,anon;
-grant execute on function public.direct_contacts(uuid) to authenticated;
 
 -- Reserve authorless entries only for these anonymous prompts.
 create temporary table launch_prompts(id uuid primary key, category text,title text unique,description text,tags text[]) on commit drop;
