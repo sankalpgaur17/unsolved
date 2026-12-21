@@ -158,7 +158,20 @@ mock.listen(0, "127.0.0.1", async () => {
         SUPABASE_URL: "http://127.0.0.1:" + mock.address().port,
       },
     });
+  // Next needs a moment to listen after spawn; wait instead of racing the first request.
+  const ready = async () => {
+    for (let i = 0; i < 100; i++) {
+      try {
+        await fetch("http://127.0.0.1:3019/robots.txt");
+        return;
+      } catch {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+    throw new Error("Server did not start");
+  };
   let server = launch();
+  await ready();
   let browser;
   try {
     browser = await chromium.launch({
@@ -190,6 +203,7 @@ mock.listen(0, "127.0.0.1", async () => {
     server.kill();
     await stopped;
     server = launch();
+    await ready();
     await page.context().clearCookies();
     for (let i = 0; i < 50; i++) {
       try {
