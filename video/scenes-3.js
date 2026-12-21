@@ -22,11 +22,24 @@ const PHARM = "Finding a nearby pharmacy that has your medicine in stock";
 const FIN = "Small shops cannot take digital payments offline";
 const logoMini = (s) => `<svg class="abs" style="width:${s}px;height:${s}px" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg>`;
 
+// ---- aura: two slow, soft colour blooms behind the product scenes so the light background has depth
+scene(
+  "aura", 15, 62.1,
+  (u, t) => {
+    t = clamp(t, 15, 62.1); // off-stage state must not depend on seek history
+    const a = $("#au-a"), b = $("#au-b"), k = step(t, 15, 16.5) * (1 - step(t, 61.2, 62.1));
+    a.style.opacity = 0.55 * k; b.style.opacity = 0.5 * k;
+    a.style.transform = `translate(${Math.sin(t * 0.35) * 90}px, ${Math.cos(t * 0.3) * 70}px)`;
+    b.style.transform = `translate(${Math.cos(t * 0.3) * 90}px, ${Math.sin(t * 0.4) * 70}px)`;
+  },
+  `<div id="au-a" class="abs" style="left:-220px;top:-160px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,#cfe0f4 0%,rgba(207,224,244,0) 68%)"></div><div id="au-b" class="abs" style="left:560px;top:640px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,#fbe3c6 0%,rgba(251,227,198,0) 68%)"></div>`,
+);
+
 // ---- Scene 4: the site appears as the one stop place.
 scene(
   "site", 15, 20.4,
   (u) => {
-    $("#scene-site").style.background = lerpColor("#ffffff", "#f5f6f8", step(u, 0, 0.8));
+    $("#scene-site").style.background = `rgba(255,255,255,${1 - step(u, 0, 0.8)})`;
     const e = step(u, 4.5, 5.2, ease.inOut);
     const all = $("#st-all");
     all.style.opacity = 1 - e;
@@ -60,7 +73,10 @@ scene(
     win.style.left = l + "px"; win.style.top = tp + "px"; win.style.width = w + "px"; win.style.height = h + "px";
     const out = step(t, 42.0, 42.45, ease.inOut);
     win.style.opacity = step(t, 15.1, 15.5) * (1 - out);
-    win.style.transform = `translateY(${lerp(140, 0, enter) - 110 * out}px) scale(${lerp(1, 0.94, out)})`;
+    const tilt = step(t, 15.1, 18.0, ease.out), push = 1 + 0.04 * step(t, 20.5, 36.0) * (1 - step(t, 36.0, 36.8, ease.inOut));
+    win.style.transform = `perspective(1500px) rotateX(${lerp(16, 0, tilt)}deg) rotateY(${lerp(-18, 0, tilt)}deg) translateY(${lerp(140, 0, enter) - 110 * out}px) scale(${lerp(1, 0.94, out) * push})`;
+    $("#fr-sheen").style.transform = `translateX(${lerp(-120, 220, step(t, 16.0, 17.6, ease.inOut))}%)`;
+    $("#fr-sheen").style.opacity = Math.sin(Math.PI * step(t, 16.0, 17.6, (x) => x)) * 0.9;
     win.style.filter = out > 0 ? `blur(${lerp(0, 8, out)}px)` : "none";
     // camera: the page gently scrolls on arrival, sits still behind the features, then moves over the grid
     const cam = t >= 36.4 ? camAt(REPO_KF, t - 36.4) : [0.85, 0, 0];
@@ -68,22 +84,23 @@ scene(
     const drift = t < 36.4 ? -30 * clamp((t - 15) / 5) * (1 - pose) : 0;
     $("#fr-img").style.transform = `translate(${cam[1]}px, ${cam[2] + drift}px) scale(${k})`;
     // behind the beats the page is veiled so the feature cards own the eye; the veil lifts as the repository arrives
-    const veil = 0.62 * pose * (1 - step(t, 35.9, 36.8, ease.inOut));
+    const veil = 0.88 * pose * (1 - step(t, 35.9, 36.8, ease.inOut));
     $("#fr-veil").style.opacity = veil;
+    $("#fr-img").style.filter = veil > 0.01 ? `blur(${(veil / 0.88) * 5}px)` : "none";
   },
-  `<div id="fr-win" class="card" style="left:110px;top:200px;width:860px;height:350px;overflow:hidden;border-radius:18px;opacity:0"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:3"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="fr-img" src="shots/home-full.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-veil" class="abs" style="left:0;top:36px;right:0;bottom:0;background:#f5f6f8;opacity:0;z-index:2"></div></div>`,
+  `<div id="fr-win" class="card" style="left:110px;top:200px;width:860px;height:350px;overflow:hidden;border-radius:18px;opacity:0"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:3"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="fr-img" src="shots/home-full.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-sheen" class="abs" style="left:0;top:0;width:45%;height:100%;z-index:4;background:linear-gradient(105deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 80%);opacity:0;pointer-events:none"></div><div id="fr-veil" class="abs" style="left:0;top:36px;right:0;bottom:0;background:#f5f6f8;opacity:0;z-index:2"></div></div>`,
 );
 
 // ---- Scene 5: five features around one persistent problem card.
 const CATS = [
-  ["Healthcare", "#e4574c"], ["Education", "#1f4e79"], ["Environment", "#2e9a62"],
+  ["Healthcare", "#e4574c"], ["Education", "#1f4e79"], ["Environment", "#1f7a55"],
   ["Technology", "#6b5bd6"], ["Transport", "#c8741a"], ["Fintech", "#0f8a8a"],
 ];
 const CAPS = ["Post a problem", "Say you face it too", "Start the discussion", "Search and find ideas", "Earn badges"];
 const REPLIES = [
   ["Maya", "#d6568f", "Same in my town. I walk to three shops."],
   ["Arjun", "#1f4e79", "I can build a live stock checker."],
-  ["Lena", "#2e9a62", "Local chemists could share a feed."],
+  ["Lena", "#1f7a55", "Local chemists could share a feed."],
 ];
 // Badge art ported from public/badges.js (badgeLaurel / badgeSvg), bronze tier, First Step.
 const vbLaurel = (side, fill) => {
@@ -225,5 +242,5 @@ scene(
       <div id="vb-title" class="big" style="top:640px;font-size:64px">First Step</div>
     </div>
   </div>
-  <div id="cap" class="abs" style="left:140px;top:930px;width:800px;height:80px;border-radius:40px;background:var(--ink);overflow:hidden;opacity:0"><div id="cap-in" class="abs" style="left:0;top:0;width:800px">${CAPS.map((c, i) => `<div id="cap-${i}" style="height:80px;line-height:80px;text-align:center;font-size:32px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#fff">${c}</div>`).join("")}</div></div>`,
+  <div id="cap" class="abs" style="left:140px;top:930px;width:800px;height:80px;border-radius:16px;background:var(--accent);box-shadow:0 12px 28px rgba(31,78,121,.28);overflow:hidden;opacity:0"><div id="cap-in" class="abs" style="left:0;top:0;width:800px">${CAPS.map((c, i) => `<div id="cap-${i}" style="height:80px;line-height:80px;text-align:center;font-size:32px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#fff">${c}</div>`).join("")}</div></div>`,
 );

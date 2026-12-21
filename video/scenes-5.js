@@ -18,7 +18,7 @@ const pushRoot = (id, u, out) => {
   if (po > 0) pushOut(el, po); else pushIn(el, pi);
 };
 const capBlock = (id, text) =>
-  `<div id="${id}" class="abs" style="left:140px;top:930px;width:800px;height:80px;border-radius:40px;background:var(--ink);color:#fff;font-size:32px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:80px;text-align:center;opacity:0">${text}</div>`;
+  `<div id="${id}" class="abs" style="left:140px;top:930px;width:800px;height:80px;border-radius:16px;background:var(--accent);box-shadow:0 12px 28px rgba(31,78,121,.28);color:#fff;font-size:32px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:80px;text-align:center;opacity:0">${text}</div>`;
 const capDraw = (id, u, exit0) => {
   const cp = step(u, 0.3, 0.9), c = $("#" + id), ex = step(u, exit0, exit0 + 0.5);
   c.style.opacity = cp * (1 - ex);
@@ -36,7 +36,7 @@ const ROWS = [
   ["Students cannot find real project briefs", "Education · 77 face this · 9 replies", "#1f4e79"],
   ["Hostel Wi-Fi drops during exams", "Technology · 64 face this · 15 replies", "#6b5bd6"],
   ["Bus timings change with no notice", "Transport · 58 face this · 11 replies", "#c8741a"],
-  ["Plastic waste at campus canteens", "Environment · 41 face this · 7 replies", "#2e9a62"],
+  ["Plastic waste at campus canteens", "Environment · 41 face this · 7 replies", "#1f7a55"],
 ];
 // A real capture of the live site (video/capture.js): home page, hero then the Browse problems grid.
 const SHOT_W = 1200; // css px the capture was taken at
@@ -116,7 +116,7 @@ scene(
 const SOLVERS = [
   ["Maya", "#d6568f", "I can help with this."],
   ["Arjun", "#1f4e79", "I will build a prototype."],
-  ["Lena", "#2e9a62", "I know a payments network."],
+  ["Lena", "#1f7a55", "I know a payments network."],
 ];
 scene(
   "connect", 48.2, 55.0 + OV,
@@ -151,7 +151,7 @@ scene(
     <div class="t muted" style="left:352px;top:108px;font-size:30px;font-weight:500">Seeker</div>
     <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke="#c8741a" stroke-width="6" stroke-linecap="round"><line id="cn-line" x1="228" y1="352" x2="228" y2="352" style="opacity:0"/></svg>
     <div id="cn-pill" class="pill" style="left:262px;top:366px;height:52px;padding:0 22px;background:#c8741a;color:#fff;font-size:30px;opacity:0">Connected</div>
-    ${SOLVERS.map(([n, c, m], i) => `<div id="cn-${i}" class="rep cn-row" style="left:170px;top:${440 + i * 140}px"><i style="background:${c}">${n[0]}</i><b>${n}</b><em class="abs" style="left:${116 + n.length * 20 + 24}px;top:22px;font-style:normal;font-size:24px;font-weight:600;color:#2e9a62;background:#2e9a6218;border-radius:999px;padding:4px 14px">Solver</em><span>${m}</span></div>`).join("")}
+    ${SOLVERS.map(([n, c, m], i) => `<div id="cn-${i}" class="rep cn-row" style="left:170px;top:${440 + i * 140}px"><i style="background:${c}">${n[0]}</i><b>${n}</b><em class="abs" style="left:${116 + n.length * 20 + 24}px;top:22px;font-style:normal;font-size:24px;font-weight:600;color:#1f7a55;background:#1f7a5518;border-radius:999px;padding:4px 14px">Solver</em><span>${m}</span></div>`).join("")}
     ${capBlock("cn-cap", "Connect with solution givers")}
   </div>`,
 );
@@ -169,8 +169,8 @@ scene(
     SV_STEPS.forEach((_, i) => {
       const a = step(u, 0.5 + 0.6 * i, 0.85 + 0.6 * i, ease.spring), n = $("#sv-n" + i), last = i === 3;
       n.style.transform = `scale(${lerp(0.7, 1, a)})`;
-      n.style.background = lerpColor("#ffffff", last ? "#2e9a62" : "#1f4e79", step(u, 0.5 + 0.6 * i, 0.8 + 0.6 * i));
-      n.style.borderColor = last ? lerpColor("#1f4e79", "#2e9a62", step(u, 2.3, 2.6)) : "#1f4e79";
+      n.style.background = lerpColor("#ffffff", last ? "#1f7a55" : "#1f4e79", step(u, 0.5 + 0.6 * i, 0.8 + 0.6 * i));
+      n.style.borderColor = last ? lerpColor("#1f4e79", "#1f7a55", step(u, 2.3, 2.6)) : "#1f4e79";
       n.style.color = lerpColor("#1f4e79", "#ffffff", step(u, 0.5 + 0.6 * i, 0.8 + 0.6 * i));
       const lab = $("#sv-l" + i);
       lab.style.opacity = step(u, 0.3 + 0.6 * i, 0.7 + 0.6 * i);
@@ -206,7 +206,7 @@ scene(
     el.style.left = l + "px"; el.style.top = tp + "px"; el.style.width = w + "px"; el.style.height = h + "px";
     el.style.transform = `translateX(${lerp(60, 0, enter)}px) scale(${sc})`;
     el.style.transformOrigin = `${CX - l}px ${CY - tp}px`;
-    el.style.borderColor = lerpColor("#dfe3e8", "#2e9a62", done * (1 - p2));
+    el.style.borderColor = lerpColor("#dfe3e8", "#1f7a55", done * (1 - p2));
     el.style.borderWidth = lerp(1, 3, p1 * (1 - p2)) + "px";
     const tag = $("#fc-tag");
     tag.textContent = ctag; tag.style.color = ccol; tag.style.background = ccol + "1f";
@@ -222,7 +222,7 @@ scene(
     $("#sv-status").textContent = t >= solvedT ? "Solved" : "Open";
     const pill = $("#sv-pill");
     pill.style.background = lerpColor("#fbeedd", "#e3f4ea", done);
-    pill.style.color = lerpColor("#c8741a", "#2e9a62", done);
+    pill.style.color = lerpColor("#c8741a", "#1f7a55", done);
     $("#sv-check").style.opacity = done;
     const rp = step(t, solvedT, solvedT + 0.7, ease.out);
     $("#sv-rip").style.opacity = 0.45 * (1 - rp) * (t >= solvedT ? 1 : 0);
@@ -230,7 +230,7 @@ scene(
   },
   `<div id="fcard" class="card" style="left:350px;top:150px;width:600px;height:190px;opacity:0">
     <div id="fc-tag" class="pill" style="left:32px;top:26px;height:44px;padding:0 20px;font-size:28px"></div>
-    <div id="sv-pill" class="pill" style="right:32px;top:26px;height:54px;padding:0 24px;background:#fbeedd;color:#c8741a;font-size:30px;opacity:0"><i id="sv-rip" class="abs" style="left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#2e9a62;opacity:0"></i><svg id="sv-check" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2e9a62" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px;opacity:0;position:relative"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="sv-status" style="position:relative">Open</span></div>
+    <div id="sv-pill" class="pill" style="right:32px;top:26px;height:54px;padding:0 24px;background:#fbeedd;color:#c8741a;font-size:30px;opacity:0"><i id="sv-rip" class="abs" style="left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#1f7a55;opacity:0"></i><svg id="sv-check" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1f7a55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px;opacity:0;position:relative"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="sv-status" style="position:relative">Open</span></div>
     <div id="fc-title" style="position:absolute;left:32px;top:80px;white-space:normal;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em"></div>
     <div id="fc-meta" class="t muted" style="left:32px;top:196px;font-size:28px;opacity:0">131 face this · 24 replies</div>
   </div>`,

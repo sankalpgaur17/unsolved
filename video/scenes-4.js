@@ -1,5 +1,5 @@
 // ---- Scene 6: the community closes around one problem (55-58.3s); scene "end" (scenes-2.js) finishes the film.
-const PEOPLE = [["M", "#d6568f"], ["A", "#1f4e79"], ["L", "#2e9a62"], ["S", "#c8741a"], ["N", "#6b5bd6"], ["R", "#e4574c"], ["A", "#2a8aa6"]];
+const PEOPLE = [["M", "#d6568f"], ["A", "#1f4e79"], ["L", "#1f7a55"], ["S", "#c8741a"], ["N", "#6b5bd6"], ["R", "#e4574c"], ["A", "#2a8aa6"]];
 const CLOSE_PROBLEMS = [
   ["Fintech", FIN, "#0f8a8a"], ["Healthcare", PHARM, "#e4574c"], ["Technology", "Hostel Wi-Fi drops during exams", "#6b5bd6"], ["Education", "Students cannot find real project briefs", "#1f4e79"],
 ];
@@ -36,6 +36,6 @@ scene(
     <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke="#c3ccd8" stroke-width="3" stroke-linecap="round">${PEOPLE.map((_, i) => `<line id="ln-${i}" x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY}"/>`).join("")}</svg>
     ${PEOPLE.map(([c, col], i) => `<div id="av-${i}" class="abs" style="left:0;top:0;width:${AV}px;height:${AV}px;border-radius:50%;background:${col};color:#fff;font-weight:700;font-size:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,24,31,.18)">${c}</div>`).join("")}
     <div id="cl-head" class="big" style="top:840px;font-size:64px"><div>A community that</div><div>solves problems.</div></div>
-    <div id="cl-legend" class="abs" style="left:0;right:0;top:46px;display:flex;justify-content:center;gap:18px">${[["Hunters", "#1f4e79"], ["Solvers", "#2e9a62"], ["Seekers", "#c8741a"]].map(([n, c]) => `<div class="pill" style="position:relative;height:60px;padding:0 28px;font-size:34px;color:${c};background:#fff;border:2px solid ${c}">${n}</div>`).join("")}</div>
+    <div id="cl-legend" class="abs" style="left:0;right:0;top:46px;display:flex;justify-content:center;gap:18px">${[["Hunters", "#1f4e79"], ["Solvers", "#1f7a55"], ["Seekers", "#c8741a"]].map(([n, c]) => `<div class="pill" style="position:relative;height:60px;padding:0 28px;font-size:34px;color:${c};background:#fff;border:2px solid ${c}">${n}</div>`).join("")}</div>
   </div>`,
 );
