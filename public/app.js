@@ -393,6 +393,7 @@ async function profile(i) {
 }
 function draw() {
   drawRail();
+  if (typeof renderAccountPage === "function") renderAccountPage();
   $("#account").innerHTML =
     btn(
       "bell",
