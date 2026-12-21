@@ -121,18 +121,37 @@ export default function About() {
             <div className="fo-av" aria-hidden="true">
               SG
             </div>
-            <div>
+            <div className="fo-body">
               <div className="fo-name">Sankalp Gaur</div>
               <div className="fo-role">Founder, Unsolved</div>
+              <div className="fo-tags">
+                <span>Age 22</span>
+                <span>Computer science engineering graduate</span>
+                <span>Innovator</span>
+              </div>
+              <p className="fo-lead">
+                The best ideas start with a real problem.
+              </p>
               <p>
-                Sankalp Gaur, 22, is a computer science engineering graduate and
-                an innovator who believes the best ideas start with a real
-                problem. He built Unsolved so that anyone can put a problem in
-                front of people who care enough to solve it.
+                Sankalp built Unsolved so that anyone can put a problem in front
+                of people who care enough to solve it.
               </p>
             </div>
           </div>
         </section>
+
+        <div className="cta ab-contact">
+          <div>
+            <h2>Facing a problem or have feedback?</h2>
+            <p>Write to us. Every message is read.</p>
+          </div>
+          <a
+            className="btn btn-primary"
+            href="mailto:sankalpgaur@unsolved.live"
+          >
+            sankalpgaur@unsolved.live
+          </a>
+        </div>
 
         <section className="blk">
           <span className="ab-eyebrow">FAQ</span>
@@ -156,19 +175,6 @@ export default function About() {
             ))}
           </div>
         </section>
-
-        <div className="cta ab-contact">
-          <div>
-            <h2>Facing a problem or have feedback?</h2>
-            <p>Write to us. Every message is read.</p>
-          </div>
-          <a
-            className="btn btn-primary"
-            href="mailto:sankalpgaur@unsolved.live"
-          >
-            sankalpgaur@unsolved.live
-          </a>
-        </div>
       </div>
     </div>
   );

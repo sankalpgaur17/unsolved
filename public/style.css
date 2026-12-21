@@ -2906,8 +2906,14 @@ article button[aria-label="I face this too"] svg {
 .founder{display:flex;gap:22px;align-items:flex-start;margin-top:24px;padding:28px;border:1px solid var(--edge);border-radius:var(--r);background:var(--soft)}
 .fo-av{flex:none;width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:22px;letter-spacing:.02em}
 .fo-name{font-size:20px;font-weight:700}
-.fo-role{color:var(--muted);font-size:14px;margin-bottom:10px}
-.founder p{color:var(--muted);max-width:62ch;line-height:1.65}
+.fo-role{color:var(--muted);font-size:14px;margin:2px 0 14px}
+.founder p{color:var(--muted);max-width:62ch;line-height:1.65;margin:0}
+.fo-body{min-width:0}
+.fo-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.fo-tags span{font-size:13px;font-weight:500;padding:5px 11px;border:1px solid var(--edge);border-radius:999px;background:var(--bg);color:var(--ink)}
+.founder p.fo-lead{font-size:20px;font-weight:600;color:var(--ink);line-height:1.35;margin-bottom:10px}
+.ab .ab-contact{margin-top:72px}
+.ab .blk{padding-top:72px}
 .ab-contact p{color:var(--muted);margin-top:6px}
 .ab .val{min-height:0}
 @media (max-width:560px){.founder{flex-direction:column;padding:22px}.ab .blk{padding-top:52px}}
