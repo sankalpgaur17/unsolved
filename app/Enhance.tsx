@@ -6,10 +6,11 @@ export default function Enhance() {
     if (document.querySelector("[data-community-script]")) return;
     for (const src of [
       "/icons.js",
-      "/app.js?v=15",
-      "/account.js?v=15",
-      "/pages.js?v=15",
-      "/discovery.js?v=15",
+      "/app.js?v=16",
+      "/account.js?v=16",
+      "/pages.js?v=16",
+      "/badges.js?v=16",
+      "/discovery.js?v=16",
     ]) {
       const script = document.createElement("script");
       script.async = false;

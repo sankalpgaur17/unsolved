@@ -299,6 +299,39 @@ async function signIn(page) {
         "Discussions",
     );
     assert.equal(new URL(anon.url()).pathname, "/discussions");
+
+    // Badges Task 1: model and artwork.
+    await page.goto(base + "/badges");
+    await page.waitForSelector("#account-body");
+    const model = await page.evaluate(() => badgeModel());
+    assert(model.length >= 1);
+    for (const k of ["name", "tier", "unit", "icon"])
+      assert.equal(typeof model[0][k], "string", k);
+    assert.equal(typeof model[0].threshold, "number");
+    const art = await page.evaluate(() => badgeSvg(badgeModel()[0]));
+    assert(
+      art.includes("bdg-art") &&
+        art.includes(">" + model[0].threshold + "<") &&
+        art.includes(model[0].unit),
+    );
+    const tiers = await page.evaluate(() => {
+      const saved = d.milestones;
+      d.milestones = [
+        { name: "A", threshold: 1, category: "contributor" },
+        { name: "B", threshold: 3, category: "contributor" },
+        { name: "C", threshold: 5, category: "mystery" },
+        { name: "S", threshold: 1, category: "special" },
+      ];
+      const m = badgeModel();
+      d.milestones = saved;
+      return m.map((b) => b.name + ":" + b.tier + ":" + b.unit);
+    });
+    assert.deepEqual(tiers, [
+      "A:bronze:PROBLEMS",
+      "B:silver:PROBLEMS",
+      "C:bronze:FACED IT",
+      "S:obs:SPECIAL",
+    ]);
     console.log("pages-test passed");
   } finally {
     await b.close();

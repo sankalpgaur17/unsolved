@@ -3,7 +3,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="stylesheet" href="/style.css?v=15" />
+        <link rel="stylesheet" href="/style.css?v=16" />
         <link rel="icon" href="/logo.svg" />
         <link rel="apple-touch-icon" href="/apple.png" />
       </head>
