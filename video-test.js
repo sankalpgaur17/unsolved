@@ -57,6 +57,35 @@ test("scenes 1-2", async (page, at) => {
     ),
   );
 });
+test("scene 3 logo morph", async (page, at) => {
+  const info = () =>
+    page.evaluate(() => {
+      const ring = document.querySelector("#ring"), dot = document.querySelector("#l-dot");
+      const L = ring.getTotalLength();
+      const off = parseFloat(getComputedStyle(ring).strokeDashoffset);
+      const d = dot.getBoundingClientRect(), m = document.querySelector("#l-mark").getBoundingClientRect();
+      const w = document.querySelector("#l-word").getBoundingClientRect();
+      return { frac: off / L, fill: getComputedStyle(dot).fill, dx: d.x + d.width / 2, dy: d.y + d.height / 2,
+        m: [m.x, m.y, m.right, m.bottom], w: [w.x, w.y, w.right, w.bottom],
+        wop: parseFloat(getComputedStyle(document.querySelector("#l-word")).opacity) };
+    });
+  assert(flat(await at(10.3)).includes("unsolved"));
+  let i = await info();
+  assert(i.frac > 0.9, "ring barely drawn at 10.3: " + i.frac);
+  await at(11.8);
+  i = await info();
+  assert(i.frac > 0.05 && i.frac < 0.95, "mid-morph ring: " + i.frac);
+  assert(i.fill !== "rgb(200, 116, 26)" && i.fill !== "rgb(31, 78, 121)", "mid-morph dot colour: " + i.fill);
+  await at(13.9);
+  i = await info();
+  assert(Math.abs(i.frac) < 0.01, "ring complete: " + i.frac);
+  assert.equal(i.fill, "rgb(200, 116, 26)");
+  const mk = await page.evaluate(() => { const r = document.querySelector("#l-mark").getBoundingClientRect(); return [r.x, r.y, r.width]; });
+  const ex = mk[0] + (31.5 / 40) * mk[2], ey = mk[1] + (8.5 / 40) * mk[2];
+  assert(Math.abs(i.dx - ex) < 2 && Math.abs(i.dy - ey) < 2, `dot at ${i.dx},${i.dy} want ${ex},${ey}`);
+  assert(i.wop > 0.95, "wordmark visible");
+  assert(i.w[1] >= i.m[3] - 1 || i.w[3] <= i.m[1] + 1, "wordmark does not overlap the mark");
+});
 (async () => {
   const b = await chromium.launch({
     executablePath: "/usr/bin/chromium",
