@@ -2896,6 +2896,18 @@ article button[aria-label="I face this too"] svg {
   color: var(--accent);
 }
 
-#view-about .about-p{max-width:680px;margin:0;color:var(--muted,#555d6b);font-size:16px;line-height:1.65}
-#view-about .about-p b{color:var(--ink,#14181f)}
-#view-about .about-p a{color:#1f4e79;font-weight:600}
+/* About page layout */
+.ab-eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.ab .about-hero{padding:72px 0 8px}
+.ab-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.ab .blk{padding-top:72px}
+.ab .blk h2{max-width:22em}
+.ab .who-list{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.founder{display:flex;gap:22px;align-items:flex-start;margin-top:24px;padding:28px;border:1px solid var(--edge);border-radius:var(--r);background:var(--soft)}
+.fo-av{flex:none;width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:22px;letter-spacing:.02em}
+.fo-name{font-size:20px;font-weight:700}
+.fo-role{color:var(--muted);font-size:14px;margin-bottom:10px}
+.founder p{color:var(--muted);max-width:62ch;line-height:1.65}
+.ab-contact p{color:var(--muted);margin-top:6px}
+.ab .val{min-height:0}
+@media (max-width:560px){.founder{flex-direction:column;padding:22px}.ab .blk{padding-top:52px}}
