@@ -46,7 +46,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .slot .sub{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .badge{position:relative;width:112px;height:124px;display:grid;place-items:center}
 .badge svg.hex{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
-.badge .gl{position:relative;z-index:1;width:40px;height:40px;stroke-width:1.6;margin-top:-4px;color:var(--g)}
+.badge .gl{position:absolute;z-index:1;left:50%;top:24px;width:19px;height:19px;margin-left:-9.5px;stroke-width:1.8;color:var(--g)}
+.badge .gl.big{top:34px;width:38px;height:38px;margin-left:-19px;stroke-width:1.5}
 .badge .shine{position:absolute;inset:0;z-index:2;clip-path:polygon(50% 1%,98.5% 25.5%,98.5% 74.5%,50% 99%,1.5% 74.5%,1.5% 25.5%);overflow:hidden;pointer-events:none}
 .badge .shine::before{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-12deg)}
 .slot:hover .shine::before{animation:sweep .9s ease}
@@ -55,10 +56,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pips{position:absolute;bottom:17px;display:flex;gap:4px;z-index:1}
 .pips i{width:5px;height:5px;border-radius:50%;background:var(--g)}
 .pips i.off{background:#2c343f}
-.is-locked .gl{color:#3a434f}
+.is-locked .gl{color:#3a434f}.is-locked .lockmark{display:none}
 .is-locked svg.hex{filter:none}
 .is-locked .shine{display:none}
-.lockmark{position:absolute;right:14px;top:18px;z-index:3;width:16px;height:16px;color:#6b7686;stroke-width:2}
+.lockmark{position:absolute;right:16px;top:20px;z-index:3;width:16px;height:16px;color:#6b7686;stroke-width:2}
 .detail{position:fixed;inset:auto 0 0 0;background:#171c24;border-top:1px solid var(--edge);padding:18px 16px 24px;z-index:5;transform:translateY(110%);transition:transform .2s ease}
 .detail.open{transform:none}
 .detail .in{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center}
@@ -117,21 +118,21 @@ const tracks = {
 };
 const have = {problems:4, comments:12, faced:7, follows:2, closed:0};
 const B = [
- {t:"post",name:"First Step",icon:"footprints",key:"problems",n:1,rule:"Post your first problem",exist:1,date:"Nov 3"},
- {t:"post",name:"Problem Spotter",icon:"search",key:"problems",n:3,rule:"Post 3 public problems",exist:1,date:"Dec 2"},
- {t:"post",name:"Pathfinder",icon:"compass",key:"problems",n:10,rule:"Post 10 public problems",exist:1},
- {t:"post",name:"Cartographer",icon:"map",key:"problems",n:25,rule:"Post 25 public problems",exist:1},
- {t:"talk",name:"Say Hello",icon:"hand",key:"comments",n:1,rule:"Write your first comment",exist:1,date:"Nov 5"},
- {t:"talk",name:"Helpful Voice",icon:"message-circle",key:"comments",n:10,rule:"Write 10 comments",exist:1,date:"Dec 11"},
- {t:"talk",name:"Pillar of the Thread",icon:"landmark",key:"comments",n:50,rule:"Write 50 comments",exist:1},
- {t:"echo",name:"Struck a Chord",icon:"music",key:"faced",n:5,rule:"5 people face a problem you posted",exist:1,date:"Dec 14"},
- {t:"echo",name:"Common Ground",icon:"users",key:"faced",n:25,rule:"25 people face your problems",exist:1},
- {t:"echo",name:"Movement",icon:"flame",key:"faced",n:100,rule:"100 people face your problems",exist:1},
- {t:"link",name:"Put a Face to It",icon:"smile",key:"profile",n:1,rule:"Add a photo, bio and profession",done:1,date:"Nov 3"},
- {t:"link",name:"Good Neighbour",icon:"user-plus",key:"follows",n:5,rule:"Follow 5 members"},
- {t:"link",name:"Case Closed",icon:"circle-check",key:"closed",n:1,rule:"Mark one of your problems Closed"},
- {t:"spec",name:"Founding Member",icon:"star",key:"flag",n:1,rule:"Joined in the first 100 members",done:1,date:"Nov 3"},
- {t:"spec",name:"Solution Found",icon:"lightbulb",key:"flag",n:1,rule:"A problem you posted is marked solved"}
+ {t:"post",name:"First Step",u:"PROBLEM",icon:"footprints",key:"problems",n:1,rule:"Post your first problem",exist:1,date:"Nov 3"},
+ {t:"post",name:"Problem Spotter",u:"PROBLEMS",icon:"search",key:"problems",n:3,rule:"Post 3 public problems",exist:1,date:"Dec 2"},
+ {t:"post",name:"Pathfinder",u:"PROBLEMS",icon:"compass",key:"problems",n:10,rule:"Post 10 public problems",exist:1},
+ {t:"post",name:"Cartographer",u:"PROBLEMS",icon:"map",key:"problems",n:25,rule:"Post 25 public problems",exist:1},
+ {t:"talk",name:"Say Hello",u:"COMMENT",icon:"hand",key:"comments",n:1,rule:"Write your first comment",exist:1,date:"Nov 5"},
+ {t:"talk",name:"Helpful Voice",u:"COMMENTS",icon:"message-circle",key:"comments",n:10,rule:"Write 10 comments",exist:1,date:"Dec 11"},
+ {t:"talk",name:"Pillar of the Thread",u:"COMMENTS",icon:"landmark",key:"comments",n:50,rule:"Write 50 comments",exist:1},
+ {t:"echo",name:"Struck a Chord",u:"FACED IT",icon:"music",key:"faced",n:5,rule:"5 people face a problem you posted",exist:1,date:"Dec 14"},
+ {t:"echo",name:"Common Ground",u:"FACED IT",icon:"users",key:"faced",n:25,rule:"25 people face your problems",exist:1},
+ {t:"echo",name:"Movement",u:"FACED IT",icon:"flame",key:"faced",n:100,rule:"100 people face your problems",exist:1},
+ {t:"link",name:"Put a Face to It",nobig:1,u:"PROFILE",icon:"smile",key:"profile",n:1,rule:"Add a photo, bio and profession",done:1,date:"Nov 3"},
+ {t:"link",name:"Good Neighbour",u:"FOLLOWS",icon:"user-plus",key:"follows",n:5,rule:"Follow 5 members"},
+ {t:"link",name:"Case Closed",nobig:1,u:"CLOSED",icon:"circle-check",key:"closed",n:1,rule:"Mark one of your problems Closed"},
+ {t:"spec",name:"Founding Member",nobig:1,u:"FIRST 100",icon:"star",key:"flag",n:1,rule:"Joined in the first 100 members",done:1,date:"Nov 3"},
+ {t:"spec",name:"Solution Found",nobig:1,u:"SOLVED",icon:"lightbulb",key:"flag",n:1,rule:"A problem you posted is marked solved"}
 ];
 const count = {};
 B.forEach(b => { b.idx = count[b.t] = (count[b.t]??-1)+1; b.tier = b.t==="spec" ? "obs" : tiers[Math.min(b.idx, 3)]; b.of = B.filter(x=>x.t===b.t).length; });
@@ -140,19 +141,33 @@ const got = b => cur(b) >= b.n;
 const $ = s => document.querySelector(s);
 let filter = "all", picked = null;
 const HEX = "M56 2 L106 31 V93 L56 122 L6 93 V31 Z", HEX2 = "M56 10 L99 35 V89 L56 114 L13 89 V35 Z";
+function laurel(side,col){
+  const leaves=[]; const sx=side==="l"?-1:1;
+  for(let i=0;i<7;i++){const t=i/6, y=44+t*50, x=56+sx*(36-Math.sin(t*Math.PI*.5)*6-t*14), r=sx*(-35+t*70);
+    leaves.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.2" ry="5" transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${col}"/>`);}
+  return leaves.join("");
+}
 function badge(b){
-  const on = got(b), g = on ? tierGlow[b.tier] : "#3a434f";
-  const pips = Array.from({length:b.of}, (_,i)=>`<i class="${got(B.find(x=>x.t===b.t&&x.idx===i))?"":"off"}"></i>`).join("");
+  const on = got(b), g = on ? tierGlow[b.tier] : "#3a434f", id = "t"+Math.random().toString(36).slice(2,7);
+  const big = b.nobig ? "" : String(b.n);
+  const fs = big.length>=3 ? 27 : 34;
+  const ico = b.nobig ? `<i data-lucide="${on?b.icon:"lock"}" class="gl big"></i>` : `<i data-lucide="${b.icon}" class="gl"></i>`;
   return `<div class="badge ${on?"":"is-locked"}" style="--g:${g}">
     <svg class="hex" viewBox="0 0 112 124" aria-hidden="true">
-      <path d="${HEX}" fill="url(#${on?"g-"+b.tier.replace("plat","plat"):"g-off"})"/>
+      <path d="${HEX}" fill="url(#${on?"g-"+b.tier:"g-off"})"/>
       <path d="${HEX2}" fill="url(#face)"/>
       <path d="${HEX2}" fill="none" stroke="${on?g:"#2a313b"}" stroke-opacity="${on?.35:1}" stroke-width="1"/>
       <path d="M22 40 Q56 14 90 40" fill="none" stroke="#fff" stroke-opacity="${on?.1:.04}" stroke-width="6" stroke-linecap="round"/>
+      <g opacity="${on?.9:.5}">${laurel("l",on?"url(#g-"+b.tier+")":"#2a313b")}${laurel("r",on?"url(#g-"+b.tier+")":"#2a313b")}</g>
+      ${big?`<text x="56" y="72" text-anchor="middle" font-family="Geist,system-ui,sans-serif" font-weight="700" font-size="${fs}" letter-spacing="-1" fill="${on?"url(#g-"+b.tier+")":"#3a434f"}">${big}</text>`:""}
+      <g>
+        <path d="M14 94 H98 L92 104 L98 114 H14 L20 104 Z" fill="${on?"url(#g-"+b.tier+")":"url(#g-off)"}"/>
+        <text x="56" y="108" text-anchor="middle" font-family="Geist,system-ui,sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.4" fill="${on?"#14171c":"#5b6574"}">${b.u}</text>
+      </g>
     </svg>
-    <i data-lucide="${b.icon}" class="gl"></i>
+    ${ico}
     ${on?"":'<i data-lucide="lock" class="lockmark"></i>'}
-    <span class="pips">${pips}</span><span class="shine"></span></div>`;
+    <span class="shine"></span></div>`;
 }
 function draw(){
   const keys = Object.keys(tracks).filter(k => filter==="all" || k===filter);
