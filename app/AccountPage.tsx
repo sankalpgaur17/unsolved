@@ -6,7 +6,8 @@ export type AccountView =
   | "settings"
   | "following"
   | "followers"
-  | "member";
+  | "member"
+  | "admin";
 const titles: Record<AccountView, string> = {
   profile: "Profile",
   "my-problems": "My problems",
@@ -16,6 +17,7 @@ const titles: Record<AccountView, string> = {
   following: "Following",
   followers: "Followers",
   member: "Member",
+  admin: "Admin",
 };
 // Private pages: never indexed. Their content is filled in by /pages.js after sign-in data loads.
 export const accountMetadata = (view: AccountView) => ({

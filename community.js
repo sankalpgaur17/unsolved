@@ -282,6 +282,15 @@ async function write(db, a, me) {
 }
 async function community(a, me, token) {
   const db = rest(token);
+  if (a.op === "adminStats") {
+    // Numbers for the owner's dashboard. The database function itself refuses anyone who is not an admin.
+    if (!me) fail("Please sign in again to continue.");
+    try {
+      return { received: true, stats: await db("rpc/admin_stats", "POST", {}) };
+    } catch {
+      fail("Admin numbers are unavailable. Run admin.sql in Supabase and sign in as an admin.");
+    }
+  }
   if (a.op === "feedback") {
     if (!me) fail("Please sign in again to continue.");
     const message = text(a.message, 1500);
@@ -533,6 +542,7 @@ async function community(a, me, token) {
       }))
       .filter((r) => r.person),
     reports,
+    admin: admin === true,
     self: self && {
       ...self,
       ...accountInfo,

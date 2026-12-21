@@ -26,6 +26,24 @@ async function signIn(page) {
       throw e;
     });
 
+    // Admin dashboard: the owner sees numbers, a signed-out visitor is asked to sign in, and the route is noindex.
+    const adm = await page.goto(base + "/admin");
+    assert.equal(adm.status(), 200);
+    assert.match(await page.locator('meta[name=robots]').getAttribute("content"), /noindex/);
+    await page.waitForSelector("#account-body");
+    assert.match(await page.innerText("#account-body"), /Sign in/);
+    await signIn(page);
+    await page.goto(base + "/admin");
+    await page.waitForSelector(".admin .ad-card");
+    const adminText = await page.innerText("#account-body");
+    for (const label of ["Members", "Problems", "Solved", "Comments", "Active this week", "Most faced problems", "Latest feedback"])
+      assert(adminText.includes(label), "admin shows " + label);
+    assert((await page.locator(".ad-chart rect").count()) > 0, "chart has bars");
+    assert.equal(await page.locator('#sidebar a[href="/admin"]').count() > 0, true, "admin link in the sidebar");
+    // leave the page signed out for the checks below
+    await page.evaluate(() => sessionStorage.clear());
+    await page.context().clearCookies();
+    await page.goto(base + "/");
     // Task 1: every account route is a real, noindex page that asks signed-out visitors to sign in.
     let res = await page.goto(base + "/my-problems");
     assert.equal(res.status(), 200);

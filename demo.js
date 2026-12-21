@@ -247,6 +247,50 @@ module.exports = async function demoApi(req, res) {
       u = null;
     } else if (a.op) {
       check(u);
+      if (a.op === "adminStats") {
+        // Demo only: the first sample member is the admin so the dashboard can be tried and tested.
+        check(demo && me === 0);
+        const day = 86400000,
+          now = Date.now(),
+          real = posts.filter((x) => !x.draft),
+          all = real.flatMap((x) => x.comments),
+          within = (t, n) => now - (t || 0) < n * day;
+        const series = Array.from({ length: 14 }, (_, i) => {
+          const from = now - (13 - i) * day - (now % day);
+          const inDay = (t) => t >= from && t < from + day;
+          return {
+            day: new Date(from).toISOString().slice(0, 10),
+            signups: 0,
+            problems: real.filter((x) => inDay(x.time)).length,
+            comments: all.filter((x) => inDay(x.time)).length,
+          };
+        });
+        return send({
+          received: true,
+          stats: {
+            totals: {
+              members: users.length,
+              problems: real.length,
+              solved: real.filter((x) => x.status === "Closed").length,
+              comments: all.length,
+              reactions: real.reduce((n, x) => n + (x.actions?.face?.length || 0), 0),
+            },
+            last7: {
+              signups: 0,
+              problems: real.filter((x) => within(x.time, 7)).length,
+              comments: all.filter((x) => within(x.time, 7)).length,
+            },
+            active7: users.length,
+            contributors: new Set([...real.map((x) => x.author), ...all.map((x) => x.by)]).size,
+            series,
+            top: [...real]
+              .map((x) => ({ title: x.title, faced: (x.score || 0) + (x.actions?.face?.length || 0) }))
+              .sort((x, y) => y.faced - x.faced)
+              .slice(0, 5),
+            feedback: (s.feedback || []).slice(-12).reverse().map((f) => ({ kind: f.kind, message: f.message })),
+          },
+        });
+      }
       if (a.op === "feedback") {
         check(str(a.message));
         (s.feedback ??= []).push({
@@ -422,6 +466,7 @@ module.exports = async function demoApi(req, res) {
       },
       reports:
         u?.email && u.email === process.env.ADMIN_EMAIL ? s.reports : undefined,
+      admin: !!(demo && me === 0),
       posts: posts
         .filter((p) => !p.draft || p.author === me)
         .map(({ author, actions, comments, ...q }) => ({

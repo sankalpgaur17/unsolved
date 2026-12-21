@@ -9,6 +9,62 @@ function inPage(fn) {
     host = null;
   }
 }
+
+// Owner-only dashboard: numbers come from the admin_stats() database function, which refuses non-admins.
+views.admin = async (body) => {
+  if (!d.admin) {
+    body.innerHTML = "<article><h2>Not available</h2><p>This page is for the site owner.</p></article>";
+    return;
+  }
+  body.innerHTML = '<p class="empty">Loading numbers…</p>';
+  let s;
+  try {
+    s = (await api({ op: "adminStats" })).stats;
+  } catch {
+    body.innerHTML = '<p class="empty">Could not load the numbers. Check that admin.sql has been run in Supabase.</p>';
+    return;
+  }
+  const n = (v) => Number(v || 0).toLocaleString(),
+    t = s.totals,
+    pct = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "–"),
+    card = (label, value, sub = "") =>
+      `<div class="ad-card"><small>${esc(label)}</small><b>${esc(String(value))}</b>${sub ? "<span>" + esc(sub) + "</span>" : ""}</div>`;
+  const max = Math.max(1, ...s.series.map((x) => x.signups + x.problems + x.comments)),
+    bars = s.series
+      .map((x, i) => {
+        const w = 100 / s.series.length,
+          h = (v) => (70 * v) / max;
+        let y = 76;
+        const seg = (v, c) => {
+          y -= h(v);
+          return v ? `<rect x="${(i * w + 0.8).toFixed(2)}" y="${y.toFixed(1)}" width="${(w - 1.6).toFixed(2)}" height="${h(v).toFixed(1)}" fill="${c}"><title>${esc(x.day)}: ${v}</title></rect>` : "";
+        };
+        return seg(x.signups, "var(--amber)") + seg(x.problems, "var(--accent)") + seg(x.comments, "#8db6e3");
+      })
+      .join("");
+  const ease = s.feedback.map((f) => /ease (\d)\/5/.exec(f.message || "")?.[1]).filter(Boolean).map(Number),
+    avg = ease.length ? (ease.reduce((a, b) => a + b, 0) / ease.length).toFixed(1) + " / 5" : "–";
+  body.innerHTML =
+    '<div class="admin"><h2>Admin dashboard</h2><div class="ad-grid">' +
+    card("Members", n(t.members), "+" + n(s.last7.signups) + " this week") +
+    card("Problems", n(t.problems), "+" + n(s.last7.problems) + " this week") +
+    card("Solved", n(t.solved), pct(t.solved, t.problems) + " of problems") +
+    card("Comments", n(t.comments), "+" + n(s.last7.comments) + " this week") +
+    card("“I face this too” and other reactions", n(t.reactions)) +
+    card("Active this week", n(s.active7), pct(s.active7, t.members) + " of members") +
+    card("Have contributed", n(s.contributors), pct(s.contributors, t.members) + " of members") +
+    card("Feedback ease (latest)", avg, ease.length + " ratings") +
+    '</div><section class="ad-chart"><h3>Last 14 days</h3><svg viewBox="0 0 100 78" preserveAspectRatio="none" role="img" aria-label="Daily signups, problems and comments">' +
+    bars +
+    '</svg><p class="ad-key"><i style="background:var(--amber)"></i>Signups <i style="background:var(--accent)"></i>Problems <i style="background:#8db6e3"></i>Comments</p></section>' +
+    '<section><h3>Most faced problems</h3>' +
+    (s.top.length ? "<ol>" + s.top.map((x) => `<li>${esc(x.title)} <b>${n(x.faced)}</b></li>`).join("") + "</ol>" : '<p class="empty">Nothing yet.</p>') +
+    '</section><section><h3>Latest feedback</h3>' +
+    (s.feedback.length
+      ? "<ul>" + s.feedback.map((f) => `<li><small>${esc(f.kind)}${f.created_at ? " · " + esc(String(f.created_at).slice(0, 10)) : ""}</small> ${esc(f.message)}</li>`).join("") + "</ul>"
+      : '<p class="empty">No feedback yet.</p>') +
+    "</section></div>";
+};
 views.settings = () => inPage(settings);
 views.following = () => inPage(followingPanel);
 views.followers = () => inPage(followersPanel);

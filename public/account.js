@@ -29,6 +29,7 @@ function railContent() {
     navLink("messages-square", "Discussions", "/discussions") +
     navLink("award", "Badges", "/badges") +
     navLink("settings", "Settings", "/settings") +
+    (d.admin ? navLink("chart-column", "Admin", "/admin") : "") +
     "</div>" +
     '<div class="rail-nav rail-extra">' +
     `<a class="rail-link" href="/#problems">${icon("layout-grid")}<span class="lbl">Problems</span></a>` +
