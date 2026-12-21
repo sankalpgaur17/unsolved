@@ -3,7 +3,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="stylesheet" href="/style.css?v=10" />
+        <link rel="stylesheet" href="/style.css?v=11" />
         <link rel="icon" href="/logo.svg" />
         <link rel="apple-touch-icon" href="/apple.png" />
       </head>
@@ -99,7 +99,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </a>
             <nav className="links" aria-label="Main">
               <a href="/#problems">Problems</a>
-              <a href="/#how">How it works</a>
+              <a href="/how-it-works">How it works</a>
               <a href="/about" id="nav-about">
                 About
               </a>

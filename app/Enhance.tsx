@@ -4,7 +4,7 @@ import { useEffect } from "react";
 export default function Enhance() {
   useEffect(() => {
     if (document.querySelector("[data-community-script]")) return;
-    for (const src of ["/icons.js", "/app.js?v=10", "/discovery.js?v=10"]) {
+    for (const src of ["/icons.js", "/app.js?v=10", "/discovery.js?v=11"]) {
       const script = document.createElement("script");
       script.async = false;
       script.src = src;

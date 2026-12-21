@@ -23,6 +23,7 @@ const assert = require("node:assert/strict");
     }
     await p.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await p.locator("input[list], datalist").count(), 0);
+    assert.equal(await p.locator("#how").count(), 0);
     // Simulate a new community without writing fixtures to the database.
     await p.evaluate(() => {
       window.allPosts = d;
@@ -58,6 +59,10 @@ const assert = require("node:assert/strict");
     await p.goto(link);
     await p.waitForSelector("dialog.reader");
     await p.keyboard.press("Escape");
+    await p.click('a[href="/how-it-works"]');
+    await p.waitForSelector("#how h1");
+    assert.equal(await p.locator("#how .step").count(), 3);
+    assert.equal(await p.locator(".hero, #problems").count(), 0);
     await p.click("#nav-about");
     await p.waitForSelector("#view-about h1");
     await p.click(".links a[href='/#problems']");

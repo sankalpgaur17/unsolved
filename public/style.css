@@ -298,6 +298,7 @@ header {
 section.blk {
   padding-top: 64px;
 }
+#how > h1,
 .blk h2 {
   font-size: clamp(26px, 3.4vw, 34px);
 }

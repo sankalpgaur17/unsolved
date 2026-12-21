@@ -195,14 +195,17 @@ function route() {
     detail($("#public-reader").dataset.id);
     return;
   }
+  if (hash === "how") {
+    location.replace("/how-it-works");
+    return;
+  }
   if (hash === "about") {
     location.replace("/about");
     return;
   }
   if (!$("#view-home")) return;
   if (hash === "top") scrollTo(0, 0);
-  else if (["how", "problems"].includes(hash))
-    document.getElementById(hash).scrollIntoView();
+  else if (hash === "problems") document.getElementById(hash).scrollIntoView();
   else if (hash && d) {
     const id = hash.replace(/^(panel|problem)\//, "");
     if (hash.startsWith("panel/")) detail(id);

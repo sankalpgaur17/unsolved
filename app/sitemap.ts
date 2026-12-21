@@ -5,6 +5,7 @@ export default async function sitemap() {
   return [
     { url: origin + "/" },
     { url: origin + "/about" },
+    { url: origin + "/how-it-works" },
     ...(await published()).map((p) => ({ url: origin + pathFor(p.id) })),
   ];
 }
