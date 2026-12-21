@@ -46,5 +46,5 @@ scene(
   },
   logoHtml("l-", true),
 );
-// The film ends the same way: "unsolved ?" turns into the logo (1.45x faster, settled by 41.5s).
-scene("end", 39.3, 42, (u) => logoMorph("e-", u * 1.45), logoHtml("e-", false));
+// The film ends the same way: "unsolved ?" turns into the logo (1.45x faster, lands at about 59.7s, then holds to the end).
+scene("end", 39.3 + SH, DURATION, (u) => logoMorph("e-", u * 1.45), logoHtml("e-", false));

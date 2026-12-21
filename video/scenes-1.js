@@ -1,3 +1,5 @@
+// Seconds the closing community + end scenes moved later when the walkthrough scenes were added.
+const SH = 18.6;
 // ---- Shared "?" mark, drawn in the logo's 40-unit coordinate system (same stroke as the logo).
 const Q_HOOK = "M12 14 A8 8 0 1 1 20 22 V27";
 const qMark = (id, color, style = "") =>

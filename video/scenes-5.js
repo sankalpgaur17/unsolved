@@ -1,0 +1,174 @@
+// ---- Scenes 7-9: the repository, a member profile, and a seeker meeting solvers. Then the colour wipes.
+const WIPES = [36.4, 42.0, 48.2, 55.0];
+const capBlock = (id, text) =>
+  `<div id="${id}" class="abs" style="left:190px;top:930px;width:700px;height:80px;border-radius:40px;background:var(--ink);color:#fff;font-size:36px;font-weight:600;line-height:80px;text-align:center;opacity:0">${text}</div>`;
+const capDraw = (id, u, exit0) => {
+  const cp = step(u, 0.3, 0.9), c = $("#" + id), ex = step(u, exit0, exit0 + 0.5);
+  c.style.opacity = cp * (1 - ex);
+  c.style.transform = `translateY(${lerp(40, 0, cp) - 30 * ex}px)`;
+};
+const fade = (el, p, dy = 40) => {
+  el.style.opacity = p;
+  el.style.transform = `translateY(${lerp(dy, 0, p)}px)`;
+};
+
+// ---- the repository of problems
+const ROWS = [
+  ["Students cannot find real project briefs", "Education · 131 face this · 24 replies", "#1f4e79"],
+  ["No price signal for farmers before harvest", "Community · 96 face this · 18 replies", "#d6568f"],
+  ["Bus timings change with no notice", "Transport · 77 face this · 9 replies", "#c8741a"],
+  ["Plastic waste at campus canteens", "Environment · 64 face this · 15 replies", "#2e9a62"],
+  ["Clinic queues have no live status", "Healthcare · 58 face this · 11 replies", "#e4574c"],
+  ["Hostel Wi-Fi drops during exams", "Technology · 41 face this · 7 replies", "#6b5bd6"],
+];
+scene(
+  "repo", 36.4, 42.0,
+  (u) => {
+    const ex = step(u, 5.2, 5.6, ease.inOut);
+    $("#rp-all").style.opacity = 1 - ex;
+    $("#rp-all").style.transform = `translateY(${-40 * ex}px)`;
+    fade($("#rp-head"), step(u, 0.35, 0.95), 30);
+    ROWS.forEach((_, i) => {
+      const p = step(u, 0.7 + 0.14 * i, 1.4 + 0.14 * i, ease.out), el = $("#rp-" + i);
+      el.style.opacity = p;
+      // a masked slide from the right: the row is revealed left to right as it settles
+      el.style.transform = `translateX(${lerp(160, 0, p)}px)`;
+      el.style.clipPath = `inset(0 ${lerp(100, 0, p)}% 0 0 round 14px)`;
+    });
+    // the feed drifts up like a scroll, and one row lights up as if hovered
+    $("#rp-feed").style.transform = `translateY(${-26 * clamp((u - 1.4) / 3.6)}px)`;
+    const hv = step(u, 3.0, 3.4);
+    $("#rp-0").style.borderColor = lerpColor("#dfe3e8", "#1f4e79", hv);
+    capDraw("rp-cap", u, 5.2);
+  },
+  `<div id="rp-all" class="abs" style="inset:0">
+    <div id="rp-head" class="big" style="top:62px;font-size:72px">A repository of problems.</div>
+    <div id="rp-feed" class="abs" style="left:0;top:0;width:1080px;height:900px">
+    ${ROWS.map(([t, m, c], i) => `<div id="rp-${i}" class="card rp-row" style="left:100px;top:${200 + i * 118}px;width:880px;height:104px"><i class="abs" style="left:28px;top:38px;width:28px;height:28px;border-radius:50%;background:${c}1f;border:3px solid ${c}"></i><div class="t" style="left:84px;top:16px;font-size:32px;font-weight:600;letter-spacing:-.01em">${t}</div><div class="t muted" style="left:84px;top:62px;font-size:26px">${m}</div></div>`).join("")}
+    </div>
+    ${capBlock("rp-cap", "Browse the whole repository")}
+  </div>`,
+);
+
+// ---- a member profile with badges
+const PB_STOPS = {
+  bronze: ["#e2a574", "#a8683a", "#6e3f20"],
+  silver: ["#f4f6f9", "#a5afbd", "#667180"],
+  gold: ["#fbe6a4", "#d4a237", "#8a5f12"],
+  obs: ["#e3d9ff", "#9a84f0", "#53409e"],
+};
+const pbDefs = `<svg width="0" height="0" style="position:absolute"><defs>${Object.entries(PB_STOPS).map(([k, [a, b, c]]) => `<linearGradient id="pb-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join("")}<linearGradient id="pb-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a34"/><stop offset="1" stop-color="#11151b"/></linearGradient></defs></svg>`;
+const miniBadge = (i, tier, num, unit) => {
+  const m = `url(#pb-${tier})`, glow = { bronze: "#e2a574", silver: "#dfe5ee", gold: "#f1cf7a", obs: "#c3b4ff" }[tier];
+  return `<div id="pfb-${i}" class="pf-bdg abs" style="width:150px;height:166px;left:${i * 170}px;top:0;opacity:0"><svg viewBox="0 0 112 124" style="width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 12px rgba(20,24,31,.22))"><path d="M56 2 L106 31 V93 L56 122 L6 93 V31 Z" fill="${m}"/><path d="M56 10 L99 35 V89 L56 114 L13 89 V35 Z" fill="url(#pb-f)"/><path d="M56 10 L99 35 V89 L56 114 L13 89 V35 Z" fill="none" stroke="${glow}" stroke-opacity=".35"/><g opacity=".9">${vbLaurel("l", m)}${vbLaurel("r", m)}</g><text x="56" y="72" text-anchor="middle" font-weight="700" font-size="${String(num).length >= 2 ? 30 : 34}" letter-spacing="-1" fill="${m}">${num}</text><path d="M14 94 H98 L92 104 L98 114 H14 L20 104 Z" fill="${m}"/><text x="56" y="108" text-anchor="middle" font-weight="700" font-size="8.5" letter-spacing="1.4" fill="#14171c">${unit}</text></svg></div>`;
+};
+const PF_BADGES = [["bronze", 1, "PROBLEMS"], ["silver", 10, "COMMENTS"], ["gold", 25, "FACED IT"], ["obs", 1, "SPECIAL"]];
+scene(
+  "profile", 42.0, 48.2,
+  (u) => {
+    const ex = step(u, 5.4, 5.9, ease.inOut);
+    $("#pf-all").style.opacity = 1 - ex;
+    $("#pf-all").style.transform = `translateY(${-40 * ex}px)`;
+    const p = step(u, 0.3, 1.1, ease.spring), card = $("#pf-card");
+    card.style.opacity = step(u, 0.3, 0.7);
+    card.style.transform = `translateY(${lerp(120, 0, p)}px)`;
+    [12, 48, 31].forEach((v, i) => ($("#pf-n" + i).textContent = String(Math.round(v * step(u, 0.9 + 0.12 * i, 2.1 + 0.12 * i, ease.out)))));
+    PF_BADGES.forEach((_, i) => {
+      const b = step(u, 1.5 + 0.28 * i, 2.1 + 0.28 * i, ease.spring), el = $("#pfb-" + i);
+      el.style.opacity = step(u, 1.5 + 0.28 * i, 1.8 + 0.28 * i);
+      el.style.transform = `scale(${lerp(0.4, 1, b)})`;
+    });
+    // Follow turns into Following with a small press
+    const f = step(u, 3.6, 3.9), press = Math.sin(Math.PI * step(u, 3.5, 3.9, (x) => x)), btn = $("#pf-follow");
+    btn.style.transform = `scale(${1 - 0.06 * press})`;
+    btn.style.background = lerpColor("#1f4e79", "#e8f0f8", f);
+    btn.style.color = lerpColor("#ffffff", "#1f4e79", f);
+    $("#pf-follow-t").textContent = f > 0.5 ? "Following" : "Follow";
+    capDraw("pf-cap", u, 5.4);
+  },
+  `<div id="pf-all" class="abs" style="inset:0">${pbDefs}
+    <div id="pf-card" class="card" style="left:160px;top:130px;width:760px;height:660px">
+      <div class="abs" style="left:40px;top:40px;width:130px;height:130px;border-radius:50%;background:#d6568f;color:#fff;font-size:62px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #d6568f33">M</div>
+      <div class="t" style="left:196px;top:48px;font-size:54px;font-weight:700;letter-spacing:-.02em">Maya R.</div>
+      <div class="t muted" style="left:198px;top:118px;font-size:30px">@maya</div>
+      <div id="pf-follow" class="pill" style="left:540px;top:60px;width:180px;height:64px;background:#1f4e79;color:#fff;font-size:30px;border:2px solid #1f4e79"><span id="pf-follow-t">Follow</span></div>
+      ${["Problems", "Comments", "Faced"].map((l, i) => `<div class="abs" style="left:${40 + i * 240}px;top:214px"><div id="pf-n${i}" class="t" style="left:0;top:0;font-size:60px;font-weight:700;letter-spacing:-.02em">0</div><div class="t muted" style="left:0;top:72px;font-size:28px">${l}</div></div>`).join("")}
+      <div class="abs" style="left:40px;right:40px;top:350px;height:1px;background:var(--edge)"></div>
+      <div class="t muted" style="left:40px;top:378px;font-size:30px;font-weight:500">Badges</div>
+      <div class="abs" style="left:46px;top:436px;width:680px;height:170px">${PF_BADGES.map(([t, n, un], i) => miniBadge(i, t, n, un)).join("")}</div>
+    </div>
+    ${capBlock("pf-cap", "See who is behind every problem")}
+  </div>`,
+);
+
+// ---- a seeker posts a real problem, solvers step in and connect
+const SOLVERS = [
+  ["Maya", "#d6568f", "I can help with this."],
+  ["Arjun", "#1f4e79", "I will build a prototype."],
+  ["Lena", "#2e9a62", "I know a chemist network."],
+];
+scene(
+  "connect", 48.2, 55.0,
+  (u) => {
+    const ex = step(u, 6.3, 6.8, ease.inOut);
+    $("#cn-all").style.opacity = 1 - ex;
+    $("#cn-all").style.transform = `translateY(${-40 * ex}px)`;
+    const sp = step(u, 0.3, 1.0, ease.spring), cp = step(u, 0.6, 1.3, ease.spring);
+    const sk = $("#cn-seeker");
+    sk.style.opacity = step(u, 0.3, 0.7);
+    sk.style.transform = `scale(${lerp(0.6, 1, sp)})`;
+    const card = $("#cn-card");
+    card.style.opacity = step(u, 0.6, 1.0);
+    card.style.transform = `translateX(${lerp(60, 0, cp)}px)`;
+    // the new problem pings out to the solvers
+    const pg = step(u, 1.2, 2.2, ease.out);
+    $("#cn-ping").style.opacity = 0.4 * (1 - pg) * (u >= 1.2 ? 1 : 0);
+    $("#cn-ping").style.transform = `scale(${lerp(1, 1.7, pg)})`;
+    SOLVERS.forEach((_, i) => {
+      const p = step(u, 2.2 + 0.7 * i, 2.9 + 0.7 * i, ease.spring), el = $("#cn-" + i);
+      el.style.opacity = step(u, 2.2 + 0.7 * i, 2.5 + 0.7 * i);
+      el.style.transform = `translateY(${lerp(50, 0, p)}px) scale(${lerp(0.94, 1, p)})`;
+    });
+    // an amber line joins the seeker to the first solver, then the badge of the moment appears
+    const ln = step(u, 4.3, 5.0, ease.inOut);
+    $("#cn-line").setAttribute("y2", lerp(352, 452, ln));
+    $("#cn-line").style.opacity = u >= 4.3 ? 1 : 0;
+    const pl = step(u, 4.9, 5.3, ease.spring), pill = $("#cn-pill");
+    pill.style.opacity = step(u, 4.9, 5.2);
+    pill.style.transform = `scale(${lerp(0.7, 1, pl)})`;
+    capDraw("cn-cap", u, 6.3);
+  },
+  `<div id="cn-all" class="abs" style="inset:0">
+    <div id="cn-ping" class="abs" style="left:350px;top:150px;width:600px;height:190px;border-radius:14px;border:4px solid #c8741a;opacity:0"></div>
+    <div id="cn-seeker" class="abs" style="left:180px;top:200px;width:96px;height:96px;border-radius:50%;background:#c8741a;color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,24,31,.18)">S</div>
+    <div class="t" style="left:150px;top:304px;font-size:30px;font-weight:700;width:156px;text-align:center">Sam</div>
+    <div id="cn-card" class="card" style="left:350px;top:150px;width:600px;height:190px;padding:28px 32px;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em;display:flex;align-items:center">${PHARM}</div>
+    <div class="t muted" style="left:352px;top:108px;font-size:30px;font-weight:500">Seeker</div>
+    <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke="#c8741a" stroke-width="6" stroke-linecap="round"><line id="cn-line" x1="228" y1="352" x2="228" y2="352" style="opacity:0"/></svg>
+    <div id="cn-pill" class="pill" style="left:262px;top:366px;height:52px;padding:0 22px;background:#c8741a;color:#fff;font-size:30px;opacity:0">Connected</div>
+    ${SOLVERS.map(([n, c, m], i) => `<div id="cn-${i}" class="rep cn-row" style="left:170px;top:${440 + i * 140}px"><i style="background:${c}">${n[0]}</i><b>${n}</b><em class="abs" style="left:${116 + n.length * 20 + 24}px;top:22px;font-style:normal;font-size:24px;font-weight:600;color:#2e9a62;background:#2e9a6218;border-radius:999px;padding:4px 14px">Solver</em><span>${m}</span></div>`).join("")}
+    ${capBlock("cn-cap", "Connect with solution givers")}
+  </div>`,
+);
+
+// ---- colour wipes at every scene change: an accent panel with an amber edge sweeps across and away
+const wipeHtml = `<div id="wp-a" class="abs" style="inset:0;background:#1f4e79;clip-path:inset(0 100% 0 0)"></div><div id="wp-b" class="abs" style="inset:0;background:#c8741a;clip-path:inset(0 100% 0 0)"></div>`;
+scene(
+  "wipes", 0, DURATION,
+  (u, t) => {
+    let L = 1080, R = 1080, eL = 0, eR = 0; // panel hidden: inset(0 R 0 L)
+    for (const tb of WIPES) {
+      const pin = step(t, tb - 0.32, tb, ease.inOut), pout = step(t, tb, tb + 0.32, ease.inOut);
+      if (t > tb - 0.32 && t < tb + 0.32) {
+        if (t <= tb) { L = 0; R = 1080 * (1 - pin); eL = 0; eR = R; }
+        else { L = 1080 * pout; R = 0; eL = L; eR = 0; }
+      }
+    }
+    const hidden = L >= 1080 || R >= 1080;
+    $("#wp-a").style.clipPath = hidden ? "inset(0 100% 0 0)" : `inset(0 ${R}px 0 ${L}px)`;
+    // the amber edge rides the leading edge going in and the trailing edge going out
+    const edge = 36;
+    $("#wp-b").style.clipPath = hidden ? "inset(0 100% 0 0)" : eR > 0 || (eL === 0 && R > 0) ? `inset(0 ${Math.max(0, R - 0)}px 0 ${Math.max(0, 1080 - R - edge)}px)` : `inset(0 ${Math.max(0, 1080 - L - edge)}px 0 ${L}px)`;
+  },
+  wipeHtml,
+);

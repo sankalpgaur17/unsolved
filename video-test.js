@@ -131,27 +131,27 @@ test("scenes 4-5 site and features", async (page, at) => {
   }
 });
 test("scene 6 close and end", async (page, at) => {
-  await at(38.4);
+  await at(38.4 + 18.6);
   const av = await page.evaluate(() =>
     [...document.querySelectorAll("[id^=av-]")].filter((e) => {
       const r = e.getBoundingClientRect(), o = parseFloat(getComputedStyle(e).opacity);
       return o > 0.5 && r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080;
     }).length);
   assert(av >= 6, "avatars inside stage: " + av);
-  assert(flat(await at(38.6)).includes("A community that solves problems."));
+  assert(flat(await at(38.6 + 18.6)).includes("A community that solves problems."));
   const hb = await page.evaluate(() => { const r = document.querySelector("#cl-head").getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; });
   assert(hb[0] >= 0 && hb[2] <= 1080 && hb[3] <= 1080, "headline inside stage " + hb);
   const none = async () => page.evaluate(() => [...document.querySelectorAll("[id^=av-]")].every((e) => parseFloat(getComputedStyle(e).opacity) * parseFloat(getComputedStyle(e.parentElement).opacity) < 0.3 || getComputedStyle(e.closest(".scene")).display === "none"));
-  const end = flat(await at(41.8));
+  const end = flat(await at(41.8 + 18.6));
   assert(end.includes("unsolved") && !end.includes("community"), "end card: " + end);
   assert(await none(), "no avatars on the end card");
   const ring = await page.evaluate(() => { const e = document.querySelector("#e-ring"); return parseFloat(getComputedStyle(e).strokeDashoffset) / e.getTotalLength(); });
   assert(Math.abs(ring) < 0.01, "end logo ring complete");
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#e-dot")).fill), "rgb(200, 116, 26)");
-  const mid = await at(40.4);
+  const mid = await at(40.4 + 18.6);
   assert(mid.includes("unsolved"), "unsolved ? still on screen before the morph ends");
   const h1 = async (t) => { await at(t); return page.evaluate(() => document.querySelector("#stage").innerHTML); };
-  assert.equal(await h1(42), await h1(41.99), "last frame is static");
+  assert.equal(await h1(61), await h1(60.99), "last frame is static");
 });
 test("music", async () => {
   const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), cp = require("node:child_process");
@@ -174,6 +174,28 @@ test("music", async () => {
   assert(rms(11.5, 12.5) > rms(1, 2), "riser louder than the opening");
   assert(rms(41.9, 42) < rms(30, 31) * 0.1, "faded out at the end");
 });
+test("scenes 5b-5d repository, profile, connect", async (page, at) => {
+  const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
+  // repository of problems
+  const r = flat(await at(40.5));
+  assert(r.includes("A repository of problems."), "repo headline");
+  for (const n of ["Students cannot find real project briefs", "No price signal for farmers before harvest", "Bus timings change with no notice", "Plastic waste at campus canteens", "Clinic queues have no live status", "Hostel Wi-Fi drops during exams"]) assert(r.includes(n), "repo row: " + n);
+  assert(r.includes("Browse the whole repository"));
+  assert(await inside(".rp-row"), "repo rows inside the stage");
+  // profile
+  const p = flat(await at(46.5));
+  for (const n of ["Maya R.", "Following", "Problems", "Comments", "Faced", "See who is behind every problem"]) assert(p.includes(n), "profile: " + n);
+  const nums = await page.evaluate(() => ["#pf-n0", "#pf-n1", "#pf-n2"].map((s) => document.querySelector(s).textContent));
+  assert.deepEqual(nums, ["12", "48", "31"]);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll(".pf-bdg")].filter((e) => parseFloat(getComputedStyle(e).opacity) > 0.95).length), 4, "four badges shown");
+  assert(await inside(".pf-bdg") && (await inside("#pf-card")), "profile inside the stage");
+  // seeker meets solvers
+  const c = flat(await at(53.8));
+  for (const n of ["Sam", "Seeker", "Maya", "Arjun", "Lena", "Solver", "Connected", "Connect with solution givers"]) assert(c.includes(n), "connect: " + n);
+  assert(await inside(".cn-row") && (await inside("#cn-card")), "connect inside the stage");
+  // closing legend
+  assert(flat(await at(57.2)).includes("Hunters"), "closing legend names the three roles");
+});
 (async () => {
   const b = await chromium.launch({
     executablePath: "/usr/bin/chromium",
@@ -193,7 +215,7 @@ test("music", async () => {
       return page.evaluate(vis);
     };
     // Task 1: engine.
-    assert.equal(await page.evaluate(() => DURATION), 42);
+    assert.equal(await page.evaluate(() => DURATION), 61);
     const box = await page.evaluate(() => {
       const r = document.querySelector("#stage").getBoundingClientRect();
       return [r.width, r.height];

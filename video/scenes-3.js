@@ -99,13 +99,13 @@ const POSE = { A: { x: 0, y: 0, s: 1 }, C: { x: 172, y: -140, s: 0.58 }, D: { x:
 const mix = (k, a, b, p) => lerp(a[k], b[k], p);
 
 scene(
-  "features", 20, 37,
+  "features", 20, 36.4,
   (u) => {
     // ---- caption pill: one line per beat, the strip slides up under a rounded mask
     let c = 0;
     for (let k = 1; k <= 4; k++) c += step(u, 3.2 * k - 0.15, 3.2 * k + 0.25, ease.inOut);
     const cap = $("#cap"), capIn = $("#cap-in"), cp = step(u, 0.2, 0.8);
-    cap.style.opacity = cp * (1 - step(u, 15.8, 16.2));
+    cap.style.opacity = cp * (1 - step(u, 15.4, 15.8));
     cap.style.transform = `translateY(${lerp(40, 0, cp)}px)`;
     capIn.style.transform = `translateY(${-80 * c}px)`;
     CAPS.forEach((_, i) => ($("#cap-" + i).style.opacity = clamp(1 - Math.abs(c - i) * 1.6)));
@@ -170,8 +170,8 @@ scene(
 
     // ---- beat e: the grid closes in a circle, the First Step badge springs in with a sweep and sparks
     const vb = $("#vb"), bp = step(u, 13.2, 14.1, ease.spring);
-    vb.style.opacity = step(u, 13.1, 13.5) * (1 - step(u, 16.3, 16.8));
-    vb.style.transform = `scale(${1 - 0.88 * step(u, 16.0, 16.7, ease.inOut)})`;
+    vb.style.opacity = step(u, 13.1, 13.5) * (1 - step(u, 15.9, 16.35));
+    vb.style.transform = `scale(${1 - 0.88 * step(u, 15.6, 16.2, ease.inOut)})`;
     $("#vb-art").style.transform = `scale(${lerp(0.3, 1, bp)}) rotate(${lerp(-8, 0, bp)}deg)`;
     $("#vb-band").style.transform = `translateX(${lerp(-60, 330, step(u, 14.0, 14.9, ease.inOut))}px) skewX(-12deg)`;
     const tp = step(u, 14.1, 14.7);

@@ -1,4 +1,4 @@
-// ---- Scene 6: the community closes around one problem (36.4-39.7s); scene "end" (scenes-2.js) finishes the film.
+// ---- Scene 6: the community closes around one problem (55-58.3s); scene "end" (scenes-2.js) finishes the film.
 const PEOPLE = [["M", "#d6568f"], ["A", "#1f4e79"], ["L", "#2e9a62"], ["S", "#c8741a"], ["N", "#6b5bd6"], ["R", "#e4574c"], ["A", "#2a8aa6"]];
 const CX = 540, CY = 470, RX = 420, RY = 290, AV = 88;
 const avatarPos = (i, t) => {
@@ -8,9 +8,9 @@ const avatarPos = (i, t) => {
   return { p, x: CX + Math.cos(ang) * RX * k, y: CY + Math.sin(ang) * RY * k };
 };
 scene(
-  "close", 36.4, 39.7,
+  "close", 36.4 + SH, 39.7 + SH,
   (u, t) => {
-    t = clamp(t, 36.4, 39.7); // off-stage state must not depend on seek history
+    t = clamp(t, 36.4 + SH, 39.7 + SH) - SH; // off-stage state must not depend on seek history
     const all = $("#cl-all"), e = step(t, 39.0, 39.5, ease.inOut);
     all.style.opacity = 1 - e;
     all.style.transform = `scale(${1 - 0.9 * e})`;
@@ -24,6 +24,9 @@ scene(
       ln.setAttribute("x2", lerp(CX, a.x, lp));
       ln.setAttribute("y2", lerp(CY, a.y, lp));
     });
+    const lg = step(t, 37.0, 37.6, ease.out), lgEl = $("#cl-legend");
+    lgEl.style.opacity = lg;
+    lgEl.style.transform = `translateY(${lerp(-24, 0, lg)}px)`;
     const h = $("#cl-head"), hp = step(t, 37.7, 38.3);
     h.style.opacity = hp;
     h.style.transform = `translateY(${lerp(30, 0, hp)}px)`;
@@ -32,6 +35,7 @@ scene(
     <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke="#c3ccd8" stroke-width="3" stroke-linecap="round">${PEOPLE.map((_, i) => `<line id="ln-${i}" x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY}"/>`).join("")}</svg>
     <div id="cl-card" class="card" style="left:${CX - 300}px;top:${CY - 95}px;width:600px;height:190px;padding:28px 32px;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em;display:flex;align-items:center;transform-origin:50% 50%">${PHARM}</div>
     ${PEOPLE.map(([c, col], i) => `<div id="av-${i}" class="abs" style="left:0;top:0;width:${AV}px;height:${AV}px;border-radius:50%;background:${col};color:#fff;font-weight:700;font-size:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,24,31,.18)">${c}</div>`).join("")}
+    <div id="cl-legend" class="abs" style="left:0;right:0;top:46px;display:flex;justify-content:center;gap:18px">${[["Hunters", "#1f4e79"], ["Solvers", "#2e9a62"], ["Seekers", "#c8741a"]].map(([n, c]) => `<div class="pill" style="position:relative;height:60px;padding:0 28px;font-size:34px;color:${c};background:#fff;border:2px solid ${c}">${n}</div>`).join("")}</div>
     <div id="cl-head" class="big" style="top:840px;font-size:64px"><div>A community that</div><div>solves problems.</div></div>
   </div>`,
 );
