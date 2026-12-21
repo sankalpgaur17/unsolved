@@ -53,3 +53,7 @@ Signed-in areas are real pages instead of pop-ups: `/profile`, `/my-problems`, `
 ## Badges
 
 Badges come from the Supabase `badges` table (name, category, threshold); no badge names are hard-coded. `public/badges.js` draws each one as a metallic hexagon whose tier (bronze, silver, gold, platinum) follows threshold order within its category, with the threshold as the big numeral and the category as the ribbon. `/badges` shows them by track, and member pages show the same artwork. When a badge appears that the browser has not seen before, a celebration card shows once; the seen list lives in `localStorage` per browser, and the first load only records existing badges.
+
+## Launch film
+
+The square launch video for X and LinkedIn lives in `video/` (see `video/README.md`); the finished file is `video/out/unsolved-launch.mp4`.
