@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badge shelf premium</title>
+<meta name="claude:search" content="Mockups of a collectible badge shelf for the Unsolved problem repository, in a premium minimal metallic style with bronze, silver, gold and platinum tiers, with a full list of badge names and the rule that earns each one. Filter by track, and tap a badge for details. Similar to the badge collection on LeetCode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+<style>
+/* Layout idea: one dark world. Header and stats, a featured next badge, track filter, a shelf of metallic hex badges by tier, detail sheet, rulebook. */
+:root{
+  --page:#0d1015; --panel:#151a21; --edge:#252c36; --ink:#eef1f5; --muted:#8e99a8; --accent:#e9c46a;
+  --display:"Geist",system-ui,sans-serif; --body:"Geist",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:14.5px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 16px 80px;display:grid;gap:30px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;font-weight:600;letter-spacing:-.02em}
+h2{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px}
+.stat b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12.5px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:none;border:1px solid var(--edge);padding:7px 14px;border-radius:999px;min-height:38px;color:var(--muted)}
+.chips button[aria-pressed="true"]{color:var(--ink);border-color:#4a5463;background:var(--panel)}
+.featured{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:linear-gradient(180deg,#1a2029,#12161c);border:1px solid var(--edge);border-radius:18px;padding:22px 26px}
+.label{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.meter{height:4px;border-radius:9px;background:var(--edge);overflow:hidden;margin-top:12px;max-width:320px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#b98a2a,#f5d98a)}
+.group{display:grid;gap:14px}
+.group>h3{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center}
+.group>h3::after{content:"";flex:1;height:1px;background:var(--edge)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 10px}
+.slot{background:none;border:0;padding:8px 4px 10px;display:grid;gap:6px;justify-items:center;text-align:center;border-radius:16px;color:inherit}
+.slot:hover{background:var(--panel)}
+.slot .nm{font-weight:500;font-size:13.5px;line-height:1.25}
+.slot .sub{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.badge{position:relative;width:112px;height:124px;display:grid;place-items:center}
+.badge svg.hex{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.badge .gl{position:relative;z-index:1;width:40px;height:40px;stroke-width:1.6;margin-top:-4px;color:var(--g)}
+.badge .shine{position:absolute;inset:0;z-index:2;clip-path:polygon(50% 1%,98.5% 25.5%,98.5% 74.5%,50% 99%,1.5% 74.5%,1.5% 25.5%);overflow:hidden;pointer-events:none}
+.badge .shine::before{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-12deg)}
+.slot:hover .shine::before{animation:sweep .9s ease}
+@keyframes sweep{to{left:130%}}
+@media (prefers-reduced-motion:reduce){.slot:hover .shine::before{animation:none}}
+.pips{position:absolute;bottom:17px;display:flex;gap:4px;z-index:1}
+.pips i{width:5px;height:5px;border-radius:50%;background:var(--g)}
+.pips i.off{background:#2c343f}
+.is-locked .gl{color:#3a434f}
+.is-locked svg.hex{filter:none}
+.is-locked .shine{display:none}
+.lockmark{position:absolute;right:14px;top:18px;z-index:3;width:16px;height:16px;color:#6b7686;stroke-width:2}
+.detail{position:fixed;inset:auto 0 0 0;background:#171c24;border-top:1px solid var(--edge);padding:18px 16px 24px;z-index:5;transform:translateY(110%);transition:transform .2s ease}
+.detail.open{transform:none}
+.detail .in{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center}
+.detail .x{border:1px solid var(--edge);background:none;border-radius:10px;min-width:44px;min-height:44px}
+.tierchip{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.table{overflow-x:auto;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+.tag{font-size:12px;border:1px solid var(--edge);border-radius:99px;padding:1px 9px;color:var(--muted);white-space:nowrap}
+.tag.new{border-color:#6d5bd0;color:#a99cf5}
+.tdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--g);margin-right:8px}
+@media (max-width:560px){.featured{grid-template-columns:1fr;justify-items:start}.detail .in{grid-template-columns:auto 1fr}.detail .x{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2a574"/><stop offset=".5" stop-color="#a8683a"/><stop offset="1" stop-color="#6e3f20"/></linearGradient>
+  <linearGradient id="g-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f9"/><stop offset=".5" stop-color="#a5afbd"/><stop offset="1" stop-color="#667180"/></linearGradient>
+  <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe6a4"/><stop offset=".5" stop-color="#d4a237"/><stop offset="1" stop-color="#8a5f12"/></linearGradient>
+  <linearGradient id="g-plat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8f3ff"/><stop offset=".5" stop-color="#7fb2e8"/><stop offset="1" stop-color="#3f63a8"/></linearGradient>
+  <linearGradient id="g-obs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3d9ff"/><stop offset=".5" stop-color="#9a84f0"/><stop offset="1" stop-color="#53409e"/></linearGradient>
+  <linearGradient id="g-off" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d343e"/><stop offset="1" stop-color="#1c2129"/></linearGradient>
+  <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a34"/><stop offset="1" stop-color="#11151b"/></linearGradient>
+</defs></svg>
+<div class="wrap">
+  <header>
+    <h1>Badges</h1>
+    <p class="muted" style="margin-top:4px">Sample data: 4 problems posted, 12 comments, 7 people faced this too. Each track climbs bronze, silver, gold, platinum.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+  <section class="featured" id="featured" aria-live="polite"></section>
+  <div class="chips" role="group" aria-label="Track" id="tracks"></div>
+  <div id="shelf" class="group-list" style="display:grid;gap:30px"></div>
+  <section>
+    <h2>Every badge and what earns it</h2>
+    <p class="muted" style="margin:6px 0 14px">“Existing track” means the site already counts it. “New rule” needs a small new counter on the server.</p>
+    <div class="table"><table>
+      <thead><tr><th>Badge</th><th>Tier</th><th>Track</th><th>Earned when</th><th>Needs</th></tr></thead>
+      <tbody id="rules"></tbody>
+    </table></div>
+  </section>
+</div>
+<aside class="detail" id="detail" aria-live="polite"></aside>
+<script>
+const tiers = ["bronze","silver","gold","plat"];
+const tierName = {bronze:"Bronze",silver:"Silver",gold:"Gold",plat:"Platinum",obs:"Obsidian"};
+const tierGlow = {bronze:"#e2a574",silver:"#dfe5ee",gold:"#f1cf7a",plat:"#a5d3f7",obs:"#c3b4ff"};
+const tracks = {
+  post:{name:"Post",what:"Problems you post"},
+  talk:{name:"Talk",what:"Comments you write"},
+  echo:{name:"Echo",what:"\u201cI face this too\u201d on your problems"},
+  link:{name:"Connect",what:"People and profile"},
+  spec:{name:"Special",what:"One-off moments"}
+};
+const have = {problems:4, comments:12, faced:7, follows:2, closed:0};
+const B = [
+ {t:"post",name:"First Step",icon:"footprints",key:"problems",n:1,rule:"Post your first problem",exist:1,date:"Nov 3"},
+ {t:"post",name:"Problem Spotter",icon:"search",key:"problems",n:3,rule:"Post 3 public problems",exist:1,date:"Dec 2"},
+ {t:"post",name:"Pathfinder",icon:"compass",key:"problems",n:10,rule:"Post 10 public problems",exist:1},
+ {t:"post",name:"Cartographer",icon:"map",key:"problems",n:25,rule:"Post 25 public problems",exist:1},
+ {t:"talk",name:"Say Hello",icon:"hand",key:"comments",n:1,rule:"Write your first comment",exist:1,date:"Nov 5"},
+ {t:"talk",name:"Helpful Voice",icon:"message-circle",key:"comments",n:10,rule:"Write 10 comments",exist:1,date:"Dec 11"},
+ {t:"talk",name:"Pillar of the Thread",icon:"landmark",key:"comments",n:50,rule:"Write 50 comments",exist:1},
+ {t:"echo",name:"Struck a Chord",icon:"music",key:"faced",n:5,rule:"5 people face a problem you posted",exist:1,date:"Dec 14"},
+ {t:"echo",name:"Common Ground",icon:"users",key:"faced",n:25,rule:"25 people face your problems",exist:1},
+ {t:"echo",name:"Movement",icon:"flame",key:"faced",n:100,rule:"100 people face your problems",exist:1},
+ {t:"link",name:"Put a Face to It",icon:"smile",key:"profile",n:1,rule:"Add a photo, bio and profession",done:1,date:"Nov 3"},
+ {t:"link",name:"Good Neighbour",icon:"user-plus",key:"follows",n:5,rule:"Follow 5 members"},
+ {t:"link",name:"Case Closed",icon:"circle-check",key:"closed",n:1,rule:"Mark one of your problems Closed"},
+ {t:"spec",name:"Founding Member",icon:"star",key:"flag",n:1,rule:"Joined in the first 100 members",done:1,date:"Nov 3"},
+ {t:"spec",name:"Solution Found",icon:"lightbulb",key:"flag",n:1,rule:"A problem you posted is marked solved"}
+];
+const count = {};
+B.forEach(b => { b.idx = count[b.t] = (count[b.t]??-1)+1; b.tier = b.t==="spec" ? "obs" : tiers[Math.min(b.idx, 3)]; b.of = B.filter(x=>x.t===b.t).length; });
+const cur = b => b.done ? b.n : Math.min(have[b.key] ?? 0, b.n);
+const got = b => cur(b) >= b.n;
+const $ = s => document.querySelector(s);
+let filter = "all", picked = null;
+const HEX = "M56 2 L106 31 V93 L56 122 L6 93 V31 Z", HEX2 = "M56 10 L99 35 V89 L56 114 L13 89 V35 Z";
+function badge(b){
+  const on = got(b), g = on ? tierGlow[b.tier] : "#3a434f";
+  const pips = Array.from({length:b.of}, (_,i)=>`<i class="${got(B.find(x=>x.t===b.t&&x.idx===i))?"":"off"}"></i>`).join("");
+  return `<div class="badge ${on?"":"is-locked"}" style="--g:${g}">
+    <svg class="hex" viewBox="0 0 112 124" aria-hidden="true">
+      <path d="${HEX}" fill="url(#${on?"g-"+b.tier.replace("plat","plat"):"g-off"})"/>
+      <path d="${HEX2}" fill="url(#face)"/>
+      <path d="${HEX2}" fill="none" stroke="${on?g:"#2a313b"}" stroke-opacity="${on?.35:1}" stroke-width="1"/>
+      <path d="M22 40 Q56 14 90 40" fill="none" stroke="#fff" stroke-opacity="${on?.1:.04}" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <i data-lucide="${b.icon}" class="gl"></i>
+    ${on?"":'<i data-lucide="lock" class="lockmark"></i>'}
+    <span class="pips">${pips}</span><span class="shine"></span></div>`;
+}
+function draw(){
+  const keys = Object.keys(tracks).filter(k => filter==="all" || k===filter);
+  $("#shelf").innerHTML = keys.map(k => `<div class="group"><h3>${tracks[k].name} \u00b7 ${tracks[k].what}</h3><div class="shelf">` +
+    B.filter(b=>b.t===k).map((b,i) => `<button class="slot" data-i="${B.indexOf(b)}" aria-label="${b.name}, ${got(b)?"earned":"locked, "+cur(b)+" of "+b.n}">
+      ${badge(b)}<span class="nm">${b.name}</span>
+      <span class="sub">${got(b)?"Earned "+b.date:cur(b)+" / "+b.n}</span></button>`).join("") + "</div></div>").join("");
+  lucide.createIcons();
+  document.querySelectorAll("#shelf .slot").forEach(s => s.onclick = () => show(B[+s.dataset.i]));
+}
+function show(b){
+  picked = b; const d = $("#detail");
+  d.innerHTML = `<div class="in" style="--g:${tierGlow[b.tier]}"><div style="transform:scale(.8);transform-origin:left center;width:90px">${badge(b)}</div>
+   <div><span class="tierchip">${tierName[b.tier]} \u00b7 ${tracks[b.t].name}</span><h3 style="margin:2px 0 4px;font-size:20px">${b.name}</h3>
+   <p class="muted">${b.rule}.</p>
+   <p style="margin-top:6px">${got(b)?"Earned "+b.date+".":"You are at "+cur(b)+" of "+b.n+", "+(b.n-cur(b))+" to go."}</p></div>
+   <button class="x" aria-label="Close" id="close">\u2715</button></div>`;
+  d.classList.add("open"); lucide.createIcons(); $("#close").onclick = () => d.classList.remove("open");
+}
+function feature(){
+  const next = B.filter(b=>!got(b)).sort((a,b)=>cur(b)/b.n-cur(a)/a.n)[0];
+  $("#featured").innerHTML = `<div style="--g:${tierGlow[next.tier]}">${badge(next)}</div>
+   <div><span class="label">Next up</span><h2 style="margin-top:4px">${next.name}</h2>
+   <p class="muted">${next.rule}. ${cur(next)} of ${next.n}, ${next.n-cur(next)} to go.</p>
+   <div class="meter"><i style="width:${Math.round(cur(next)/next.n*100)}%"></i></div></div>`;
+}
+$("#stats").innerHTML = [[B.filter(got).length+" / "+B.length,"badges earned"],[have.problems,"problems"],[have.comments,"comments"],[have.faced,"faced this too"]]
+  .map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join("");
+$("#tracks").innerHTML = [["all","All"],...Object.entries(tracks).map(([k,v])=>[k,v.name])].map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===filter}">${n}</button>`).join("");
+document.querySelectorAll("#tracks button").forEach(x => x.onclick = () => {filter=x.dataset.f;
+  document.querySelectorAll("#tracks button").forEach(y=>y.setAttribute("aria-pressed", y===x)); draw();});
+$("#rules").innerHTML = B.map(b => `<tr><td><b>${b.name}</b></td><td><span class="tdot" style="--g:${tierGlow[b.tier]}"></span>${tierName[b.tier]}</td><td>${tracks[b.t].name}</td><td>${b.rule}</td>
+  <td><span class="tag ${b.exist?"":"new"}">${b.exist?"Existing track":"New rule"}</span></td></tr>`).join("");
+feature(); draw();
+</script>
+</body>
+</html>
