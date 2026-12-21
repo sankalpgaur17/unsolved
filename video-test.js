@@ -60,7 +60,7 @@ test("scenes 1-2", async (page, at) => {
 test("scene 3 logo morph", async (page, at) => {
   const info = () =>
     page.evaluate(() => {
-      const ring = document.querySelector("#ring"), dot = document.querySelector("#l-dot");
+      const ring = document.querySelector("#l-ring"), dot = document.querySelector("#l-dot");
       const L = ring.getTotalLength();
       const off = parseFloat(getComputedStyle(ring).strokeDashoffset);
       const d = dot.getBoundingClientRect(), m = document.querySelector("#l-mark").getBoundingClientRect();
@@ -129,6 +129,29 @@ test("scenes 4-5 site and features", async (page, at) => {
       const r = document.querySelector("#feat-body").getBoundingClientRect(); return r.bottom; });
     assert(cap && cap.y >= vis2 - 1, `caption clear of content at ${t}: ${cap.y} vs ${vis2}`);
   }
+});
+test("scene 6 close and end", async (page, at) => {
+  await at(38.4);
+  const av = await page.evaluate(() =>
+    [...document.querySelectorAll("[id^=av-]")].filter((e) => {
+      const r = e.getBoundingClientRect(), o = parseFloat(getComputedStyle(e).opacity);
+      return o > 0.5 && r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080;
+    }).length);
+  assert(av >= 6, "avatars inside stage: " + av);
+  assert(flat(await at(38.6)).includes("A community that solves problems."));
+  const hb = await page.evaluate(() => { const r = document.querySelector("#cl-head").getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; });
+  assert(hb[0] >= 0 && hb[2] <= 1080 && hb[3] <= 1080, "headline inside stage " + hb);
+  const none = async () => page.evaluate(() => [...document.querySelectorAll("[id^=av-]")].every((e) => parseFloat(getComputedStyle(e).opacity) * parseFloat(getComputedStyle(e.parentElement).opacity) < 0.3 || getComputedStyle(e.closest(".scene")).display === "none"));
+  const end = flat(await at(41.8));
+  assert(end.includes("unsolved") && !end.includes("community"), "end card: " + end);
+  assert(await none(), "no avatars on the end card");
+  const ring = await page.evaluate(() => { const e = document.querySelector("#e-ring"); return parseFloat(getComputedStyle(e).strokeDashoffset) / e.getTotalLength(); });
+  assert(Math.abs(ring) < 0.01, "end logo ring complete");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#e-dot")).fill), "rgb(200, 116, 26)");
+  const mid = await at(40.4);
+  assert(mid.includes("unsolved"), "unsolved ? still on screen before the morph ends");
+  const h1 = async (t) => { await at(t); return page.evaluate(() => document.querySelector("#stage").innerHTML); };
+  assert.equal(await h1(42), await h1(41.99), "last frame is static");
 });
 (async () => {
   const b = await chromium.launch({

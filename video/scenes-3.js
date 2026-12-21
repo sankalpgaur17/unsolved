@@ -99,13 +99,13 @@ const POSE = { A: { x: 0, y: 0, s: 1 }, C: { x: 172, y: -140, s: 0.58 }, D: { x:
 const mix = (k, a, b, p) => lerp(a[k], b[k], p);
 
 scene(
-  "features", 20, 36,
+  "features", 20, 37,
   (u) => {
     // ---- caption pill: one line per beat, the strip slides up under a rounded mask
     let c = 0;
     for (let k = 1; k <= 4; k++) c += step(u, 3.2 * k - 0.15, 3.2 * k + 0.25, ease.inOut);
     const cap = $("#cap"), capIn = $("#cap-in"), cp = step(u, 0.2, 0.8);
-    cap.style.opacity = cp;
+    cap.style.opacity = cp * (1 - step(u, 15.8, 16.2));
     cap.style.transform = `translateY(${lerp(40, 0, cp)}px)`;
     capIn.style.transform = `translateY(${-80 * c}px)`;
     CAPS.forEach((_, i) => ($("#cap-" + i).style.opacity = clamp(1 - Math.abs(c - i) * 1.6)));
@@ -170,7 +170,8 @@ scene(
 
     // ---- beat e: the grid closes in a circle, the First Step badge springs in with a sweep and sparks
     const vb = $("#vb"), bp = step(u, 13.2, 14.1, ease.spring);
-    vb.style.opacity = step(u, 13.1, 13.5);
+    vb.style.opacity = step(u, 13.1, 13.5) * (1 - step(u, 16.3, 16.8));
+    vb.style.transform = `scale(${1 - 0.88 * step(u, 16.0, 16.7, ease.inOut)})`;
     $("#vb-art").style.transform = `scale(${lerp(0.3, 1, bp)}) rotate(${lerp(-8, 0, bp)}deg)`;
     $("#vb-band").style.transform = `translateX(${lerp(-60, 330, step(u, 14.0, 14.9, ease.inOut))}px) skewX(-12deg)`;
     const tp = step(u, 14.1, 14.7);
@@ -210,7 +211,7 @@ scene(
       </div>
       ${CATS.map(([n, col], i) => `<div id="cat-${i}" class="cat" style="left:${100 + (i % 3) * 300}px;top:${300 + Math.floor(i / 3) * 250}px"><i style="background:${col}1f;border:2px solid ${col}"></i><b>${n}</b><span>${[42, 31, 18, 27, 12, 35][i]} problems</span></div>`).join("")}
     </div>
-    <div id="vb" class="abs" style="inset:0;opacity:0">
+    <div id="vb" class="abs" style="inset:0;opacity:0;transform-origin:540px 470px">
       ${SPARKS.map((s, i) => `<i id="spk-${i}" class="abs" style="left:${540 - s.s / 2}px;top:${340 - s.s / 2}px;width:${s.s}px;height:${s.s}px;border-radius:50%;background:${i % 2 ? "#c8741a" : "#e2a574"}"></i>`).join("")}
       <div id="vb-art" class="abs" style="left:${540 - VB / 2}px;top:150px;width:${VB}px;height:${VBH}px;transform-origin:50% 50%">${vbSvg}<div class="abs" style="inset:0;overflow:hidden;clip-path:polygon(50% 1%,98.5% 25.5%,98.5% 74.5%,50% 99%,1.5% 74.5%,1.5% 25.5%)"><div id="vb-band" class="abs" style="top:-20%;left:0;width:120px;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent)"></div></div></div>
       <div id="vb-title" class="big" style="top:640px;font-size:64px">First Step</div>
