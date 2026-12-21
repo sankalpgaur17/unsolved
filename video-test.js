@@ -75,7 +75,7 @@ test("scene 3 logo morph", async (page, at) => {
   await at(11.8);
   i = await info();
   assert(i.frac > 0.05 && i.frac < 0.95, "mid-morph ring: " + i.frac);
-  assert(i.fill !== "rgb(200, 116, 26)" && i.fill !== "rgb(31, 78, 121)", "mid-morph dot colour: " + i.fill);
+  assert.equal(i.fill, "rgb(200, 116, 26)", "the ? dot is the amber logo dot throughout");
   await at(13.9);
   i = await info();
   assert(Math.abs(i.frac) < 0.01, "ring complete: " + i.frac);

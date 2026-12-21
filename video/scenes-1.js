@@ -1,7 +1,7 @@
 // ---- Shared "?" mark, drawn in the logo's 40-unit coordinate system (same stroke as the logo).
 const Q_HOOK = "M12 14 A8 8 0 1 1 20 22 V27";
 const qMark = (id, color, style = "") =>
-  `<svg id="${id}" class="abs" style="${style}" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${Q_HOOK}" stroke="${color}" stroke-width="4.5"/><circle cx="20" cy="34" r="2.6" fill="${color}"/></svg>`;
+  `<svg id="${id}" class="abs" style="${style}" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${Q_HOOK}" stroke="${color}" stroke-width="4.5"/><circle cx="20" cy="34" r="2.6" fill="#c8741a"/></svg>`;
 
 // ---- Scene 1: "Problem is the problem."
 const L1 = "Problem is", L2A = "the ", L2B = "problem.";

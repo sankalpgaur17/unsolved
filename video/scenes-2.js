@@ -19,12 +19,11 @@ scene(
     hook.style.opacity = hk >= 0.97 ? 0 : 1; // a zero-length dash would still leave a round-cap dot
     ring.style.strokeDasharray = String(L);
     ring.style.strokeDashoffset = String(L * (1 - step(u, 1.25, 2.5, ease.inOut)));
-    // The dot travels from the "?" dot to the logo dot, turns amber, and pops on arrival.
+    // The "?" dot is the logo's amber dot: it travels from the "?" position to the logo position and pops on arrival.
     const k = step(u, 1.0, 2.4, ease.inOut), pop = step(u, 2.4, 3.0, ease.spring);
     dot.setAttribute("cx", lerp(20, 31.5, k));
     dot.setAttribute("cy", lerp(34, 8.5, k));
     dot.setAttribute("r", lerp(2.6, 4.2, k) * (1 + 0.28 * Math.sin(Math.PI * clamp((u - 2.4) / 0.6))));
-    dot.style.fill = lerpColor("#1f4e79", "#c8741a", step(u, 1.4, 2.4, ease.inOut));
     // Wordmark: wide and beside the "?" first, then it sits under the mark like a lockup.
     const w = step(u, 1.0, 3.0, ease.inOut), word = $("#l-word");
     word.style.transform = `translate(${lerp(-100, 0, w)}px, ${lerp(0, 235, w)}px) scale(${lerp(1, 0.72, w)})`;
@@ -40,7 +39,7 @@ scene(
    <svg id="l-mark" class="abs" style="width:160px;height:160px;left:780px;top:398px;transform-origin:50% 50%" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
      <path id="l-hook" d="${Q_HOOK}" stroke="#1f4e79" stroke-width="4.5" pathLength="100" stroke-dasharray="100"/>
      <path id="ring" d="${RING}" stroke="#1f4e79" stroke-width="4.5"/>
-     <circle id="l-dot" cx="20" cy="34" r="2.6" fill="#1f4e79"/>
+     <circle id="l-dot" cx="20" cy="34" r="2.6" fill="#c8741a"/>
    </svg>
    <div id="l-iris" class="abs" style="inset:0;background:#fff;clip-path:circle(0px at 50% 50%)"></div>`,
 );
