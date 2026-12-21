@@ -2896,24 +2896,15 @@ article button[aria-label="I face this too"] svg {
   color: var(--accent);
 }
 
-/* About page layout */
+/* About page: plain reading column */
+.ab-prose{max-width:700px;padding-bottom:40px}
 .ab-eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
-.ab .about-hero{padding:72px 0 8px}
+.ab .about-hero{padding:72px 0 0;max-width:none}
+.ab .ab-lead{margin-top:18px;color:var(--muted);font-size:20px;line-height:1.55}
 .ab-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-.ab .blk{padding-top:72px}
-.ab .blk h2{max-width:22em}
-.ab .who-list{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.founder{display:flex;gap:22px;align-items:flex-start;margin-top:24px;padding:28px;border:1px solid var(--edge);border-radius:var(--r);background:var(--soft)}
-.fo-av{flex:none;width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:22px;letter-spacing:.02em}
-.fo-name{font-size:20px;font-weight:700}
-.fo-role{color:var(--muted);font-size:14px;margin:2px 0 14px}
-.founder p{color:var(--muted);max-width:62ch;line-height:1.65;margin:0}
-.fo-body{min-width:0}
-.fo-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.fo-tags span{font-size:13px;font-weight:500;padding:5px 11px;border:1px solid var(--edge);border-radius:999px;background:var(--bg);color:var(--ink)}
-.founder p.fo-lead{font-size:20px;font-weight:600;color:var(--ink);line-height:1.35;margin-bottom:10px}
-.ab .ab-contact{margin-top:72px}
-.ab .blk{padding-top:72px}
-.ab-contact p{color:var(--muted);margin-top:6px}
-.ab .val{min-height:0}
-@media (max-width:560px){.founder{flex-direction:column;padding:22px}.ab .blk{padding-top:52px}}
+.ab-prose section+section{margin-top:56px}
+.ab-prose h2{font-size:clamp(22px,2.6vw,26px);margin:0 0 12px}
+.ab-prose section>p{color:var(--muted);font-size:17px;line-height:1.75;margin:0}
+.ab-prose section>p a{color:var(--accent);font-weight:600}
+.ab-prose .ab-quote{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(24px,3.2vw,30px);line-height:1.3;color:var(--ink);margin:0 0 16px;padding-left:18px;border-left:3px solid var(--accent)}
+.ab .faq{margin-top:4px}
