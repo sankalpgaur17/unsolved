@@ -59,7 +59,7 @@ scene(
   },
   `<div id="rp-all" class="abs" style="inset:0">
     <div id="rp-head" class="big" style="top:48px;font-size:72px">A repository of problems.</div>
-    ${capBlock("rp-cap", "Browse the whole repository")}
+    ${capBlock("rp-cap", "Hunt through every problem")}
   </div>`,
 );
 
@@ -244,7 +244,7 @@ scene(
 );
 
 // ---- the invitation: three short lines
-const CTA = [["Post it.", "#14181f"], ["Solve one.", "#14181f"], ["Join the community.", "#1f4e79"]];
+const CTA = [["Hunt one.", "#14181f"], ["Solve it.", "#14181f"], ["Join the community.", "#1f4e79"]];
 scene(
   "cta", 36.4 + SH + 3.3, END0,
   (u) => {

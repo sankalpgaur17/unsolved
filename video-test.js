@@ -96,17 +96,17 @@ test("scenes 4-5 site and features", async (page, at) => {
     }, sel);
   const inStage = (r, what) =>
     assert(r && r.x >= 0 && r.y >= 0 && r.r <= 1080 && r.b <= 1080, what + " inside stage: " + JSON.stringify(r));
-  assert(flat(await at(16.5)).includes("One stop place."));
+  assert(flat(await at(16.5)).includes("Hunt problems."));
   const h = await box("#st-head");
   assert(h.o > 0.95, "headline opaque");
   inStage(h, "headline");
   const v = flat(await at(19.5));
-  for (const line of ["For students: projects and hackathons", "For innovators: what to build", "For people with real problems: curious minds to solve them"])
+  for (const line of ["For students: problems for projects", "For innovators: problems worth building", "Have a problem? meet the people who solve it"])
     assert(v.includes(line), "audience line: " + line);
   const cs = [await box("#aud-0"), await box("#aud-1"), await box("#aud-2")];
   cs.forEach((c, i) => { assert(c.o > 0.95); inStage(c, "chip " + i); });
   for (let i = 0; i < 2; i++) assert(cs[i].b <= cs[i + 1].y, "chips do not overlap");
-  assert(flat(await at(22.5)).includes("Post a problem"));
+  assert(flat(await at(22.5)).includes("Problems get posted"));
   assert(flat(await at(22.5)).includes("Finding a nearby pharmacy that has your medicine in stock"), "title fully typed");
   await at(25.8);
   assert.equal(await page.evaluate(() => document.querySelector("#pc-count").textContent), "248");
@@ -184,7 +184,7 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   // repository of problems
   const r = flat(await at(40.5));
   assert(r.includes("A repository of problems."), "repo headline");
-  assert(r.includes("Browse the whole repository"));
+  assert(r.includes("Hunt through every problem"));
   const shot = await page.evaluate(() => { const i = document.querySelector("#fr-img"), r = document.querySelector("#fr-win").getBoundingClientRect(); return [i.complete && i.naturalWidth >= 2400, r.x, r.y, r.right, r.bottom]; });
   assert(shot[0], "the real home-page capture is loaded");
   assert(shot[1] >= 0 && shot[3] <= 1080 && shot[4] <= 1080, "repository window inside the stage " + shot);
@@ -223,7 +223,7 @@ test("payoff, steps and the closing call", async (page, at) => {
   assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Unsolved", "problem is unsolved before the payoff");
   // the invitation, then the question, then the logo and the join call
   const cta = flat(await at(64.2));
-  for (const n of ["Post it.", "Solve one.", "Join the community."]) assert(cta.includes(n), "cta line: " + n);
+  for (const n of ["Hunt one.", "Solve it.", "Join the community."]) assert(cta.includes(n), "cta line: " + n);
   assert(await inside(".cta-line"), "cta inside the stage");
   const ask = flat(await at(66.0));
   assert(ask.includes("What's your"), "the question: " + ask);

@@ -37,8 +37,9 @@ export default function About() {
         <section className="about-hero">
           <h1>Good problems should not stay stuck.</h1>
           <p>
-            Unsolved is a public place to post a real problem, get ideas from
-            people who care, and follow people who share your interests.
+            Unsolved is a place to hunt real problems worth solving. If you
+            have a problem of your own, post it and meet the people who want to
+            help solve it.
           </p>
         </section>
 
