@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Unsolved launch poster</title>
+<style>
+@font-face{font-family:Geist;font-weight:400;src:url(fonts/geist-latin-400-normal.woff2)}
+@font-face{font-family:Geist;font-weight:500;src:url(fonts/geist-latin-500-normal.woff2)}
+@font-face{font-family:Geist;font-weight:600;src:url(fonts/geist-latin-600-normal.woff2)}
+@font-face{font-family:Geist;font-weight:700;src:url(fonts/geist-latin-700-normal.woff2)}
+:root{--ink:#14181f;--muted:#555d6b;--edge:#dfe3e8;--accent:#1f4e79;--amber:#c8741a;--soft:#f5f6f8}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1080px;overflow:hidden;position:relative;background:var(--soft);font-family:Geist,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.glow{position:absolute;border-radius:50%}
+.a{left:-240px;top:-200px;width:820px;height:820px;background:radial-gradient(circle,#cfe0f4,rgba(207,224,244,0) 68%)}
+.b{left:520px;top:600px;width:760px;height:760px;background:radial-gradient(circle,#fbe3c6,rgba(251,227,198,0) 68%)}
+.logo{position:absolute;left:70px;top:58px;display:flex;align-items:center;gap:14px;font-size:38px;font-weight:600;letter-spacing:-.03em}
+.logo svg{width:50px;height:50px}
+h1{position:absolute;left:70px;top:140px;font-size:88px;line-height:1.02;letter-spacing:-.04em;font-weight:700}
+h1 span{color:var(--accent)}
+.sub{position:absolute;left:72px;top:338px;width:860px;font-size:31px;line-height:1.35;color:var(--muted);font-weight:500}
+.win{position:absolute;left:70px;top:440px;width:940px;height:470px;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--edge);box-shadow:0 30px 70px rgba(20,24,31,.16)}
+.bar{position:absolute;left:0;right:0;top:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:2}
+.bar i{position:absolute;top:12px;width:12px;height:12px;border-radius:50%}
+.win img{position:absolute;left:-36px;top:-578px;width:1010px}
+.row{position:absolute;left:70px;top:948px;display:flex;gap:12px}
+.chip{height:64px;padding:0 26px;border-radius:14px;background:#fff;border:1px solid var(--edge);display:flex;align-items:center;font-size:28px;font-weight:600;box-shadow:0 8px 22px rgba(20,24,31,.07)}
+.chip b{color:var(--accent);margin-right:8px;font-weight:700}
+.cta{position:absolute;right:70px;top:942px;height:76px;padding:0 38px;border-radius:14px;background:var(--accent);color:#fff;font-size:32px;font-weight:600;display:flex;align-items:center;gap:12px;box-shadow:0 14px 30px rgba(31,78,121,.32)}
+</style></head><body>
+<div class="glow a"></div><div class="glow b"></div>
+<div class="logo"><svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg>unsolved</div>
+<h1>Post a problem.<br><span>Find one worth solving.</span></h1>
+<p class="sub">A public repository of real problems for students, innovators and builders, with people ready to solve them.</p>
+<div class="win"><div class="bar"><i style="left:14px;background:#ff6159"></i><i style="left:34px;background:#ffbd2e"></i><i style="left:54px;background:#28c940"></i></div><img src="shots/home-full.jpg"></div>
+<div class="row"><div class="chip"><b>1</b>Post</div><div class="chip"><b>2</b>Find</div><div class="chip"><b>3</b>Connect</div></div>
+<div class="cta">Join Unsolved <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+</body></html>
