@@ -1,6 +1,5 @@
 const { DatabaseSync } = require("node:sqlite"),
   http = require("http"),
-
   { randomUUID: id } = require("crypto");
 if (process.env.DEMO_MODE !== "1") throw Error("Demo mode required");
 const db = new DatabaseSync(process.env.DB || ":memory:"),
@@ -127,11 +126,13 @@ posts[0].comments = [
   {
     id: id(),
     by: 3,
+    time: Date.now() - 3600000,
     text: "I’ve had the same issue with refill prescriptions. Did any pharmacy offer to reserve it by phone?",
   },
   {
     id: id(),
     by: 4,
+    time: Date.now() - 1800000,
     text: "Our local clinic keeps a list of pharmacies that take stock inquiries by text.",
   },
 ];
@@ -149,278 +150,305 @@ function notify(s, to, p, text) {
   const u = s.users[to];
   u.notes.unshift({ id: p.id, text, title: p.title });
 }
-module.exports=async function demoApi(req,res){
-    try {
-      res.setHeader("Cache-Control", "no-store");
-      res.setHeader("Content-Type", "application/json");
-      check(
-        req.method === "POST" &&
-          req.headers["content-type"] === "application/json",
-      );
-      let raw = "";
-      req.setEncoding("utf8");
-      for await (const chunk of req) {
-        raw += chunk;
-        check(raw.length < 30000);
-      }
-      const a = JSON.parse(raw);
-      const cookie = (name, value, age) =>
-        name +
-        "=" +
-        value +
-        "; HttpOnly; SameSite=Lax; Path=/; Max-Age=" +
-        age +
-        (req.socket.encrypted || req.headers["x-forwarded-proto"] === "https"
-          ? "; Secure"
-          : "");
-      let auth;
-      if (!demo && ["login", "onboard"].includes(a.op)) {
-        auth = await authenticate(a, req);
-        if (auth.sent)
-          res.setHeader("Set-Cookie", cookie("unsolved_probe", "1", 1200));
-        if (!auth.profile) return res.end(JSON.stringify(auth));
-      }
-      const s = JSON.parse(db.prepare("select data from community").get().data),
-        { users, posts } = s;
-      const cookies = req.headers.cookie || "";
-      const useTabSession =
-        !!auth && !/(?:^|;\s*)unsolved_probe=1(?:;|$)/.test(cookies);
-      let token =
-          req.headers["x-unsolved-session"] ||
-          cookies.match(/(?:^|;\s*)sid=([\w-]+)/)?.[1],
-        session = s.sessions[token],
-        me =
-          session?.end > Date.now() && session.demo === demo
-            ? session.me
-            : null,
-        u = users[me],
-        p = posts.find((x) => x.id === a.id);
-      const send = (o) => res.end(JSON.stringify(o)),
-        str = (v, l = 200) =>
-          String(v || "")
-            .trim()
-            .slice(0, l);
-      if(a.op==="searchMembers"){
-        const q=str(a.q).replace(/^@/,"").toLowerCase();
-        return send({members:users.map(({name,handle,pic,bio,profession,photo},i)=>({i,name,handle,pic,bio,profession,photo,contacts:{}})).filter(x=>(x.name+" "+x.handle).toLowerCase().includes(q))})
-      }
-      if (a.op === "login" || auth) {
-        if (demo) {
-          check([0, 1, 2, 3, 4, 5].includes(a.index));
-          me = a.index;
-        } else {
-          const { profile, email } = auth;
-          me = users.findIndex((x) => x.uid === profile.id);
-          if (me < 0)
-            me =
-              users.push({
-                ...user(profile.display_name, null, email),
-                uid: profile.id,
-                handle: profile.username,
-                bio: profile.bio,
-              }) - 1;
-          users[me].email = email;
-        }
-        delete s.sessions[token];
-        token = id();
-        const duration = useTabSession ? 3600 : 2592000;
-        s.sessions[token] = { me, demo, end: Date.now() + duration * 1000 };
-        if (!useTabSession)
-          res.setHeader("Set-Cookie", cookie("sid", token, duration));
-        u = users[me];
-      } else if (a.op === "logout") {
-        delete s.sessions[token];
-        res.setHeader("Set-Cookie", cookie("sid", "", 0));
-        me = null;
-        u = null;
-      } else if (a.op) {
-        check(u);
-        if (a.op === "feedback") {
-          check(str(a.message));
-          (s.feedback ??= []).push({
-            kind: a.kind,
-            message: str(a.message),
-            author: me,
-          });
-          save(s);
-          return res.end(JSON.stringify({ received: true }));
-        }
-        switch (a.op) {
-          case "lookup": {
-            const i=users.findIndex(x=>x.handle===str(a.handle).replace(/^@/,""));
-            check(i>=0&&i!==me);
-            const {name,handle,bio,pic}=users[i];
-            return send({member:{i,name,handle,bio,pic,contacts:{}}});
-          }
-          case "member":{
-            const i=Number(a.id);
-            check(Number.isInteger(i)&&users[i]&&i!==me&&["follow","remove"].includes(a.action));
-            u.following=(u.following||[]).filter(n=>n!==i);
-            if(a.action==="follow")u.following.push(i);
-            break;
-          }
-          case "profile":
-            check(str(a.name));
-            check(!users.some((x,i)=>i!==me && x.handle===a.handle));
-            u.handle=str(a.handle);u.profession=str(a.profession);
-            if(a.photo!==undefined)u.photo=a.photo;
-            u.name = str(a.name);
-            u.bio = str(a.bio);
-
-            for (let k of ["LinkedIn", "X", "Email"])
-              u.contacts[k] = {
-                value: str(a[k]),
-                level: Number(a[k + "level"]),
-              };
-            break;
-          case "post": {
-            check(str(a.title) && str(a.body) && str(a.category));
-            if (p) check(p.author === me);
-            let q = problem(
-              me,
-              str(a.title),
-              str(a.body, 6000),
-              str(a.category),
-              [
-                ...new Set(
-                  str(a.tags)
-                    .split(/[, #]+/)
-                    .filter(Boolean),
-                ),
-              ].slice(0, 5),
-              ["Closed", "Looking for solutions"].includes(a.status)
-                ? a.status
-                : "",
-              !!a.anon,
-            );
-            q.location = str(a.location);
-            q.draft = !!a.draft;
-            if (p) {
-              for (let k of [
-                "title",
-                "body",
-                "category",
-                "tags",
-                "status",
-                "location",
-                "draft",
-              ])
-                p[k] = q[k];
-              p.actions.follow
-                .filter((i) => i !== me)
-                .forEach((i) => notify(s, i, p, "Followed problem updated"));
-            } else posts.unshift(q);
-            break;
-          }
-          case "delete":
-            check(p.author === me);
-            posts.splice(posts.indexOf(p), 1);
-            break;
-          case "react": {
-            check(!p.draft && Object.hasOwn(p.actions, a.kind));
-            let list = p.actions[a.kind];
-            if (list.includes(me)) list.splice(list.indexOf(me), 1);
-            else {
-              list.push(me);
-              if (a.kind === "face" && p.author !== me)
-                notify(s, p.author, p, "Someone faces this too");
-            }
-            break;
-          }
-          case "comment": {
-            check(!p.draft && str(a.text));
-            let parent = p.comments.find((c) => c.id === a.parent);
-            p.comments.push({
-              id: id(),
-              by: me,
-              text: str(a.text, 1500),
-              parent: parent?.id,
-            });
-            for (let i of new Set([p.author, parent?.by, ...p.actions.follow]))
-              if (i != null && i !== me)
-                notify(s, i, p, "New discussion activity");
-            break;
-          }
-          case "report":
-            check(!p.draft);
-            s.reports.push({
-              id: id(),
-              post: p.id,
-              comment: a.comment,
-              reason: str(a.reason),
-            });
-            break;
-          case "review": {
-            check(u.email && u.email === process.env.ADMIN_EMAIL);
-            let r = s.reports.find((x) => x.id === a.report);
-            check(r.post === p.id);
-            if (a.remove) {
-              if (r.comment)
-                p.comments = p.comments.filter((c) => c.id !== r.comment);
-              else posts.splice(posts.indexOf(p), 1);
-            }
-            s.reports.splice(s.reports.indexOf(r), 1);
-            break;
-          }
-          default:
-            check(false);
-        }
-      }
-      if (a.op) save(s);
-      const profile = (i) => {
-let x=users[i];
-        return {
-          i,
-          name: x.name, profession:x.profession,photo:x.photo,
-          pic: x.pic,
-          bio: x.bio,
-          handle: x.handle,
-          contacts: Object.fromEntries(
-            Object.entries(x.contacts).filter(
-              ([k, c]) =>
-                c.level === 1 ||
-(c.level===2 && u),
-            ),
-          ),
-        };
-      };
-      send({
-        tabSession: useTabSession ? token : undefined,
-        demo,
-        me,
-        network:u?(u.following||[]).map(i=>({id:i,person:profile(i)})):undefined,
-        self: u && { ...u, extended:true,email:undefined,followers:users.flatMap((x,i)=>x.following?.includes(me)?[profile(i)]:[]) },
-        reports:
-          u?.email && u.email === process.env.ADMIN_EMAIL
-            ? s.reports
-            : undefined,
-        posts: posts
-          .filter((p) => !p.draft || p.author === me)
-          .map(({ author, actions, comments, ...q }) => ({
-            ...q,
-            owner: author === me,
-            person: q.anon ? null : profile(author),
-            comments: comments.map(({ by, ...c }) => ({
-              ...c,
-              person: q.anon && by === author ? null : profile(by),
-              mine: by === me,
-            })),
-            counts: Object.fromEntries(
-              Object.entries(actions).map(([k, l]) => [
-                k,
-                ["save", "follow"].includes(k) ? 0 : l.length,
-              ]),
-            ),
-            active: Object.keys(actions).filter((k) => actions[k].includes(me)),
-          })),
-      });
-    } catch (e) {
-      res.statusCode = 400;
-      res.end(
-        JSON.stringify({
-          error:
-            "Unable to complete this action. Check your details and try again.",
-        }),
-      );
+module.exports = async function demoApi(req, res) {
+  try {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", "application/json");
+    check(
+      req.method === "POST" &&
+        req.headers["content-type"] === "application/json",
+    );
+    let raw = "";
+    req.setEncoding("utf8");
+    for await (const chunk of req) {
+      raw += chunk;
+      check(raw.length < 30000);
     }
-}
+    const a = JSON.parse(raw);
+    const cookie = (name, value, age) =>
+      name +
+      "=" +
+      value +
+      "; HttpOnly; SameSite=Lax; Path=/; Max-Age=" +
+      age +
+      (req.socket.encrypted || req.headers["x-forwarded-proto"] === "https"
+        ? "; Secure"
+        : "");
+    let auth;
+    if (!demo && ["login", "onboard"].includes(a.op)) {
+      auth = await authenticate(a, req);
+      if (auth.sent)
+        res.setHeader("Set-Cookie", cookie("unsolved_probe", "1", 1200));
+      if (!auth.profile) return res.end(JSON.stringify(auth));
+    }
+    const s = JSON.parse(db.prepare("select data from community").get().data),
+      { users, posts } = s;
+    const cookies = req.headers.cookie || "";
+    const useTabSession =
+      !!auth && !/(?:^|;\s*)unsolved_probe=1(?:;|$)/.test(cookies);
+    let token =
+        req.headers["x-unsolved-session"] ||
+        cookies.match(/(?:^|;\s*)sid=([\w-]+)/)?.[1],
+      session = s.sessions[token],
+      me =
+        session?.end > Date.now() && session.demo === demo ? session.me : null,
+      u = users[me],
+      p = posts.find((x) => x.id === a.id);
+    const send = (o) => res.end(JSON.stringify(o)),
+      str = (v, l = 200) =>
+        String(v || "")
+          .trim()
+          .slice(0, l);
+    if (a.op === "searchMembers") {
+      const q = str(a.q).replace(/^@/, "").toLowerCase();
+      return send({
+        members: users
+          .map(({ name, handle, pic, bio, profession, photo }, i) => ({
+            i,
+            name,
+            handle,
+            pic,
+            bio,
+            profession,
+            photo,
+            contacts: {},
+          }))
+          .filter((x) => (x.name + " " + x.handle).toLowerCase().includes(q)),
+      });
+    }
+    if (a.op === "login" || auth) {
+      if (demo) {
+        check([0, 1, 2, 3, 4, 5].includes(a.index));
+        me = a.index;
+      } else {
+        const { profile, email } = auth;
+        me = users.findIndex((x) => x.uid === profile.id);
+        if (me < 0)
+          me =
+            users.push({
+              ...user(profile.display_name, null, email),
+              uid: profile.id,
+              handle: profile.username,
+              bio: profile.bio,
+            }) - 1;
+        users[me].email = email;
+      }
+      delete s.sessions[token];
+      token = id();
+      const duration = useTabSession ? 3600 : 2592000;
+      s.sessions[token] = { me, demo, end: Date.now() + duration * 1000 };
+      if (!useTabSession)
+        res.setHeader("Set-Cookie", cookie("sid", token, duration));
+      u = users[me];
+    } else if (a.op === "logout") {
+      delete s.sessions[token];
+      res.setHeader("Set-Cookie", cookie("sid", "", 0));
+      me = null;
+      u = null;
+    } else if (a.op) {
+      check(u);
+      if (a.op === "feedback") {
+        check(str(a.message));
+        (s.feedback ??= []).push({
+          kind: a.kind,
+          message: str(a.message),
+          author: me,
+        });
+        save(s);
+        return res.end(JSON.stringify({ received: true }));
+      }
+      switch (a.op) {
+        case "lookup": {
+          const i = users.findIndex(
+            (x) => x.handle === str(a.handle).replace(/^@/, ""),
+          );
+          check(i >= 0 && i !== me);
+          const { name, handle, bio, pic } = users[i];
+          return send({ member: { i, name, handle, bio, pic, contacts: {} } });
+        }
+        case "member": {
+          const i = Number(a.id);
+          check(
+            Number.isInteger(i) &&
+              users[i] &&
+              i !== me &&
+              ["follow", "remove"].includes(a.action),
+          );
+          u.following = (u.following || []).filter((n) => n !== i);
+          if (a.action === "follow") u.following.push(i);
+          break;
+        }
+        case "profile":
+          check(str(a.name));
+          check(!users.some((x, i) => i !== me && x.handle === a.handle));
+          u.handle = str(a.handle);
+          u.profession = str(a.profession);
+          if (a.photo !== undefined) u.photo = a.photo;
+          u.name = str(a.name);
+          u.bio = str(a.bio);
+
+          for (let k of ["LinkedIn", "X", "Email"])
+            u.contacts[k] = {
+              value: str(a[k]),
+              level: Number(a[k + "level"]),
+            };
+          break;
+        case "post": {
+          check(str(a.title) && str(a.body) && str(a.category));
+          if (p) check(p.author === me);
+          let q = problem(
+            me,
+            str(a.title),
+            str(a.body, 6000),
+            str(a.category),
+            [
+              ...new Set(
+                str(a.tags)
+                  .split(/[, #]+/)
+                  .filter(Boolean),
+              ),
+            ].slice(0, 5),
+            ["Closed", "Looking for solutions"].includes(a.status)
+              ? a.status
+              : "",
+            !!a.anon,
+          );
+          q.location = str(a.location);
+          q.draft = !!a.draft;
+          if (p) {
+            for (let k of [
+              "title",
+              "body",
+              "category",
+              "tags",
+              "status",
+              "location",
+              "draft",
+            ])
+              p[k] = q[k];
+            p.actions.follow
+              .filter((i) => i !== me)
+              .forEach((i) => notify(s, i, p, "Followed problem updated"));
+          } else posts.unshift(q);
+          break;
+        }
+        case "delete":
+          check(p.author === me);
+          posts.splice(posts.indexOf(p), 1);
+          break;
+        case "react": {
+          check(!p.draft && Object.hasOwn(p.actions, a.kind));
+          let list = p.actions[a.kind];
+          if (list.includes(me)) list.splice(list.indexOf(me), 1);
+          else {
+            list.push(me);
+            if (a.kind === "face" && p.author !== me)
+              notify(s, p.author, p, "Someone faces this too");
+          }
+          break;
+        }
+        case "comment": {
+          check(!p.draft && str(a.text));
+          let parent = p.comments.find((c) => c.id === a.parent);
+          p.comments.push({
+            id: id(),
+            by: me,
+            time: Date.now(),
+            text: str(a.text, 1500),
+            parent: parent?.id,
+          });
+          for (let i of new Set([p.author, parent?.by, ...p.actions.follow]))
+            if (i != null && i !== me)
+              notify(s, i, p, "New discussion activity");
+          break;
+        }
+        case "report":
+          check(!p.draft);
+          s.reports.push({
+            id: id(),
+            post: p.id,
+            comment: a.comment,
+            reason: str(a.reason),
+          });
+          break;
+        case "review": {
+          check(u.email && u.email === process.env.ADMIN_EMAIL);
+          let r = s.reports.find((x) => x.id === a.report);
+          check(r.post === p.id);
+          if (a.remove) {
+            if (r.comment)
+              p.comments = p.comments.filter((c) => c.id !== r.comment);
+            else posts.splice(posts.indexOf(p), 1);
+          }
+          s.reports.splice(s.reports.indexOf(r), 1);
+          break;
+        }
+        default:
+          check(false);
+      }
+    }
+    if (a.op) save(s);
+    const profile = (i) => {
+      let x = users[i];
+      return {
+        i,
+        name: x.name,
+        profession: x.profession,
+        photo: x.photo,
+        pic: x.pic,
+        bio: x.bio,
+        handle: x.handle,
+        contacts: Object.fromEntries(
+          Object.entries(x.contacts).filter(
+            ([k, c]) => c.level === 1 || (c.level === 2 && u),
+          ),
+        ),
+      };
+    };
+    send({
+      tabSession: useTabSession ? token : undefined,
+      demo,
+      me,
+      network: u
+        ? (u.following || []).map((i) => ({ id: i, person: profile(i) }))
+        : undefined,
+      self: u && {
+        ...u,
+        extended: true,
+        email: undefined,
+        followers: users.flatMap((x, i) =>
+          x.following?.includes(me) ? [profile(i)] : [],
+        ),
+      },
+      reports:
+        u?.email && u.email === process.env.ADMIN_EMAIL ? s.reports : undefined,
+      posts: posts
+        .filter((p) => !p.draft || p.author === me)
+        .map(({ author, actions, comments, ...q }) => ({
+          ...q,
+          owner: author === me,
+          person: q.anon ? null : profile(author),
+          comments: comments.map(({ by, ...c }) => ({
+            ...c,
+            person: q.anon && by === author ? null : profile(by),
+            mine: by === me,
+          })),
+          counts: Object.fromEntries(
+            Object.entries(actions).map(([k, l]) => [
+              k,
+              ["save", "follow"].includes(k) ? 0 : l.length,
+            ]),
+          ),
+          active: Object.keys(actions).filter((k) => actions[k].includes(me)),
+        })),
+    });
+  } catch (e) {
+    res.statusCode = 400;
+    res.end(
+      JSON.stringify({
+        error:
+          "Unable to complete this action. Check your details and try again.",
+      }),
+    );
+  }
+};

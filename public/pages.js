@@ -33,6 +33,14 @@ function renderAccountPage() {
   if (view) view(body, root.dataset);
   icons();
 }
+// "Show more" state survives redraws; it is kept per page address (including the tab).
+const pageLimits = {};
+const pageKey = () => location.pathname + location.search;
+const pageLimit = () => pageLimits[pageKey()] || 10;
+function showMore(view, limit) {
+  pageLimits[pageKey()] = limit;
+  renderAccountPage();
+}
 function timeline(posts, empty, limit = 10, more = "") {
   if (!posts.length) return `<p class="empty">${esc(empty)}</p>`;
   const rows = [...posts].sort((a, b) => b.time - a.time);
@@ -65,7 +73,8 @@ const myTabs = {
     "You are not following any problems yet.",
   ],
 };
-views["my-problems"] = (body, _data, limit = 10) => {
+views["my-problems"] = (body) => {
+  const limit = pageLimit();
   const q = new URLSearchParams(location.search).get("tab");
   const key = myTabs[q] ? q : "published";
   const [, keep, empty] = myTabs[key];
@@ -92,8 +101,12 @@ function myTab(k) {
   renderAccountPage();
 }
 function moreMine(limit) {
-  views["my-problems"]($("#account-body"), null, limit);
-  icons();
+  showMore("my-problems", limit);
+}
+// Newest activity that matters to this member: their own comments, or any comment on their problem.
+function threadTime(p) {
+  const relevant = p.owner ? p.comments : p.comments.filter((c) => c.mine);
+  return Math.max(0, ...relevant.map((c) => c.time || 0)) || p.time;
 }
 function threads() {
   return d.posts
@@ -102,7 +115,7 @@ function threads() {
         !p.draft &&
         (p.comments.some((c) => c.mine) || (p.owner && p.comments.length)),
     )
-    .sort((a, b) => b.time - a.time);
+    .sort((a, b) => threadTime(b) - threadTime(a));
 }
 function thread(p) {
   const replies = p.comments.filter((c) => (p.owner ? true : c.mine));
@@ -114,6 +127,7 @@ function thread(p) {
         (c) =>
           '<div class="item">' +
           person(c.person, "Anonymous") +
+          (c.time ? " <small>" + age(c) + "</small>" : "") +
           (c.parent
             ? "<p><small>Replying to “" +
               esc(
@@ -136,7 +150,8 @@ function thread(p) {
     "</div>"
   );
 }
-views.discussions = (body, _data, limit = 10) => {
+views.discussions = (body) => {
+  const limit = pageLimit();
   const rows = threads();
   body.innerHTML =
     "<h1>Discussions</h1>" +
@@ -150,8 +165,7 @@ views.discussions = (body, _data, limit = 10) => {
       : '<p class="empty">Discussions you join and replies on your problems will appear here.</p>');
 };
 function moreThreads(limit) {
-  views.discussions($("#account-body"), null, limit);
-  icons();
+  showMore("discussions", limit);
 }
 function socialLinks(x) {
   return Object.entries(x.contacts || {})
@@ -178,7 +192,8 @@ function profileHeader(x, extra) {
     "</div></header>"
   );
 }
-views.profile = (body, _data, limit = 10) => {
+views.profile = (body) => {
+  const limit = pageLimit();
   const u = d.self,
     count = (l) => (Array.isArray(l) ? l.length : "—");
   body.innerHTML =
@@ -201,10 +216,10 @@ function editMyProfile() {
   inPage(editAccount);
 }
 function moreProfile(limit) {
-  views.profile($("#account-body"), null, limit);
-  icons();
+  showMore("profile", limit);
 }
-views.member = async (body, data, limit = 10) => {
+views.member = async (body, data) => {
+  const limit = pageLimit();
   const handle = (data.handle || "").replace(/^@/, "");
   let x = d.posts.map((p) => p.person).find((m) => m && m.handle === handle);
   if (!x) {
@@ -233,6 +248,10 @@ views.member = async (body, data, limit = 10) => {
       d.posts.filter((p) => p.person?.i === x.i && !p.draft),
       "No public problems yet.",
       limit,
+      "moreMember",
     );
   icons();
 };
+function moreMember(limit) {
+  showMore("member", limit);
+}

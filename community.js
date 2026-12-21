@@ -491,6 +491,7 @@ async function community(a, me, token) {
           ? null
           : users.get(c.author_id),
       parent: c.parent_comment_id,
+      time: Date.parse(c.created_at),
       mine: replies.has(c.id),
       author: c.is_problem_author,
     });

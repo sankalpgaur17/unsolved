@@ -560,6 +560,80 @@ async function signIn(page) {
       false,
     );
     await page.setViewportSize({ width: 1440, height: 960 });
+
+    // Polish: Show more survives re-renders, Discussions order by latest comment, tap target and placeholder.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + "/my-problems");
+    await page.waitForSelector("#account-body .tabs");
+    await page.evaluate(() => {
+      const base = d.posts.find((p) => p.owner && !p.draft) || d.posts[0];
+      for (let i = 0; i < 25; i++)
+        d.posts.push({
+          ...base,
+          id: "fake-" + i,
+          owner: true,
+          draft: false,
+          anon: false,
+          time: Date.now() - i * 1000,
+          comments: [],
+        });
+      renderAccountPage();
+    });
+    assert.equal(await page.locator("#account-body article").count(), 10);
+    await page.getByText("Show more").click();
+    assert.equal(await page.locator("#account-body article").count(), 20);
+    await page.evaluate(() => draw());
+    assert.equal(
+      await page.locator("#account-body article").count(),
+      20,
+      "Show more kept after redraw",
+    );
+    await page.goto(base + "/");
+    await page.waitForSelector("#list .pc-side");
+    const threadOrder = await page.evaluate(async () => {
+      const [a, b] = d.posts
+        .filter((p) => !p.draft)
+        .slice(0, 2)
+        .map((p) => p.id);
+      const top = () => threads()[0].id;
+      await api({ op: "comment", id: a, text: "first on a" });
+      await new Promise((r) => setTimeout(r, 15));
+      await api({ op: "comment", id: b, text: "then on b" });
+      const afterB = top();
+      await new Promise((r) => setTimeout(r, 15));
+      await api({ op: "comment", id: a, text: "again on a" });
+      return { a, b, afterB, afterA: top() };
+    });
+    assert.equal(threadOrder.afterB, threadOrder.b, "latest comment first (b)");
+    assert.equal(threadOrder.afterA, threadOrder.a, "latest comment first (a)");
+    for (const w of [390, 1440]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(base + "/");
+      await page.waitForSelector("#q");
+      const r = await page.evaluate(() => {
+        const q = document.querySelector("#q"),
+          cs = getComputedStyle(q),
+          ctx = document.createElement("canvas").getContext("2d");
+        ctx.font = cs.fontSize + " " + cs.fontFamily;
+        const need = ctx.measureText(q.placeholder).width,
+          have =
+            q.clientWidth -
+            parseFloat(cs.paddingLeft) -
+            parseFloat(cs.paddingRight);
+        return {
+          need,
+          have,
+          logo: document.querySelector(".nav .brand").getBoundingClientRect()
+            .height,
+        };
+      });
+      assert(
+        r.need <= r.have,
+        "placeholder fits at " + w + ": " + JSON.stringify(r),
+      );
+      assert(r.logo >= 44, "logo tap height at " + w + ": " + r.logo);
+    }
+    await page.setViewportSize({ width: 1440, height: 960 });
     console.log("pages-test passed");
   } finally {
     await b.close();

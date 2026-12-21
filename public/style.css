@@ -2671,3 +2671,6 @@ dialog.rail-drawer {
     margin: 4px 0 8px -12px;
   }
 }
+.nav .brand {
+  min-height: 44px;
+}
