@@ -19,6 +19,44 @@ const vis = () =>
     })
     .map((e) => e.textContent.trim())
     .join(" | ");
+
+const flat = (s) => s.replace(/ \| /g, " ");
+test("scenes 1-2", async (page, at) => {
+  const p1 = flat(await at(1.0));
+  assert(
+    /^Problem is/.test(p1) && !p1.includes("problem."),
+    "partial typing: " + p1,
+  );
+  assert.equal(flat(await at(2.5)), "Problem is the problem.");
+  await at(3.8);
+  assert(
+    await page.evaluate(
+      () =>
+        parseFloat(
+          getComputedStyle(document.querySelector("#q-mark")).opacity,
+        ) > 0.95,
+    ),
+  );
+  assert.equal(flat(await at(3.8)), "Problem is the");
+  assert(flat(await at(6.5)).includes("Finding a problem worth solving is getting difficult."));
+  assert(flat(await at(8.8)).includes("Everything is scattered."));
+  assert(
+    (await page.evaluate(
+      () =>
+        [...document.querySelectorAll(".frag")].filter(
+          (e) => parseFloat(getComputedStyle(e).opacity) > 0.5,
+        ).length,
+    )) >= 8,
+  );
+  await at(9.9);
+  assert(
+    await page.evaluate(() =>
+      [...document.querySelectorAll(".frag")].every(
+        (e) => parseFloat(getComputedStyle(e).opacity) < 0.3,
+      ),
+    ),
+  );
+});
 (async () => {
   const b = await chromium.launch({
     executablePath: "/usr/bin/chromium",
