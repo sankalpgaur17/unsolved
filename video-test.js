@@ -131,27 +131,32 @@ test("scenes 4-5 site and features", async (page, at) => {
   }
 });
 test("scene 6 close and end", async (page, at) => {
-  await at(38.4 + 18.6);
+  await at(38.4 + 22.4);
   const av = await page.evaluate(() =>
     [...document.querySelectorAll("[id^=av-]")].filter((e) => {
       const r = e.getBoundingClientRect(), o = parseFloat(getComputedStyle(e).opacity);
       return o > 0.5 && r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080;
     }).length);
   assert(av >= 6, "avatars inside stage: " + av);
-  assert(flat(await at(38.6 + 18.6)).includes("A community that solves problems."));
+  assert(flat(await at(38.6 + 22.4)).includes("A community that solves problems."));
   const hb = await page.evaluate(() => { const r = document.querySelector("#cl-head").getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; });
   assert(hb[0] >= 0 && hb[2] <= 1080 && hb[3] <= 1080, "headline inside stage " + hb);
   const none = async () => page.evaluate(() => [...document.querySelectorAll("[id^=av-]")].every((e) => parseFloat(getComputedStyle(e).opacity) * parseFloat(getComputedStyle(e.parentElement).opacity) < 0.3 || getComputedStyle(e.closest(".scene")).display === "none"));
-  const end = flat(await at(41.8 + 18.6));
+  const end = flat(await at(71));
   assert(end.includes("unsolved") && !end.includes("community"), "end card: " + end);
   assert(await none(), "no avatars on the end card");
   const ring = await page.evaluate(() => { const e = document.querySelector("#e-ring"); return parseFloat(getComputedStyle(e).strokeDashoffset) / e.getTotalLength(); });
   assert(Math.abs(ring) < 0.01, "end logo ring complete");
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#e-dot")).fill), "rgb(200, 116, 26)");
-  const mid = await at(40.4 + 18.6);
+  assert(end.includes("Join Unsolved"), "end card carries the join call: " + end);
+  const pill = await page.evaluate(() => { const r = document.querySelector("#e-join").getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; });
+  assert(pill[0] >= 0 && pill[2] <= 1080 && pill[3] <= 1080, "join pill inside the stage " + pill);
+  const mark = await page.evaluate(() => { const r = document.querySelector("#e-mark").getBoundingClientRect(); const w = document.querySelector("#e-word").getBoundingClientRect(); return [r.bottom, w.y, w.bottom]; });
+  assert(pill[1] >= mark[2] - 1, "join pill sits below the wordmark " + pill + " " + mark);
+  const mid = await at(66.2);
   assert(mid.includes("unsolved"), "unsolved ? still on screen before the morph ends");
   const h1 = async (t) => { await at(t); return page.evaluate(() => document.querySelector("#stage").innerHTML); };
-  assert.equal(await h1(61), await h1(60.99), "last frame is static");
+  assert.equal(await h1(72), await h1(71.99), "last frame is static");
 });
 test("music", async () => {
   const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), cp = require("node:child_process");
@@ -162,7 +167,7 @@ test("music", async () => {
   assert.equal(buf.readUInt32LE(24), 44100, "sample rate");
   assert.equal(buf.readUInt16LE(34), 16, "16-bit");
   const dataSize = buf.readUInt32LE(40), dur = dataSize / (44100 * 4);
-  assert(Math.abs(dur - 61) < 0.01, "duration " + dur);
+  assert(Math.abs(dur - 72) < 0.01, "duration " + dur);
   const pcm = new Int16Array(buf.buffer, buf.byteOffset + 44, dataSize / 2);
   let peak = 0, el = 0, er = 0;
   for (let i = 0; i < pcm.length; i += 2) { peak = Math.max(peak, Math.abs(pcm[i]), Math.abs(pcm[i + 1])); el += pcm[i] ** 2; er += pcm[i + 1] ** 2; }
@@ -170,9 +175,9 @@ test("music", async () => {
   assert(peak / 32768 > 0.2, "not silent");
   assert(Math.abs(10 * Math.log10(el / er)) < 1.5, "L/R balance " + 10 * Math.log10(el / er));
   // the last 0.1 s is faded out and the riser section is louder than the opening
-  const rms = (a, b) => { let e = 0; for (let i = a * 88200; i < b * 88200; i++) e += pcm[i] ** 2; return Math.sqrt(e / ((b - a) * 88200)); };
+  const rms = (a, b) => { let e = 0; for (let i = Math.round(a * 88200); i < Math.round(b * 88200); i++) e += pcm[i] ** 2; return Math.sqrt(e / Math.round((b - a) * 88200)); };
   assert(rms(11.5, 12.5) > rms(1, 2), "riser louder than the opening");
-  assert(rms(60.9, 61) < rms(30, 31) * 0.1, "faded out at the end");
+  assert(rms(71.9, 72) < rms(30, 31) * 0.1, "faded out at the end");
 });
 test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
@@ -194,13 +199,38 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   for (const n of ["Sankalp Gaur", "Seeker", "Maya", "Arjun", "Lena", "Solver", "Connected", "Connect with solution givers"]) assert(c.includes(n), "connect: " + n);
   assert(await inside(".cn-row") && (await inside("#cn-card")), "connect inside the stage");
   // closing legend
-  assert(flat(await at(57.2)).includes("Hunters"), "closing legend names the three roles");
+  assert(flat(await at(61.2)).includes("Hunters"), "closing legend names the three roles");
   // the closing card and the repository show problems from several sectors, not one
   const sectors = new Set();
-  for (const t of [55.9, 56.8, 57.7, 58.4]) { await at(t); sectors.add(await page.evaluate(() => document.querySelector("#cl-tag").textContent)); }
+  for (const t of [59.7, 60.6, 61.5, 62.1]) { await at(t); sectors.add(await page.evaluate(() => document.querySelector("#cl-tag").textContent)); }
   assert(sectors.size >= 3, "closing card cycles through sectors: " + [...sectors]);
   const repo = flat(await at(40.5));
   for (const sec of ["Fintech", "Healthcare", "Education", "Technology", "Transport", "Environment"]) assert(repo.includes(sec), "repository shows " + sec);
+});
+test("payoff, steps and the closing call", async (page, at) => {
+  const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
+  // hook: loose cards are already on screen in the first second, behind the headline
+  await at(0.8);
+  const hooks = await page.evaluate(() => [...document.querySelectorAll("[id^=hk-]")].filter((e) => parseFloat(getComputedStyle(e).opacity) > 0.3).length);
+  assert(hooks >= 5, "hook cards on screen at 0.8s: " + hooks);
+  // anonymous option gets its own line
+  assert(flat(await at(22.7)).includes("Your name stays hidden"), "anonymous subtext");
+  // how it works + the payoff
+  const sv = flat(await at(57.9));
+  for (const n of ["How it works", "Post", "Discuss", "Build", "Solved"]) assert(sv.includes(n), "steps: " + n + " in " + sv);
+  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Solved");
+  assert(await inside(".sv-node") && (await inside("#sv-card")), "steps and card inside the stage");
+  await at(55.9);
+  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Open", "problem is open before the payoff");
+  // the invitation, then the question, then the logo and the join call
+  const cta = flat(await at(64.2));
+  for (const n of ["Post it.", "Solve one.", "Join the community."]) assert(cta.includes(n), "cta line: " + n);
+  assert(await inside(".cta-line"), "cta inside the stage");
+  const ask = flat(await at(66.0));
+  assert(ask.includes("What's your"), "the question: " + ask);
+  // captions share one style
+  const caps = await page.evaluate(() => ["#cap-0", "#rp-cap", "#pf-cap", "#cn-cap"].map((s) => getComputedStyle(document.querySelector(s)).textTransform + getComputedStyle(document.querySelector(s)).letterSpacing));
+  assert.equal(new Set(caps).size, 1, "all captions share one style: " + caps);
 });
 (async () => {
   const b = await chromium.launch({
@@ -221,7 +251,7 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
       return page.evaluate(vis);
     };
     // Task 1: engine.
-    assert.equal(await page.evaluate(() => DURATION), 61);
+    assert.equal(await page.evaluate(() => DURATION), 72);
     const box = await page.evaluate(() => {
       const r = document.querySelector("#stage").getBoundingClientRect();
       return [r.width, r.height];

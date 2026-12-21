@@ -1,7 +1,7 @@
 // ---- Scenes 7-9: the repository, a member profile, and a seeker meeting solvers. Then the colour wipes.
-const WIPES = [36.4, 42.0, 48.2, 55.0];
+const WIPES = [36.4, 42.0, 48.2, 55.0, 58.8];
 const capBlock = (id, text) =>
-  `<div id="${id}" class="abs" style="left:190px;top:930px;width:700px;height:80px;border-radius:40px;background:var(--ink);color:#fff;font-size:36px;font-weight:600;line-height:80px;text-align:center;opacity:0">${text}</div>`;
+  `<div id="${id}" class="abs" style="left:140px;top:930px;width:800px;height:80px;border-radius:40px;background:var(--ink);color:#fff;font-size:32px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:80px;text-align:center;opacity:0">${text}</div>`;
 const capDraw = (id, u, exit0) => {
   const cp = step(u, 0.3, 0.9), c = $("#" + id), ex = step(u, exit0, exit0 + 0.5);
   c.style.opacity = cp * (1 - ex);
@@ -149,6 +149,73 @@ scene(
     ${SOLVERS.map(([n, c, m], i) => `<div id="cn-${i}" class="rep cn-row" style="left:170px;top:${440 + i * 140}px"><i style="background:${c}">${n[0]}</i><b>${n}</b><em class="abs" style="left:${116 + n.length * 20 + 24}px;top:22px;font-style:normal;font-size:24px;font-weight:600;color:#2e9a62;background:#2e9a6218;border-radius:999px;padding:4px 14px">Solver</em><span>${m}</span></div>`).join("")}
     ${capBlock("cn-cap", "Connect with solution givers")}
   </div>`,
+);
+
+// ---- how it works, and the payoff: a problem goes from posted to solved
+const SV_STEPS = [["Post", "Share it"], ["Discuss", "Talk it through"], ["Build", "Build the fix"], ["Solved", "Problem closed"]];
+const SVX = [190, 423, 657, 890];
+scene(
+  "solved", 55.0, 58.8,
+  (u) => {
+    const ex = step(u, 3.3, 3.75, ease.inOut);
+    $("#sv-all").style.opacity = 1 - ex;
+    $("#sv-all").style.transform = `translateY(${-40 * ex}px)`;
+    fade($("#sv-head"), step(u, 0.3, 0.9), 30);
+    // the track draws from node to node while each step lights up
+    $("#sv-track").setAttribute("x2", lerp(SVX[0], SVX[3], step(u, 0.5, 2.3, ease.inOut)));
+    SV_STEPS.forEach((_, i) => {
+      const a = step(u, 0.5 + 0.6 * i, 0.85 + 0.6 * i, ease.spring), n = $("#sv-n" + i), last = i === 3;
+      n.style.transform = `scale(${lerp(0.7, 1, a)})`;
+      n.style.background = lerpColor("#ffffff", last ? "#2e9a62" : "#1f4e79", step(u, 0.5 + 0.6 * i, 0.8 + 0.6 * i));
+      n.style.borderColor = last ? lerpColor("#1f4e79", "#2e9a62", step(u, 2.3, 2.6)) : "#1f4e79";
+      n.style.color = lerpColor("#1f4e79", "#ffffff", step(u, 0.5 + 0.6 * i, 0.8 + 0.6 * i));
+      const lab = $("#sv-l" + i);
+      lab.style.opacity = step(u, 0.3 + 0.6 * i, 0.7 + 0.6 * i);
+      lab.style.transform = `translateY(${lerp(14, 0, step(u, 0.3 + 0.6 * i, 0.7 + 0.6 * i))}px)`;
+    });
+    // the problem card: Open, then Solved with a ripple
+    const cp = step(u, 0.4, 1.1, ease.spring), card = $("#sv-card");
+    card.style.opacity = step(u, 0.4, 0.8);
+    const done = step(u, 2.3, 2.7, ease.out);
+    card.style.transform = `translateY(${lerp(80, 0, cp)}px) scale(${1 + 0.025 * Math.sin(Math.PI * step(u, 2.3, 2.9, (x) => x))})`;
+    card.style.borderColor = lerpColor("#dfe3e8", "#2e9a62", done);
+    $("#sv-status").textContent = u >= 2.3 ? "Solved" : "Open";
+    const pill = $("#sv-pill");
+    pill.style.background = lerpColor("#fbeedd", "#e3f4ea", done);
+    pill.style.color = lerpColor("#c8741a", "#2e9a62", done);
+    $("#sv-check").style.opacity = done;
+    const rp = step(u, 2.3, 3.0, ease.out);
+    $("#sv-rip").style.opacity = 0.45 * (1 - rp) * (u >= 2.3 ? 1 : 0);
+    $("#sv-rip").style.transform = `scale(${lerp(0.6, 3.2, rp)})`;
+  },
+  `<div id="sv-all" class="abs" style="inset:0">
+    <div id="sv-head" class="big" style="top:66px;font-size:72px">How it works</div>
+    <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke-linecap="round"><line x1="190" y1="282" x2="890" y2="282" stroke="#dfe3e8" stroke-width="6"/><line id="sv-track" x1="190" y1="282" x2="190" y2="282" stroke="#1f4e79" stroke-width="6"/></svg>
+    ${SV_STEPS.map(([n, sub], i) => `<div id="sv-n${i}" class="sv-node abs" style="left:${SVX[i] - 44}px;top:238px;width:88px;height:88px;border-radius:50%;background:#fff;border:4px solid #1f4e79;color:#1f4e79;font-size:38px;font-weight:700;display:flex;align-items:center;justify-content:center"><span>${i + 1}</span></div>
+    <div id="sv-l${i}" class="abs" style="left:${SVX[i] - 116}px;top:346px;width:232px;text-align:center;opacity:0"><div style="font-size:38px;font-weight:700;letter-spacing:-.01em">${n}</div><div class="muted" style="font-size:28px;margin-top:4px;white-space:nowrap">${sub}</div></div>`).join("")}
+    <div id="sv-card" class="card" style="left:160px;top:560px;width:760px;height:250px;border-width:3px">
+      <div class="pill" style="left:32px;top:30px;height:46px;padding:0 20px;background:#0f8a8a1f;color:#0f8a8a;font-size:28px">Fintech</div>
+      <div id="sv-pill" class="pill" style="right:32px;top:26px;height:54px;padding:0 24px;background:#fbeedd;color:#c8741a;font-size:30px"><i id="sv-rip" class="abs" style="left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#2e9a62;opacity:0"></i><svg id="sv-check" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2e9a62" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px;opacity:0;position:relative"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="sv-status" style="position:relative">Open</span></div>
+      <div class="t" style="left:32px;top:100px;width:696px;white-space:normal;font-size:38px;font-weight:600;line-height:1.2;letter-spacing:-.02em">${FIN}</div>
+      <div class="t muted" style="left:32px;top:196px;font-size:28px">131 face this · 24 replies</div>
+    </div>
+  </div>`,
+);
+
+// ---- the invitation: three short lines
+const CTA = [["Post it.", "#14181f"], ["Solve one.", "#14181f"], ["Join the community.", "#1f4e79"]];
+scene(
+  "cta", 36.4 + SH + 3.3, END0,
+  (u) => {
+    const ex = step(u, 2.5, 2.9, ease.inOut);
+    CTA.forEach((_, i) => {
+      const p = step(u, 0.2 + 0.6 * i, 0.8 + 0.6 * i, ease.out), el = $("#cta-" + i);
+      el.style.opacity = p * (1 - ex);
+      el.style.transform = `translateY(${lerp(50, 0, p) - 40 * ex}px)`;
+      el.style.filter = `blur(${lerp(10, 0, p)}px)`;
+    });
+  },
+  CTA.map(([t, c], i) => `<div id="cta-${i}" class="cta-line big" style="top:${300 + i * 130}px;font-size:92px;color:${c};opacity:0">${t}</div>`).join(""),
 );
 
 // ---- colour wipes at every scene change: an accent panel with an amber edge sweeps across and away

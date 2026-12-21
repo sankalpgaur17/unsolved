@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Synthesize the launch film's original score. Usage: python3 video/music.py out.wav
 
-Pure numpy, no samples, no licensed material. 44.1 kHz stereo 16-bit, exactly 61.000 s.
+Pure numpy, no samples, no licensed material. 44.1 kHz stereo 16-bit, exactly 72.000 s.
 A modern, driving electronic track at 75 bpm (half-time feel): kick, sub bass, claps, hats, a
 bright saw arpeggio and a sidechained pad that ducks on every kick.
 
@@ -18,7 +18,7 @@ import wave
 import numpy as np
 
 SR = 44100
-DUR = 61.0
+DUR = 72.0
 N = int(SR * DUR)
 rng = np.random.default_rng(7)  # fixed seed: the render is reproducible
 
@@ -200,30 +200,42 @@ for tc, m in zip([20.0, 23.2, 26.4, 29.6, 32.8], [86, 83, 81, 78, 83]):
     lead(tc, m, 1.4, 0.9, pan=-0.15)
     lead(tc, m - 12, 1.4, 0.5, pan=0.15)
     hat(tc, 2.0, open_=True)
-# --- repository, profile and connect: the groove keeps running, with a stripped section for the profile.
+# --- repository, profile, connect and the "how it works" payoff: the groove keeps running.
 groove(36.4, 42.0, 20.0)
 groove(42.0, 48.2, 20.0, intensity=0.8, claps=True)
-groove(48.2, 52.0, 20.0, intensity=1.0)
-# --- 52-55: build, gap, second drop.
-swell(52.0, 3.0, 1.2)
-groove(52.0, 54.4, 20.0, intensity=1.0, arp=False)
-tr = 53.0
+groove(48.2, 57.0, 20.0, intensity=1.0)
+chime(57.3, 0.7)  # the problem is marked solved
+# --- 56.8-58.8: build, then the community drop.
+swell(56.6, 2.2, 1.2)
+tr = 57.4
 gap = 0.4
-while tr < 54.95:
-    snare(tr, 0.5 + 0.7 * (tr - 53.0) / 2.0)
+while tr < 58.75:
+    snare(tr, 0.5 + 0.7 * (tr - 57.4) / 1.4)
     gap = max(0.06, gap * 0.85)
     tr += gap
-boom(55.0, 1.2)
-groove(55.0, 59.0, 55.0, intensity=1.15)
-for tc, m in zip([55.0, 56.6, 58.2], [86, 90, 88]):
+boom(58.8, 1.2)
+groove(58.8, 65.0, 58.8, intensity=1.15)
+for tc, m in zip([58.8, 60.4, 62.0], [86, 90, 88]):
     lead(tc, m, 1.8, 1.0, pan=0.0)
     lead(tc, m - 12, 1.8, 0.5, pan=0.2)
-# --- 59.0-61: the groove cuts, a reverse swell lands the logo with a boom, chime and a resolved chord.
-swell(58.9, 0.8, 1.0)
-boom(59.7, 0.9)
-chime(59.7, 1.0)
-pad(59.7, [50, 57, 62, 66, 69, 74], 2.0, 3.2)
-kick(59.7, 1.0)
+# the three invitation lines land on the beat
+for tc, m in zip([62.3, 62.9, 63.5], [81, 85, 88]):
+    pluck(tc, m, 0.6, 2.2, pan=0.0)
+    hat(tc, 2.0, open_=True)
+# --- 65-68.2: the groove drops out for the question; a sparse pad, a sub pulse and a riser into the logo.
+pad(65.0, [50, 57, 62], 3.4, 1.8)
+for k in range(4):
+    n = int(0.4 * SR)
+    tn = tt(n)
+    drums.add(np.sin(2 * np.pi * (50 - 12 * tn / 0.4) * tn) * np.exp(-tn * 10), 65.4 + 0.8 * k, gain=0.22)
+swell(65.6, 2.6, 1.0)
+boom(68.1, 1.0)
+chime(68.1, 1.0)
+kick(68.1, 1.0)
+# the closing chord, then a long tail
+pad(68.1, [50, 57, 62, 66, 69, 74], 3.9, 2.2)
+lead(69.1, 86, 2.4, 0.8, pan=-0.15)
+lead(69.1, 74, 2.4, 0.5, pan=0.15)
 
 # --- master: sidechain the musical bus, soft-clip the sum, fade the very end, normalise below -3 dBFS.
 L = drums.L + mus.L * duck + fx.L
@@ -231,7 +243,7 @@ R = drums.R + mus.R * duck + fx.R
 L, R = np.tanh(2.6 * L), np.tanh(2.6 * R)
 fade = np.ones(N)
 fade[: int(0.05 * SR)] = np.linspace(0, 1, int(0.05 * SR))
-fn = int(0.9 * SR)
+fn = int(1.6 * SR)
 fade[-fn:] = np.linspace(1, 0, fn) ** 1.4
 L, R = L * fade, R * fade
 peak = max(np.abs(L).max(), np.abs(R).max())

@@ -46,5 +46,22 @@ scene(
   },
   logoHtml("l-", true),
 );
-// The film ends the same way: "unsolved ?" turns into the logo (1.45x faster, lands at about 59.7s, then holds to the end).
-scene("end", 39.3 + SH, DURATION, (u) => logoMorph("e-", u * 1.45), logoHtml("e-", false));
+// The film ends on a question and an invitation: "What's your unsolved ?" then the "?" becomes the logo and a join call lands.
+const END0 = 65.0;
+scene(
+  "end", END0, DURATION,
+  (u) => {
+    // morph clock: the lockup fades in at 0.5-1.0 (local), the "?" becomes the logo 1.5-3.1, wordmark settled by 3.5
+    logoMorph("e-", u - 0.5);
+    const ask = $("#e-ask"), ap = step(u, 0.15, 0.75), gone = step(u, 1.4, 1.9);
+    ask.style.opacity = ap * (1 - gone);
+    ask.style.transform = `translateY(${lerp(30, 0, ap) - 20 * gone}px)`;
+    const j = step(u, 3.9, 4.6, ease.spring), pill = $("#e-join");
+    pill.style.opacity = step(u, 3.9, 4.3);
+    pill.style.transform = `translateY(${lerp(40, 0, j)}px) scale(${lerp(0.9, 1, j)})`;
+    pill.style.boxShadow = `0 ${10 + 6 * Math.sin(Math.min(u, 6) * 2.4)}px ${30 + 12 * Math.sin(Math.min(u, 6) * 2.4)}px rgba(31, 78, 121, 0.28)`;
+  },
+  logoHtml("e-", false) +
+    `<div id="e-ask" class="big" style="top:250px;font-size:76px;font-weight:600;opacity:0">What's your</div>
+   <div id="e-join" class="pill" style="left:350px;top:800px;width:380px;height:92px;background:var(--accent);color:#fff;font-size:40px;opacity:0"><span>Join Unsolved</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="margin-left:12px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>`,
+);

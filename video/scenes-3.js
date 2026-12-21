@@ -124,6 +124,7 @@ scene(
     const tg = step(u, 2.0, 2.3, ease.inOut);
     $("#tg").style.background = lerpColor("#cfd6de", "#1f4e79", tg);
     $("#tg-k").style.left = lerp(4, 38, tg) + "px";
+    $("#tg-sub").style.opacity = step(u, 2.15, 2.5);
     const press = Math.sin(Math.PI * step(u, 2.6, 2.9, (x) => x));
     $("#pc-post").style.transform = `scale(${1 - 0.06 * press})`;
     $("#pc-form").style.opacity = 1 - step(u, 2.75, 3.15);
@@ -191,7 +192,8 @@ scene(
       <div id="pc-title" class="t" style="left:40px;top:84px;width:740px;white-space:normal;font-size:42px;font-weight:600;line-height:1.2;letter-spacing:-.02em">${seg("pc-t")}</div>
       <div id="pc-form" class="abs" style="left:0;top:0;width:820px;height:520px">
         <div id="tg" class="abs" style="left:40px;top:262px;width:76px;height:42px;border-radius:21px;background:#cfd6de"><i id="tg-k" class="abs" style="left:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)"></i></div>
-        <div class="t" style="left:134px;top:266px;font-size:34px;font-weight:500">Post anonymously</div>
+        <div class="t" style="left:134px;top:262px;font-size:34px;font-weight:500">Post anonymously</div>
+        <div id="tg-sub" class="t muted" style="left:134px;top:312px;font-size:28px;opacity:0">Your name stays hidden</div>
         <div id="pc-post" class="pill" style="left:40px;top:390px;width:260px;height:76px;background:var(--accent);color:#fff;font-size:32px">Post problem</div>
       </div>
       <div id="pc-meta" class="abs" style="left:0;top:0;width:820px;height:520px;opacity:0">
@@ -218,5 +220,5 @@ scene(
       <div id="vb-title" class="big" style="top:640px;font-size:64px">First Step</div>
     </div>
   </div>
-  <div id="cap" class="abs" style="left:190px;top:930px;width:700px;height:80px;border-radius:40px;background:var(--ink);overflow:hidden;opacity:0"><div id="cap-in" class="abs" style="left:0;top:0;width:700px">${CAPS.map((c, i) => `<div id="cap-${i}" style="height:80px;line-height:80px;text-align:center;font-size:36px;font-weight:600;color:#fff">${c}</div>`).join("")}</div></div>`,
+  <div id="cap" class="abs" style="left:140px;top:930px;width:800px;height:80px;border-radius:40px;background:var(--ink);overflow:hidden;opacity:0"><div id="cap-in" class="abs" style="left:0;top:0;width:800px">${CAPS.map((c, i) => `<div id="cap-${i}" style="height:80px;line-height:80px;text-align:center;font-size:32px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#fff">${c}</div>`).join("")}</div></div>`,
 );
