@@ -14,7 +14,7 @@
 
 - Stage is exactly 1080x1080 px, `window.DURATION = 42`, 30 fps.
 - Palette: ink `#14181f`, dark bg `#0b0f14`, accent `#1f4e79` (light variant `#8db6e3` on dark), amber `#c8741a`, soft `#f5f6f8`, edge `#dfe3e8`. Font Geist 400/500/600/700 loaded from `video/fonts/` (no network). Squarish cards, radius 14px.
-- Exact on-screen copy (from the spec): "Problem is the problem."; "Finding a problem worth solving is getting difficult."; "Everything is scattered."; "unsolved"; "One stop place."; audience lines "For students: projects and hackathons", "For innovators: what to build", "For people with real problems: curious minds to solve them"; "A community that solves problems."; "unsolved.live".
+- Exact on-screen copy (from the spec): "Problem is the problem."; "Finding a problem worth solving is getting difficult."; "Everything is scattered."; "unsolved"; "One stop place."; audience lines "For students: projects and hackathons", "For innovators: what to build", "For people with real problems: curious minds to solve them"; "A community that solves problems."; "unsolved".
 - Sample content only: the pharmacy demo problem, fictional first names (Maya, Arjun, Lena, Sam). No real emails or member data.
 - `seek(t)` must be pure and idempotent: any order of calls gives the same frame. No timers, no CSS transitions or animations, no randomness (use a seeded function).
 - Text readable: every text block visible at rest for at least 1.2 s; text at least 34 px on the 1080 stage.
@@ -98,9 +98,9 @@
 - Modify: `video/index.html`, `video-test.js`
 
 **Interfaces:**
-- Produces: scene `close` (36-42 s): the badge collapses into the logo mark; 7 avatar circles (initials Maya, Arjun, Lena, Sam, Noor, Ravi, Ana, flat colour discs) fly in from the edges along curved paths and orbit one central problem card; thin lines connect them (draw-on). "A community that solves problems." at 38.6 s (hold from 39.2). From 40.2 s everything scales down into the centre, the logo mark and wordmark appear with "unsolved.live" below (final end card holds 41-42 s, fully static at t=42).
+- Produces: scene `close` (36-42 s): the badge collapses into the logo mark; 7 avatar circles (initials Maya, Arjun, Lena, Sam, Noor, Ravi, Ana, flat colour discs) fly in from the edges along curved paths and orbit one central problem card; thin lines connect them (draw-on). "A community that solves problems." at 38.6 s (hold from 39.2). From 40.2 s everything scales down into the centre, the logo mark and wordmark appear with "unsolved" below (final end card holds 41-42 s, fully static at t=42).
 
-- [ ] **Step 1: Write the failing tests.** `seek(38)`: at least 6 avatar circles visible inside the stage; `seek(39.6)`: "A community that solves problems." visible; `seek(41.8)`: "unsolved.live" and the logo visible, and no avatar circle visible; `seek(42)` equals `seek(41.99)` visually (same innerHTML hash of visible text).
+- [ ] **Step 1: Write the failing tests.** `seek(38)`: at least 6 avatar circles visible inside the stage; `seek(39.6)`: "A community that solves problems." visible; `seek(41.8)`: "unsolved" and the logo visible, and no avatar circle visible; `seek(42)` equals `seek(41.99)` visually (same innerHTML hash of visible text).
 - [ ] **Step 2: Run it.** Expected: FAIL.
 - [ ] **Step 3: Implement** the scene.
 - [ ] **Step 4: Run `node video-test.js`.** Expected: PASS. Contact sheet 36.5, 37.8, 39.2, 40.6, 41.9 s.
@@ -123,4 +123,4 @@
 - [ ] **Step 5: Commit** ("Add launch music and the rendered video").
 
 
-> **Amendment (user, 2026-12-21):** the video ends with "unsolved ?" turning into the logo again (same morph as scene 3), holding on logo, wordmark and "unsolved.live" as the final frame. The "?" curve is the logo's blue ring and its dot is the logo's amber dot. The whole video uses the light palette.
+> **Amendment (user, 2026-12-21):** the video ends with "unsolved ?" turning into the logo again (same morph as scene 3), holding on logo, wordmark and "unsolved" as the final frame. The "?" curve is the logo's blue ring and its dot is the logo's amber dot. The whole video uses the light palette.

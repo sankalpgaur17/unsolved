@@ -9,7 +9,7 @@ A ~42 second square (1080x1080, 30 fps) animated launch film for X and LinkedIn 
 3. 10-15s "unsolved ?": the "?" morphs into the Unsolved logo (open ring, amber dot).
 4. 15-20s "One stop place." The site appears. Three lines: students (projects, hackathons), innovators (what to build), people with real problems (curious minds to solve them).
 5. 20-36s Five features, ~3 s each: post a problem (with anonymous option), "I face this too" counter, discussion replies, search and category filters, badge unlock.
-6. 36-42s Faces connect around one problem: "A community that solves problems." Then unsolved.live.
+6. 36-42s Faces connect around one problem: "A community that solves problems." Then the logo and the word "unsolved" only (no URL).
 
 ## Goals
 - Premium, deliberate transitions: type-to-glyph morph, scatter-to-logo convergence, a circular iris from the logo revealing the site, shared-element "magic move" of the problem card between feature scenes, masked wipes, counters and springs with easing, a closing collapse back to the logo.
