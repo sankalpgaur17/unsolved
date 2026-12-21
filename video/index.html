@@ -137,14 +137,18 @@
     <div id="stage"></div>
     <script>
       window.DURATION = 72; // film time: scene times in the scene files are all in film time
-      // Pacing: the film plays 1.25x slower than film time so every line stays on screen long enough to read.
-      window.PACE = 1.25;
+      // Pacing: the film plays 1.15x slower than film time so every line stays on screen long enough to read.
+      window.PACE = 1.15;
       window.LENGTH = window.DURATION * window.PACE; // real seconds
-      window.ready = Promise.all(
-        ["400", "500", "600", "700"].map((w) =>
-          document.fonts.load(w + " 40px Geist"),
-        ),
-      );
+      window.ready = Promise.all([
+        ...["400", "500", "600", "700"].map((w) => document.fonts.load(w + " 40px Geist")),
+        // real site captures, decoded up front so a frame never renders a half-loaded image
+        ...["home-out", "home-full"].map((n) => {
+          const im = new Image();
+          im.src = "shots/" + n + ".jpg";
+          return im.decode();
+        }),
+      ]);
       const $ = (s, r = document) => r.querySelector(s);
       const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
       const lerp = (a, b, x) => a + (b - a) * x;

@@ -1,6 +1,6 @@
 # Unsolved launch film
 
-A 90 second, 1080x1080, 30 fps square film for X and LinkedIn, with an original synthesized, driving electronic score. Light palette, captions only (it plays muted).
+An 83 second, 1080x1080, 30 fps square film for X and LinkedIn, with an original synthesized, driving electronic score. Light palette, captions only (it plays muted).
 
 Story: "Problem is the problem." → everything is scattered → `unsolved ?` becomes the logo → one stop place for students, innovators and people with real problems → a quick tour with colour-wipe transitions: post a problem, "I face this too", the discussion, search and categories, a badge → a repository of problems → a member profile with badges → a seeker posts a real problem and solvers connect → a community of hunters, solvers and seekers → a "solved" payoff with a how-it-works strip → the community → "Post it. Solve one. Join the community." → "What's your unsolved?" → `unsolved ?` becomes the logo and a "Join Unsolved" call holds to the end.
 

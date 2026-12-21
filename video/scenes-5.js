@@ -1,5 +1,22 @@
-// ---- Scenes 7-9: the repository, a member profile, and a seeker meeting solvers. Then the colour wipes.
-const WIPES = [36.4, 42.0, 48.2, 55.0, 58.8];
+// ---- Scenes 7-9: the repository, a member profile, and a seeker meeting solvers, then the payoff.
+// Scenes hand over with a soft push: the old one slides up, shrinks and blurs while the next rises under a rounded mask.
+const OV = 0.45; // scenes stay on stage this long past their cut so the two overlap
+const pushIn = (el, p) => {
+  el.style.opacity = step(p, 0, 0.5);
+  el.style.transform = `translateY(${lerp(170, 0, p)}px) scale(${lerp(0.95, 1, p)})`;
+  el.style.filter = p >= 1 ? "none" : `blur(${lerp(10, 0, p)}px)`;
+  el.style.clipPath = p >= 1 ? "none" : `inset(0 0 0 0 round ${lerp(70, 0, p)}px)`;
+};
+const pushOut = (el, p) => {
+  el.style.opacity = 1 - p;
+  el.style.transform = `translateY(${-110 * p}px) scale(${lerp(1, 0.94, p)})`;
+  el.style.filter = p <= 0 ? "none" : `blur(${lerp(0, 8, p)}px)`;
+};
+// every scene root gets both: in over its first 0.6 s, out from \`out\` on
+const pushRoot = (id, u, out) => {
+  const el = $("#" + id), pi = ease.out(step(u, 0, 0.6)), po = step(u, out, out + OV, ease.inOut);
+  if (po > 0) pushOut(el, po); else pushIn(el, pi);
+};
 const capBlock = (id, text) =>
   `<div id="${id}" class="abs" style="left:140px;top:930px;width:800px;height:80px;border-radius:40px;background:var(--ink);color:#fff;font-size:32px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:80px;text-align:center;opacity:0">${text}</div>`;
 const capDraw = (id, u, exit0) => {
@@ -21,31 +38,35 @@ const ROWS = [
   ["Bus timings change with no notice", "Transport · 58 face this · 11 replies", "#c8741a"],
   ["Plastic waste at campus canteens", "Environment · 41 face this · 7 replies", "#2e9a62"],
 ];
+// A real capture of the live site (video/capture.js): home page, hero then the Browse problems grid.
+const SHOT_W = 1200; // css px the capture was taken at
+const shotWin = (id, src, h) =>
+  `<div id="${id}" class="card" style="left:30px;top:160px;width:1020px;height:${h}px;overflow:hidden;border-radius:18px"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:2"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="${id}-img" src="${src}" style="position:absolute;left:0;top:36px;width:${SHOT_W}px;transform-origin:0 0"></div>`;
+const REPO_KF = [ // [u, scale, tx, ty] camera over the capture
+  [0.5, 0.85, 0, 0], [1.6, 0.85, 0, -140], [2.8, 0.85, 0, -655], [4.2, 0.85, 0, -655], [5.4, 1.15, -180, -1135],
+];
+const camAt = (kf, u) => {
+  if (u <= kf[0][0]) return kf[0].slice(1);
+  for (let i = 1; i < kf.length; i++) {
+    if (u <= kf[i][0]) { const p = ease.inOut(step(u, kf[i - 1][0], kf[i][0])); return [1, 2, 3].map((j) => lerp(kf[i - 1][j], kf[i][j], p)); }
+  }
+  return kf[kf.length - 1].slice(1);
+};
 scene(
-  "repo", 36.4, 42.0,
+  "repo", 36.4, 42.0 + OV,
   (u) => {
-    const ex = step(u, 5.2, 5.6, ease.inOut);
-    $("#rp-all").style.opacity = 1 - ex;
-    $("#rp-all").style.transform = `translateY(${-40 * ex}px)`;
+    pushRoot("rp-all", u, 5.6);
     fade($("#rp-head"), step(u, 0.35, 0.95), 30);
-    ROWS.forEach((_, i) => {
-      const p = step(u, 0.7 + 0.14 * i, 1.4 + 0.14 * i, ease.out), el = $("#rp-" + i);
-      el.style.opacity = p;
-      // a masked slide from the right: the row is revealed left to right as it settles
-      el.style.transform = `translateX(${lerp(160, 0, p)}px)`;
-      el.style.clipPath = `inset(0 ${lerp(100, 0, p)}% 0 0 round 14px)`;
-    });
-    // the feed drifts up like a scroll, and one row lights up as if hovered
-    $("#rp-feed").style.transform = `translateY(${-26 * clamp((u - 1.4) / 3.6)}px)`;
-    const hv = step(u, 3.0, 3.4);
-    $("#rp-0").style.borderColor = lerpColor("#dfe3e8", "#1f4e79", hv);
+    const [sc, tx, ty] = camAt(REPO_KF, u);
+    $("#rp-win-img").style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+    const wp = step(u, 0.3, 1.1, ease.spring);
+    $("#rp-win").style.transform = `translateY(${lerp(120, 0, wp)}px)`;
+    $("#rp-win").style.opacity = step(u, 0.3, 0.7);
     capDraw("rp-cap", u, 5.2);
   },
   `<div id="rp-all" class="abs" style="inset:0">
-    <div id="rp-head" class="big" style="top:62px;font-size:72px">A repository of problems.</div>
-    <div id="rp-feed" class="abs" style="left:0;top:0;width:1080px;height:900px">
-    ${ROWS.map(([t, m, c], i) => `<div id="rp-${i}" class="card rp-row" style="left:100px;top:${200 + i * 118}px;width:880px;height:104px"><i class="abs" style="left:28px;top:38px;width:28px;height:28px;border-radius:50%;background:${c}1f;border:3px solid ${c}"></i><div class="t" style="left:84px;top:16px;font-size:32px;font-weight:600;letter-spacing:-.01em">${t}</div><div class="t muted" style="left:84px;top:62px;font-size:26px">${m}</div></div>`).join("")}
-    </div>
+    <div id="rp-head" class="big" style="top:48px;font-size:72px">A repository of problems.</div>
+    ${shotWin("rp-win", "shots/home-full.jpg", 740)}
     ${capBlock("rp-cap", "Browse the whole repository")}
   </div>`,
 );
@@ -64,11 +85,9 @@ const miniBadge = (i, tier, num, unit) => {
 };
 const PF_BADGES = [["bronze", 1, "PROBLEMS"], ["silver", 10, "COMMENTS"], ["gold", 25, "FACED IT"], ["obs", 1, "SPECIAL"]];
 scene(
-  "profile", 42.0, 48.2,
+  "profile", 42.0, 48.2 + OV,
   (u) => {
-    const ex = step(u, 5.4, 5.9, ease.inOut);
-    $("#pf-all").style.opacity = 1 - ex;
-    $("#pf-all").style.transform = `translateY(${-40 * ex}px)`;
+    pushRoot("pf-all", u, 6.2);
     const p = step(u, 0.3, 1.1, ease.spring), card = $("#pf-card");
     card.style.opacity = step(u, 0.3, 0.7);
     card.style.transform = `translateY(${lerp(120, 0, p)}px)`;
@@ -84,7 +103,7 @@ scene(
     btn.style.background = lerpColor("#1f4e79", "#e8f0f8", f);
     btn.style.color = lerpColor("#ffffff", "#1f4e79", f);
     $("#pf-follow-t").textContent = f > 0.5 ? "Following" : "Follow";
-    capDraw("pf-cap", u, 5.4);
+    capDraw("pf-cap", u, 5.7);
   },
   `<div id="pf-all" class="abs" style="inset:0">${pbDefs}
     <div id="pf-card" class="card" style="left:160px;top:130px;width:760px;height:660px">
@@ -108,18 +127,13 @@ const SOLVERS = [
   ["Lena", "#2e9a62", "I know a payments network."],
 ];
 scene(
-  "connect", 48.2, 55.0,
+  "connect", 48.2, 55.0 + OV,
   (u) => {
-    const ex = step(u, 6.3, 6.8, ease.inOut);
-    $("#cn-all").style.opacity = 1 - ex;
-    $("#cn-all").style.transform = `translateY(${-40 * ex}px)`;
+    pushRoot("cn-all", u, 6.8);
     const sp = step(u, 0.3, 1.0, ease.spring), cp = step(u, 0.6, 1.3, ease.spring);
     const sk = $("#cn-seeker");
     sk.style.opacity = step(u, 0.3, 0.7);
     sk.style.transform = `scale(${lerp(0.6, 1, sp)})`;
-    const card = $("#cn-card");
-    card.style.opacity = step(u, 0.6, 1.0);
-    card.style.transform = `translateX(${lerp(60, 0, cp)}px)`;
     // the new problem pings out to the solvers
     const pg = step(u, 1.2, 2.2, ease.out);
     $("#cn-ping").style.opacity = 0.4 * (1 - pg) * (u >= 1.2 ? 1 : 0);
@@ -136,13 +150,12 @@ scene(
     const pl = step(u, 4.9, 5.3, ease.spring), pill = $("#cn-pill");
     pill.style.opacity = step(u, 4.9, 5.2);
     pill.style.transform = `scale(${lerp(0.7, 1, pl)})`;
-    capDraw("cn-cap", u, 6.3);
+    capDraw("cn-cap", u, 6.5);
   },
   `<div id="cn-all" class="abs" style="inset:0">
     <div id="cn-ping" class="abs" style="left:350px;top:150px;width:600px;height:190px;border-radius:14px;border:4px solid #c8741a;opacity:0"></div>
     <div id="cn-seeker" class="abs" style="left:180px;top:200px;width:96px;height:96px;border-radius:50%;background:#c8741a;color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,24,31,.18)">S</div>
     <div class="t" style="left:98px;top:304px;font-size:30px;font-weight:700;width:260px;text-align:center">Sankalp Gaur</div>
-    <div id="cn-card" class="card" style="left:350px;top:150px;width:600px;height:190px;padding:28px 32px;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em;display:flex;align-items:center">${FIN}</div>
     <div class="t muted" style="left:352px;top:108px;font-size:30px;font-weight:500">Seeker</div>
     <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke="#c8741a" stroke-width="6" stroke-linecap="round"><line id="cn-line" x1="228" y1="352" x2="228" y2="352" style="opacity:0"/></svg>
     <div id="cn-pill" class="pill" style="left:262px;top:366px;height:52px;padding:0 22px;background:#c8741a;color:#fff;font-size:30px;opacity:0">Connected</div>
@@ -155,11 +168,9 @@ scene(
 const SV_STEPS = [["Post", "Share it"], ["Discuss", "Talk it through"], ["Build", "Build the fix"], ["Solved", "Problem closed"]];
 const SVX = [190, 423, 657, 890];
 scene(
-  "solved", 55.0, 58.8,
+  "solved", 55.0, 58.8 + OV,
   (u) => {
-    const ex = step(u, 3.3, 3.75, ease.inOut);
-    $("#sv-all").style.opacity = 1 - ex;
-    $("#sv-all").style.transform = `translateY(${-40 * ex}px)`;
+    pushRoot("sv-all", u, 3.8);
     fade($("#sv-head"), step(u, 0.3, 0.9), 30);
     // the track draws from node to node while each step lights up
     $("#sv-track").setAttribute("x2", lerp(SVX[0], SVX[3], step(u, 0.5, 2.3, ease.inOut)));
@@ -173,32 +184,63 @@ scene(
       lab.style.opacity = step(u, 0.3 + 0.6 * i, 0.7 + 0.6 * i);
       lab.style.transform = `translateY(${lerp(14, 0, step(u, 0.3 + 0.6 * i, 0.7 + 0.6 * i))}px)`;
     });
-    // the problem card: Open, then Solved with a ripple
-    const cp = step(u, 0.4, 1.1, ease.spring), card = $("#sv-card");
-    card.style.opacity = step(u, 0.4, 0.8);
-    const done = step(u, 2.3, 2.7, ease.out);
-    card.style.transform = `translateY(${lerp(80, 0, cp)}px) scale(${1 + 0.025 * Math.sin(Math.PI * step(u, 2.3, 2.9, (x) => x))})`;
-    card.style.borderColor = lerpColor("#dfe3e8", "#2e9a62", done);
-    $("#sv-status").textContent = u >= 2.3 ? "Solved" : "Open";
-    const pill = $("#sv-pill");
-    pill.style.background = lerpColor("#fbeedd", "#e3f4ea", done);
-    pill.style.color = lerpColor("#c8741a", "#2e9a62", done);
-    $("#sv-check").style.opacity = done;
-    const rp = step(u, 2.3, 3.0, ease.out);
-    $("#sv-rip").style.opacity = 0.45 * (1 - rp) * (u >= 2.3 ? 1 : 0);
-    $("#sv-rip").style.transform = `scale(${lerp(0.6, 3.2, rp)})`;
   },
   `<div id="sv-all" class="abs" style="inset:0">
     <div id="sv-head" class="big" style="top:66px;font-size:72px">How it works</div>
     <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke-linecap="round"><line x1="190" y1="282" x2="890" y2="282" stroke="#dfe3e8" stroke-width="6"/><line id="sv-track" x1="190" y1="282" x2="190" y2="282" stroke="#1f4e79" stroke-width="6"/></svg>
     ${SV_STEPS.map(([n, sub], i) => `<div id="sv-n${i}" class="sv-node abs" style="left:${SVX[i] - 44}px;top:238px;width:88px;height:88px;border-radius:50%;background:#fff;border:4px solid #1f4e79;color:#1f4e79;font-size:38px;font-weight:700;display:flex;align-items:center;justify-content:center"><span>${i + 1}</span></div>
     <div id="sv-l${i}" class="abs" style="left:${SVX[i] - 116}px;top:346px;width:232px;text-align:center;opacity:0"><div style="font-size:38px;font-weight:700;letter-spacing:-.01em">${n}</div><div class="muted" style="font-size:28px;margin-top:4px;white-space:nowrap">${sub}</div></div>`).join("")}
-    <div id="sv-card" class="card" style="left:160px;top:560px;width:760px;height:250px;border-width:3px">
-      <div class="pill" style="left:32px;top:30px;height:46px;padding:0 20px;background:#0f8a8a1f;color:#0f8a8a;font-size:28px">Fintech</div>
-      <div id="sv-pill" class="pill" style="right:32px;top:26px;height:54px;padding:0 24px;background:#fbeedd;color:#c8741a;font-size:30px"><i id="sv-rip" class="abs" style="left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#2e9a62;opacity:0"></i><svg id="sv-check" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2e9a62" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px;opacity:0;position:relative"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="sv-status" style="position:relative">Open</span></div>
-      <div class="t" style="left:32px;top:100px;width:696px;white-space:normal;font-size:38px;font-weight:600;line-height:1.2;letter-spacing:-.02em">${FIN}</div>
-      <div class="t muted" style="left:32px;top:196px;font-size:28px">131 face this · 24 replies</div>
-    </div>
+  </div>`,
+);
+
+
+// ---- one problem card travels through three scenes: it arrives beside the seeker, drops into the how-it-works strip
+// and turns Solved, then settles at the centre of the community. Three poses, one element.
+const FCP = { a: [350, 150, 600, 190], b: [160, 560, 760, 250], c: [240, 375, 600, 190] };
+const mixPose = (p, q, k) => p.map((v, i) => lerp(v, q[i], k));
+scene(
+  "fcard", 48.2, 36.4 + SH + 3.3 + 0.5,
+  (u, t) => {
+    const tc = clamp(t, 36.4 + SH, 39.7 + SH) - SH; // the community clock, same clamp as scenes-4
+    const p1 = step(t, 55.0, 55.7, ease.inOut), p2 = step(t, 58.8, 59.5, ease.inOut);
+    const [l, tp, w, h] = mixPose(mixPose(FCP.a, FCP.b, p1), FCP.c, p2);
+    const enter = step(t, 48.8, 49.5, ease.spring), el = $("#fcard");
+    // the community clock cycles the card through sectors
+    const idx = Math.floor(Math.max(0, tc - 37.0) / 0.9) % CLOSE_PROBLEMS.length, [ctag, ctitle, ccol] = CLOSE_PROBLEMS[idx];
+    const e = step(tc, 39.0, 39.5, ease.inOut);
+    const solvedT = 57.3, done = step(t, solvedT, solvedT + 0.4, ease.out);
+    const sc = (t >= 58.8 ? 1 - 0.9 * e : 1) * (1 + 0.025 * Math.sin(Math.PI * step(t, solvedT, solvedT + 0.6, (x) => x)));
+    el.style.opacity = step(t, 48.8, 49.2) * (1 - e);
+    el.style.left = l + "px"; el.style.top = tp + "px"; el.style.width = w + "px"; el.style.height = h + "px";
+    el.style.transform = `translateX(${lerp(60, 0, enter)}px) scale(${sc})`;
+    el.style.transformOrigin = `${CX - l}px ${CY - tp}px`;
+    el.style.borderColor = lerpColor("#dfe3e8", "#2e9a62", done * (1 - p2));
+    el.style.borderWidth = lerp(1, 3, p1 * (1 - p2)) + "px";
+    const tag = $("#fc-tag");
+    tag.textContent = ctag; tag.style.color = ccol; tag.style.background = ccol + "1f";
+    tag.style.top = lerp(26, 30, p1 * (1 - p2)) + "px";
+    const ti = $("#fc-title");
+    ti.textContent = ctitle;
+    ti.style.top = lerp(80, 100, p1 * (1 - p2)) + "px";
+    ti.style.width = w - 64 + "px";
+    ti.style.fontSize = lerp(36, 38, p1 * (1 - p2)) + "px";
+    const extra = p1 * (1 - p2);
+    $("#fc-meta").style.opacity = extra;
+    $("#sv-pill").style.opacity = extra;
+    $("#sv-status").textContent = t >= solvedT ? "Solved" : "Open";
+    const pill = $("#sv-pill");
+    pill.style.background = lerpColor("#fbeedd", "#e3f4ea", done);
+    pill.style.color = lerpColor("#c8741a", "#2e9a62", done);
+    $("#sv-check").style.opacity = done;
+    const rp = step(t, solvedT, solvedT + 0.7, ease.out);
+    $("#sv-rip").style.opacity = 0.45 * (1 - rp) * (t >= solvedT ? 1 : 0);
+    $("#sv-rip").style.transform = `scale(${lerp(0.6, 3.2, rp)})`;
+  },
+  `<div id="fcard" class="card" style="left:350px;top:150px;width:600px;height:190px;opacity:0">
+    <div id="fc-tag" class="pill" style="left:32px;top:26px;height:44px;padding:0 20px;font-size:28px"></div>
+    <div id="sv-pill" class="pill" style="right:32px;top:26px;height:54px;padding:0 24px;background:#fbeedd;color:#c8741a;font-size:30px;opacity:0"><i id="sv-rip" class="abs" style="left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#2e9a62;opacity:0"></i><svg id="sv-check" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2e9a62" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px;opacity:0;position:relative"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="sv-status" style="position:relative">Open</span></div>
+    <div id="fc-title" style="position:absolute;left:32px;top:80px;white-space:normal;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em"></div>
+    <div id="fc-meta" class="t muted" style="left:32px;top:196px;font-size:28px;opacity:0">131 face this · 24 replies</div>
   </div>`,
 );
 
@@ -216,26 +258,4 @@ scene(
     });
   },
   CTA.map(([t, c], i) => `<div id="cta-${i}" class="cta-line big" style="top:${300 + i * 130}px;font-size:92px;color:${c};opacity:0">${t}</div>`).join(""),
-);
-
-// ---- colour wipes at every scene change: an accent panel with an amber edge sweeps across and away
-const wipeHtml = `<div id="wp-a" class="abs" style="inset:0;background:#1f4e79;clip-path:inset(0 100% 0 0)"></div><div id="wp-b" class="abs" style="inset:0;background:#c8741a;clip-path:inset(0 100% 0 0)"></div>`;
-scene(
-  "wipes", 0, DURATION,
-  (u, t) => {
-    let L = 1080, R = 1080, eL = 0, eR = 0; // panel hidden: inset(0 R 0 L)
-    for (const tb of WIPES) {
-      const pin = step(t, tb - 0.32, tb, ease.inOut), pout = step(t, tb, tb + 0.32, ease.inOut);
-      if (t > tb - 0.32 && t < tb + 0.32) {
-        if (t <= tb) { L = 0; R = 1080 * (1 - pin); eL = 0; eR = R; }
-        else { L = 1080 * pout; R = 0; eL = L; eR = 0; }
-      }
-    }
-    const hidden = L >= 1080 || R >= 1080;
-    $("#wp-a").style.clipPath = hidden ? "inset(0 100% 0 0)" : `inset(0 ${R}px 0 ${L}px)`;
-    // the amber edge rides the leading edge going in and the trailing edge going out
-    const edge = 36;
-    $("#wp-b").style.clipPath = hidden ? "inset(0 100% 0 0)" : eR > 0 || (eL === 0 && R > 0) ? `inset(0 ${Math.max(0, R - 0)}px 0 ${Math.max(0, 1080 - R - edge)}px)` : `inset(0 ${Math.max(0, 1080 - L - edge)}px 0 ${L}px)`;
-  },
-  wipeHtml,
 );

@@ -1,0 +1,49 @@
+// Captures real screens of the site (demo mode, sample members) for the launch film.
+// Usage: PORT=3001 DEMO_MODE=1 DB=:memory: SMTP_URL= node server.js &  then  node video/capture.js
+const { chromium } = require("playwright"),
+  path = require("node:path");
+const base = "http://127.0.0.1:3001", out = path.join(__dirname, "shots");
+const POSTS = [
+  ["Small shops cannot take digital payments offline", "Many small shops lose sales because customers cannot pay when the network is down. A simple offline-first way to take digital payments would help them.", "Finance"],
+  ["Hostel Wi-Fi drops during exams", "Online exams and submissions fail when the hostel network drops. Students need a reliable fallback.", "Technology"],
+  ["Students cannot find real project briefs", "Final-year students pick toy projects because there is no place to find real problems worth building for.", "Education"],
+];
+(async () => {
+  const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
+  const page = await b.newPage({ viewport: { width: 1200, height: 760 }, deviceScaleFactor: 2 });
+  page.setDefaultTimeout(8000);
+  const shot = async (name, opts = {}) => { await page.waitForTimeout(800); await page.screenshot({ path: path.join(out, name + ".jpg"), type: "jpeg", quality: 90, ...opts }); };
+  await page.goto(base + "/");
+  await shot("home-out");
+  await page.getByText("Post a problem", { exact: true }).filter({ visible: true }).first().click();
+  await page.locator("dialog button.cat").first().click();
+  await page.waitForSelector("#sidebar:not([hidden])");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  for (const [title, body, cat] of POSTS) {
+    await page.getByText("Post a problem", { exact: true }).filter({ visible: true }).first().click();
+    await page.fill("[name=title]", title);
+    await page.fill("textarea", body);
+    await page.locator("dialog select").first().selectOption({ label: cat });
+    await page.getByRole("button", { name: "Publish" }).click();
+    await page.waitForSelector("dialog", { state: "hidden" });
+  }
+  await page.goto(base + "/");
+  await page.waitForSelector("#list h2 a");
+  await shot("home-in");
+  await page.locator("#list").scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.querySelector("#list").scrollIntoView({ block: "start" }));
+  await shot("repo");
+  await page.evaluate(() => scrollTo(0, 0));
+  await shot("home-full", { fullPage: true });
+  await page.locator("#list article, #list > *").first().waitFor();
+  // the discussion page of the pharmacy problem (real sample comments)
+  await page.locator("#list h2 a", { hasText: "pharmacy" }).first().click();
+  await shot("problem");
+  await page.goto(base + "/profile");
+  await shot("profile");
+  await shot("profile-full", { fullPage: true });
+  await page.goto(base + "/badges");
+  await shot("badges");
+  await b.close();
+})().catch((e) => { console.error(e); process.exit(1); });

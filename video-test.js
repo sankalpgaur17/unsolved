@@ -167,7 +167,7 @@ test("music", async () => {
   assert.equal(buf.readUInt32LE(24), 44100, "sample rate");
   assert.equal(buf.readUInt16LE(34), 16, "16-bit");
   const dataSize = buf.readUInt32LE(40), dur = dataSize / (44100 * 4);
-  assert(Math.abs(dur - 90) < 0.01, "duration " + dur);
+  assert(Math.abs(dur - 72 * 1.15) < 0.01, "duration " + dur);
   const pcm = new Int16Array(buf.buffer, buf.byteOffset + 44, dataSize / 2);
   let peak = 0, el = 0, er = 0;
   for (let i = 0; i < pcm.length; i += 2) { peak = Math.max(peak, Math.abs(pcm[i]), Math.abs(pcm[i + 1])); el += pcm[i] ** 2; er += pcm[i + 1] ** 2; }
@@ -177,16 +177,17 @@ test("music", async () => {
   // the last 0.1 s is faded out and the riser section is louder than the opening
   const rms = (a, b) => { let e = 0; for (let i = Math.round(a * 88200); i < Math.round(b * 88200); i++) e += pcm[i] ** 2; return Math.sqrt(e / Math.round((b - a) * 88200)); };
   assert(rms(14.4, 15.6) > rms(1.2, 2.5), "riser louder than the opening");
-  assert(rms(89.9, 90) < rms(37.5, 38.75) * 0.1, "faded out at the end");
+  assert(rms(82.7, 82.8) < rms(37.5, 38.75) * 0.1, "faded out at the end");
 });
 test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
   // repository of problems
   const r = flat(await at(40.5));
   assert(r.includes("A repository of problems."), "repo headline");
-  for (const n of ["Small shops cannot take digital payments offline", "Nearby pharmacies hide what is in stock", "Students cannot find real project briefs", "Hostel Wi-Fi drops during exams", "Bus timings change with no notice", "Plastic waste at campus canteens"]) assert(r.includes(n), "repo row: " + n);
   assert(r.includes("Browse the whole repository"));
-  assert(await inside(".rp-row"), "repo rows inside the stage");
+  const shot = await page.evaluate(() => { const i = document.querySelector("#rp-win-img"), r = document.querySelector("#rp-win").getBoundingClientRect(); return [i.complete && i.naturalWidth >= 2400, r.x, r.y, r.right, r.bottom]; });
+  assert(shot[0], "the real home-page capture is loaded");
+  assert(shot[1] >= 0 && shot[3] <= 1080 && shot[4] <= 1080, "repository window inside the stage " + shot);
   // profile
   const p = flat(await at(46.5));
   for (const n of ["Sankalp Gaur", "Following", "Problems", "Comments", "Faced", "See who is behind every problem"]) assert(p.includes(n), "profile: " + n);
@@ -197,15 +198,13 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   // seeker meets solvers
   const c = flat(await at(53.8));
   for (const n of ["Sankalp Gaur", "Seeker", "Maya", "Arjun", "Lena", "Solver", "Connected", "Connect with solution givers"]) assert(c.includes(n), "connect: " + n);
-  assert(await inside(".cn-row") && (await inside("#cn-card")), "connect inside the stage");
+  assert(await inside(".cn-row") && (await inside("#fcard")), "connect inside the stage");
   // closing legend
   assert(flat(await at(61.2)).includes("Hunters"), "closing legend names the three roles");
   // the closing card and the repository show problems from several sectors, not one
   const sectors = new Set();
-  for (const t of [59.7, 60.6, 61.5, 62.1]) { await at(t); sectors.add(await page.evaluate(() => document.querySelector("#cl-tag").textContent)); }
+  for (const t of [59.7, 60.6, 61.5, 62.1]) { await at(t); sectors.add(await page.evaluate(() => document.querySelector("#fc-tag").textContent)); }
   assert(sectors.size >= 3, "closing card cycles through sectors: " + [...sectors]);
-  const repo = flat(await at(40.5));
-  for (const sec of ["Fintech", "Healthcare", "Education", "Technology", "Transport", "Environment"]) assert(repo.includes(sec), "repository shows " + sec);
 });
 test("payoff, steps and the closing call", async (page, at) => {
   const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
@@ -219,7 +218,7 @@ test("payoff, steps and the closing call", async (page, at) => {
   const sv = flat(await at(57.9));
   for (const n of ["How it works", "Post", "Discuss", "Build", "Solved"]) assert(sv.includes(n), "steps: " + n + " in " + sv);
   assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Solved");
-  assert(await inside(".sv-node") && (await inside("#sv-card")), "steps and card inside the stage");
+  assert(await inside(".sv-node") && (await inside("#fcard")), "steps and card inside the stage");
   await at(55.9);
   assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Open", "problem is open before the payoff");
   // the invitation, then the question, then the logo and the join call
@@ -252,12 +251,12 @@ test("payoff, steps and the closing call", async (page, at) => {
     };
     // Task 1: engine.
     assert.equal(await page.evaluate(() => DURATION), 72);
-    // pacing: the film plays 1.25x slower than film time, giving a 90 s real length
-    assert.equal(await page.evaluate(() => LENGTH), 90);
-    await page.evaluate(() => seekReal(45));
+    // pacing: the film plays 1.15x slower than film time, giving an 82.8 s real length
+    assert(Math.abs((await page.evaluate(() => LENGTH)) - 82.8) < 1e-9);
+    await page.evaluate(() => seekReal(46));
     const slow = await page.evaluate(() => document.querySelector("#stage").innerHTML);
-    await page.evaluate(() => seek(36));
-    assert.equal(slow, await page.evaluate(() => document.querySelector("#stage").innerHTML), "seekReal(t) is seek(t / 1.25)");
+    await page.evaluate(() => seek(40));
+    assert.equal(slow, await page.evaluate(() => document.querySelector("#stage").innerHTML), "seekReal(t) is seek(t / 1.15)");
     const box = await page.evaluate(() => {
       const r = document.querySelector("#stage").getBoundingClientRect();
       return [r.width, r.height];

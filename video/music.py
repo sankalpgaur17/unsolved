@@ -18,7 +18,7 @@ import wave
 import numpy as np
 
 SR = 44100
-K = 1.25  # pacing: the film runs 1.25x slower than film time, so every cue and the tempo stretch with it
+K = 1.15  # pacing: the film runs 1.15x slower than film time, so every cue and the tempo stretch with it
 DUR = 72.0 * K
 N = int(SR * DUR)
 rng = np.random.default_rng(7)  # fixed seed: the render is reproducible
@@ -237,6 +237,76 @@ kick(68.1, 1.0)
 pad(68.1, [50, 57, 62, 66, 69, 74], 3.9, 2.2)
 lead(69.1, 86, 2.4, 0.8, pan=-0.15)
 lead(69.1, 74, 2.4, 0.5, pan=0.15)
+
+
+# --- UI sound design: small, dry, short. Cue times are film time like everything else.
+def tick(t0, gain=1.0, f=2400):
+    n = int(0.03 * SR)
+    t = tt(n)
+    s = (rng.standard_normal(n) * 0.6 + np.sin(2 * np.pi * f * t)) * np.exp(-t * 180)
+    fx.add(hp(s), t0, gain=0.11 * gain)
+
+def pop(t0, f=520, gain=1.0, pan=0.0):
+    n = int(0.16 * SR)
+    t = tt(n)
+    s = np.sin(2 * np.pi * (f * (1 + 1.2 * np.exp(-t * 40))) * t) * np.exp(-t * 26)
+    fx.add(s, t0, pan=pan, gain=0.3 * gain)
+
+def click(t0, gain=1.0):
+    pop(t0, 900, 0.8 * gain)
+    tick(t0, 1.4 * gain, 3400)
+
+def whoosh(t0, dur=0.7, gain=1.0):
+    n = int(dur * SR)
+    t = tt(n)
+    nz = rng.standard_normal(n)
+    # a moving average whose window shrinks over time sweeps the band upward
+    c = np.cumsum(nz)
+    out = np.zeros(n)
+    for k, w in enumerate((400, 120, 40, 12)):
+        seg = slice(int(k * n / 4), int((k + 1) * n / 4))
+        out[seg] = ((c - np.roll(c, w)) / w)[seg]
+    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.6
+    fx.add(out * env * 2.2, t0, gain=0.2 * gain)
+
+def sparkle(t0, gain=1.0):
+    for k, m in enumerate((93, 98, 102, 105, 110)):
+        n = int(0.7 * SR)
+        t = tt(n)
+        s = np.sin(2 * np.pi * hz(m) * t) * np.exp(-t * 7)
+        fx.add(s * np.minimum(1, t * 900), t0 + 0.05 * k, pan=-0.4 + 0.2 * k, gain=0.05 * gain)
+
+# typing the first problem, toggle, press, card pop
+for i in range(18):
+    tick(20.5 + 0.08 * i + (0.02 if i % 3 == 0 else 0), 0.8 + 0.3 * (i % 2))
+click(22.1)
+click(22.7, 1.2)
+pop(22.95, 440, 1.0)
+click(23.9)
+# "I face this too": the counter ticks up
+for i in range(18):
+    tick(24.0 + 0.1 * i, 0.5 + 0.02 * i, 3000 + 40 * i)
+for tc, f, pn in ((27.0, 560, -0.3), (27.5, 620, 0.0), (28.0, 700, 0.3)):
+    pop(tc, f, 0.8, pn)
+for i in range(12):
+    tick(29.8 + 0.1 * i, 0.9, 2100)
+click(31.3)
+sparkle(33.2)
+# every scene change is a soft push
+for tw in (36.4, 42.0, 48.2, 55.0, 58.8):
+    whoosh(tw - 0.15, 0.75, 1.0)
+whoosh(14.3, 0.8, 0.8)
+whoosh(62.1 - 0.1, 0.6, 0.7)
+# profile, connect, payoff
+for k in range(4):
+    pop(43.5 + 0.28 * k, 640 + 80 * k, 0.7, -0.3 + 0.2 * k)
+click(45.7)
+pop(49.4, 360, 1.0)
+for tc, f, pn in ((50.4, 560, -0.3), (51.1, 620, 0.0), (51.8, 700, 0.3)):
+    pop(tc, f, 0.8, pn)
+pop(53.1, 780, 1.1)
+for k in range(4):
+    pop(55.5 + 0.6 * k, 520 + 90 * k, 0.8)
 
 # --- master: sidechain the musical bus, soft-clip the sum, fade the very end, normalise below -3 dBFS.
 L = drums.L + mus.L * duck + fx.L
