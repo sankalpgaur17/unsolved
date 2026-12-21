@@ -162,7 +162,7 @@ test("music", async () => {
   assert.equal(buf.readUInt32LE(24), 44100, "sample rate");
   assert.equal(buf.readUInt16LE(34), 16, "16-bit");
   const dataSize = buf.readUInt32LE(40), dur = dataSize / (44100 * 4);
-  assert(Math.abs(dur - 42) < 0.01, "duration " + dur);
+  assert(Math.abs(dur - 61) < 0.01, "duration " + dur);
   const pcm = new Int16Array(buf.buffer, buf.byteOffset + 44, dataSize / 2);
   let peak = 0, el = 0, er = 0;
   for (let i = 0; i < pcm.length; i += 2) { peak = Math.max(peak, Math.abs(pcm[i]), Math.abs(pcm[i + 1])); el += pcm[i] ** 2; er += pcm[i + 1] ** 2; }
@@ -172,7 +172,7 @@ test("music", async () => {
   // the last 0.1 s is faded out and the riser section is louder than the opening
   const rms = (a, b) => { let e = 0; for (let i = a * 88200; i < b * 88200; i++) e += pcm[i] ** 2; return Math.sqrt(e / ((b - a) * 88200)); };
   assert(rms(11.5, 12.5) > rms(1, 2), "riser louder than the opening");
-  assert(rms(41.9, 42) < rms(30, 31) * 0.1, "faded out at the end");
+  assert(rms(60.9, 61) < rms(30, 31) * 0.1, "faded out at the end");
 });
 test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
