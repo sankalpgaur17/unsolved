@@ -1,5 +1,17 @@
 // Account pages. Each page route renders an empty #account-page shell; this fills it once `d` has loaded.
 const views = {};
+function inPage(fn) {
+  host = $("#account-body");
+  try {
+    fn();
+  } finally {
+    host = null;
+  }
+}
+views.settings = () => inPage(settings);
+views.badges = () => inPage(dashboard);
+views.following = () => inPage(followingPanel);
+views.followers = () => inPage(followersPanel);
 function signInPrompt() {
   return (
     "<article><h2>Sign in to continue</h2><p>Sign in to see this page.</p>" +

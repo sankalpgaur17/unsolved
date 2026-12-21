@@ -127,13 +127,17 @@ function busy(button) {
     button.removeAttribute("aria-busy");
   };
 }
+let host = null;
+const panelEl = () => host || $("#panel");
 function modal(title, html, submit, callback) {
   dlg.className = "";
-  $("#panel").innerHTML =
-    `<div class="row"><h2 id="dialog-title">${esc(title)}</h2>${space}${btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error" role="alert"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
-  if (!dlg.open) dlg.showModal();
-  dlg.scrollTop = 0;
-  $("form").onsubmit = (e) => {
+  panelEl().innerHTML =
+    `<div class="row"><h2 id="dialog-title">${esc(title)}</h2>${space}${host ? "" : btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error" role="alert"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
+  if (!host) {
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+  panelEl().querySelector("form").onsubmit = (e) => {
     e.preventDefault();
     const form = e.target,
       submit = form.querySelector("button.primary:not([type=button])");
@@ -327,8 +331,7 @@ const avatar = (x) =>
 const byline = (p) => (p.starter ? "" : person(p.person) + " · ");
 let foundMember;
 async function findMember({ handle }) {
-  foundMember = (await api({ op: "lookup", handle })).member;
-  await profile(foundMember.i);
+  location.assign("/members/" + encodeURIComponent(handle));
 }
 async function membership(id, action, back) {
   const release = busy(clicked);

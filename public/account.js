@@ -283,7 +283,8 @@ function editAccount() {
   const input = $("#photo-file"),
     preview = $("#portrait"),
     remove = $('button[aria-label="Remove photo"]'),
-    submit = $("#panel button.primary");
+    root = panelEl(),
+    submit = root.querySelector("button.primary");
   const render = () => {
     preview.innerHTML = avatar({ ...u, photo, pic: null });
     remove.hidden = !photo;
@@ -296,7 +297,7 @@ function editAccount() {
   };
   input.onchange = async () => {
     if (!input.files[0]) return;
-    const error = $("#panel .error");
+    const error = root.querySelector(".error");
     error.textContent = "";
     submit.disabled = remove.disabled = input.disabled = true;
     try {

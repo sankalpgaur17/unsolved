@@ -75,6 +75,31 @@ async function signIn(page) {
       await page.getAttribute('#sidebar a[href="/profile"]', "aria-current"),
       null,
     );
+
+    // Task 3: form-style views render as pages, not dialogs.
+    await page.goto(base + "/settings");
+    await page.waitForFunction(() =>
+      document.querySelector("#account-body")?.textContent.includes("Appearance"),
+    );
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    await page.locator("#account-body select").first().selectOption({ label: "Dark" });
+    await page.locator("#account-body button.primary").click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    await page.goto(base + "/badges");
+    await page.waitForSelector("#account-body h2");
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    assert.match(await page.innerText("#account-body"), /Badges/);
+    await page.goto(base + "/following");
+    await page.waitForFunction(() =>
+      document.querySelector("#account-body")?.textContent.includes("Following"),
+    );
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    await page.goto(base + "/followers");
+    await page.waitForFunction(() =>
+      document.querySelector("#account-body")?.textContent.includes("Followers"),
+    );
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    assert.equal(await page.locator("#account-body [aria-label=Close]").isVisible().catch(() => false), false);
     console.log("pages-test passed");
   } finally {
     await b.close();

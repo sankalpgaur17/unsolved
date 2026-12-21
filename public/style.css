@@ -2176,3 +2176,4 @@ dialog.rail-drawer {
     grid-template-columns: 1fr;
   }
 }
+.account-page .row > [aria-label=Close]{display:none}
