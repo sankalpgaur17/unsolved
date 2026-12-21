@@ -1521,7 +1521,7 @@ button.primary[aria-busy]::after {
 .pc .meta:first-child .spacer {
   display: none;
 }
-.pc .meta:first-child .state {
+.pc .meta:first-child .st {
   padding-inline: 6px;
   font-size: 12px;
 }
@@ -1533,7 +1533,7 @@ button.primary[aria-busy]::after {
   grid-column: 3;
 }
 .pc .meta:first-child .linkbtn,
-.pc .meta:first-child .state {
+.pc .meta:first-child .st {
   overflow-wrap: anywhere;
 }
 .pc .meta:first-child button:last-child {
@@ -1665,7 +1665,7 @@ body {
 .sc.example {
   cursor: default;
 }
-.sc.example .state {
+.sc.example .st {
   background: var(--tint);
   border-color: transparent;
 }
@@ -2673,4 +2673,91 @@ dialog.rail-drawer {
 }
 .nav .brand {
   min-height: 44px;
+}
+
+/* The "?" status mark and the signature "I face this too" gesture */
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 7px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.st.unsolved {
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 13%, var(--bg));
+}
+.st.solved {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 13%, var(--bg));
+}
+.pc .meta .st {
+  flex: none;
+}
+.st .qm {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.st.unsolved .qm {
+  color: var(--accent);
+}
+article button[aria-label="I face this too"] {
+  position: relative;
+  font-weight: 600;
+}
+article button[aria-label="I face this too"].active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+article button[aria-label="I face this too"] svg {
+  transform-origin: 60% 90%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  article button[aria-label="I face this too"].burst svg {
+    animation: faceWave 0.7s ease-out;
+  }
+  article button[aria-label="I face this too"].burst b {
+    display: inline-block;
+    animation: faceBump 0.5s ease-out;
+  }
+  article button[aria-label="I face this too"].burst::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid var(--accent);
+    pointer-events: none;
+    animation: faceRing 0.9s ease-out forwards;
+  }
+}
+@keyframes faceWave {
+  25% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes faceBump {
+  40% {
+    transform: translateY(-4px) scale(1.35);
+  }
+}
+@keyframes faceRing {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5, 1.9);
+  }
 }

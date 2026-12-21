@@ -9,6 +9,14 @@ const $ = (s) => document.querySelector(s),
   icon = (n) => (n ? '<i data-lucide="' + n + '"></i>' : ""),
   icons = () => lucide.createIcons(),
   space = '<span class="spacer"></span>',
+  // The "?" from the logo is the product's status symbol: an open ring with an amber dot while a problem is unsolved,
+  // a closed ring with a tick once it is.
+  qmark = (solved) =>
+    solved
+      ? '<svg class="qm solved" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="15"/><path d="M12.5 20.5l5.5 5.5 10-11.5"/></svg>'
+      : '<svg class="qm" viewBox="0 0 40 40" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="currentColor" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="var(--amber)"/></svg>',
+  stateTag = (p) =>
+    '<span title="' + esc(p.status || "") + '" class="st ' + (p.status === "Closed" ? "solved" : "unsolved") + '">' + qmark(p.status === "Closed") + (p.status === "Closed" ? "Closed" : "Unsolved") + "</span>",
   btn = (i, t, f, c = "", hint = "") =>
     `<button type="button" class="${c}" onclick="${esc(f)}" title="${esc(hint || i || "")}" aria-label="${esc(hint || t.replace(/<[^>]*>/g, "") || i)}">${icon(i)}${t}</button>`,
   field = (k, t, v = "", extra = "") =>
@@ -554,7 +562,7 @@ function card(p, full = false) {
         active(p.active.includes(k)),
         h,
       );
-  return `<article><div class="meta">${byline(p)}${age(p)} ${space}${p.status ? '<span class="' + (p.status === "Closed" ? "tag" : "badge") + '">' + p.status + "</span>" : ""}${act("save", "bookmark", "", "Save problem")}</div>
+  return `<article data-id="${esc(p.id)}"><div class="meta">${byline(p)}${age(p)} ${space}${stateTag(p)}${act("save", "bookmark", "", "Save problem")}</div>
 <h2><a href="/problems/${p.id}" onclick="event.preventDefault();${go}">${esc(p.title)}</a></h2><p class="${full ? "" : "clip"}">${esc(p.body)}</p><div class="row"><span style="${color(p.category)}">${btn("", esc(p.category), `closeBox();category(${JSON.stringify(p.category)})`, "tag category")}</span>${p.tags.map(tag).join("")}${esc(p.location)}</div>
 <div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> Comments</span>", go, "", "Discussion")}${space}${p.anon ? "" : act("follow", "bell", p.active.includes("follow") ? "Following problem" : "Follow problem", "Follow problem")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
 }
@@ -567,8 +575,19 @@ async function share(id) {
   }
 }
 async function react(id, kind, full) {
-  await api({ op: "react", id, kind, remove: post(id)?.active.includes(kind) });
+  const adding = !post(id)?.active.includes(kind);
+  await api({ op: "react", id, kind, remove: !adding });
   if (full) detail(id);
+  if (kind === "face" && adding) burst(id);
+}
+// "I face this too" is the product's signature gesture: the hand waves, a ring leaves the button and the count bumps.
+function burst(id) {
+  document.querySelectorAll(`article[data-id="${CSS.escape(id)}"] button[aria-label="I face this too"]`).forEach((b) => {
+    b.classList.remove("burst");
+    void b.offsetWidth; // restart the animation if it is pressed again
+    b.classList.add("burst");
+    setTimeout(() => b.classList.remove("burst"), 1100);
+  });
 }
 function options(id) {
   let p = post(id);
