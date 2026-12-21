@@ -94,3 +94,61 @@ function moreMine(limit) {
   views["my-problems"]($("#account-body"), null, limit);
   icons();
 }
+function threads() {
+  return d.posts
+    .filter(
+      (p) =>
+        !p.draft &&
+        (p.comments.some((c) => c.mine) || (p.owner && p.comments.length)),
+    )
+    .sort((a, b) => b.time - a.time);
+}
+function thread(p) {
+  const replies = p.comments.filter((c) => (p.owner ? true : c.mine));
+  return (
+    card(p) +
+    '<div class="thread-replies">' +
+    replies
+      .map(
+        (c) =>
+          '<div class="item">' +
+          person(c.person, "Anonymous") +
+          (c.parent
+            ? "<p><small>Replying to “" +
+              esc(
+                p.comments.find((x) => x.id === c.parent)?.text.slice(0, 65) ||
+                  "Removed",
+              ) +
+              "”</small></p>"
+            : "") +
+          "<p>" +
+          esc(c.text) +
+          "</p></div>",
+      )
+      .join("") +
+    btn(
+      "messages-square",
+      "Open full discussion",
+      `detail('${p.id}')`,
+      "outline",
+    ) +
+    "</div>"
+  );
+}
+views.discussions = (body, _data, limit = 10) => {
+  const rows = threads();
+  body.innerHTML =
+    "<h1>Discussions</h1>" +
+    (rows.length
+      ? '<div class="timeline">' +
+        rows.slice(0, limit).map(thread).join("") +
+        "</div>" +
+        (rows.length > limit
+          ? btn("", "Show more", `moreThreads(${limit + 10})`, "outline more")
+          : "")
+      : '<p class="empty">Discussions you join and replies on your problems will appear here.</p>');
+};
+function moreThreads(limit) {
+  views.discussions($("#account-body"), null, limit);
+  icons();
+}

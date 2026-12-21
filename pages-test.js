@@ -155,6 +155,36 @@ async function signIn(page) {
       await page.innerText('#account-body [role=tab][aria-selected="true"]'),
       "Drafts",
     );
+
+    // Task 5: Discussions shows each problem with the member's replies.
+    await page.goto(base + "/discussions");
+    await page.waitForSelector("#account-body");
+    assert.doesNotMatch(await page.innerText("#account-body"), /undefined/);
+    await page.goto(base + "/");
+    await page.waitForSelector("#list .pc-side");
+    await page.locator("#list h2 a").first().click();
+    await page.waitForSelector("dialog[open] textarea[name=text]");
+    await page.fill("dialog textarea[name=text]", "Pages test comment");
+    await page.click("dialog button.primary");
+    await page.waitForFunction(() =>
+      document
+        .querySelector("dialog")
+        ?.textContent.includes("Pages test comment"),
+    );
+    await page.goto(base + "/discussions");
+    await page.waitForSelector("#account-body article");
+    assert.match(
+      await page.innerText("#account-body .thread-replies"),
+      /Pages test comment/,
+    );
+    assert.equal(
+      (await page.getByRole("link", { name: "Open full discussion" }).count()) +
+        (await page
+          .getByRole("button", { name: "Open full discussion" })
+          .count()) >
+        0,
+      true,
+    );
     console.log("pages-test passed");
   } finally {
     await b.close();

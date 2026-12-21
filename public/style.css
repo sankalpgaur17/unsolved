@@ -2178,3 +2178,4 @@ dialog.rail-drawer {
 }
 .account-page .row > [aria-label=Close]{display:none}
 .timeline{display:grid;gap:12px;margin-top:16px}.account-page .tabs+.empty,.account-page .timeline+.more{margin-top:16px}
+.thread-replies{display:grid;gap:8px;margin:-4px 0 0;padding:12px 16px;border:1px solid var(--edge);border-top:0;border-radius:0 0 var(--r) var(--r)}.thread-replies .item{padding:0}
