@@ -44,6 +44,20 @@ async function signIn(page) {
     await page.evaluate(() => sessionStorage.clear());
     await page.context().clearCookies();
     await page.goto(base + "/");
+    // a regular member never sees the Admin link, and /admin tells them it is not available
+    await page.waitForSelector("#list .pc-side");
+    await page.getByText("Post a problem", { exact: true }).filter({ visible: true }).first().click();
+    await page.locator("dialog button.cat").nth(1).click();
+    await page.waitForSelector("#sidebar:not([hidden])");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator('#sidebar a[href="/admin"]').count(), 0, "no Admin link for a regular member");
+    await page.goto(base + "/admin");
+    await page.waitForSelector("#account-body");
+    await page.waitForFunction(() => document.querySelector("#account-body")?.textContent.includes("Not available"));
+    assert.equal(await page.locator(".ad-card").count(), 0, "no numbers for a regular member");
+    await page.evaluate(() => sessionStorage.clear());
+    await page.context().clearCookies();
+    await page.goto(base + "/");
     // Task 1: every account route is a real, noindex page that asks signed-out visitors to sign in.
     let res = await page.goto(base + "/my-problems");
     assert.equal(res.status(), 200);
