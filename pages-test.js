@@ -249,6 +249,56 @@ async function signIn(page) {
       await page.locator("#account-body a[href='/followers']").count(),
       0,
     );
+
+    // Task 7: no horizontal scroll on any private page, signed-out sign-in returns to the same page, and a missing follower list is handled.
+    for (const route of [
+      "/profile",
+      "/my-problems",
+      "/discussions",
+      "/badges",
+      "/settings",
+      "/following",
+      "/followers",
+    ])
+      for (const w of [320, 375, 390, 768, 980, 1024, 1440]) {
+        await page.setViewportSize({ width: w, height: 900 });
+        await page.goto(base + route);
+        await page.waitForSelector("#account-body h1, #account-body h2");
+        assert(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          route + " at " + w,
+        );
+      }
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.goto(base + "/followers");
+    await page.waitForSelector("#account-body h2");
+    await page.evaluate(() => {
+      d.self.followers = undefined;
+      draw();
+    });
+    assert.match(
+      await page.innerText("#account-body"),
+      /Follower list unavailable\./,
+    );
+    assert.match(await page.innerText("#sidebar a[aria-label=Followers]"), /—/);
+    const anon = await (
+      await b.newContext({ viewport: { width: 1440, height: 960 } })
+    ).newPage();
+    anon.setDefaultTimeout(6000);
+    await anon.goto(base + "/discussions");
+    await anon.waitForFunction(() =>
+      document.querySelector("#account-body")?.textContent.includes("Sign in"),
+    );
+    await anon.locator("#account-body button", { hasText: "Sign in" }).click();
+    await anon.locator("dialog button.cat").first().click();
+    await anon.waitForFunction(
+      () =>
+        document.querySelector("#account-body h1")?.textContent ===
+        "Discussions",
+    );
+    assert.equal(new URL(anon.url()).pathname, "/discussions");
     console.log("pages-test passed");
   } finally {
     await b.close();

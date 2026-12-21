@@ -45,3 +45,7 @@ The public reader currently loads the anonymous community snapshot. As the corpu
 After the community setup, run account.sql once in Supabase SQL Editor. It adds the public profession and compressed avatar fields and a caller-scoped follower lookup. Without it, existing profiles, search, discussions and following remain available. The signed-in email comes from Supabase Auth and is never copied into profiles. The editor supports X and LinkedIn. Previously entered email contact records are left unchanged in the database.
 
 Appearance is per browser. Carousel and in-app notification preferences are stored per user in that browser. Profile photos are cropped to a square and compressed to a 160-pixel JPEG before upload.
+
+## Account pages
+
+Signed-in areas are real pages instead of pop-ups: `/profile`, `/my-problems`, `/discussions`, `/badges`, `/settings`, `/following`, `/followers` and `/members/{handle}`. They are `noindex`, are not in the sitemap, and are drawn in the browser by `public/pages.js` after the account data loads; signed-out visitors see a sign-in prompt and return to the same page. Followers and following lists are visible only to their owner; other members' pages show photo, bio and problems without counts.
