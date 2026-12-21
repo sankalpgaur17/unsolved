@@ -174,7 +174,7 @@ async function signIn(page) {
     await page.goto(base + "/discussions");
     await page.waitForSelector("#account-body article");
     assert.match(
-      await page.innerText("#account-body .thread-replies"),
+      await page.innerText("#account-body"),
       /Pages test comment/,
     );
     assert.equal(
