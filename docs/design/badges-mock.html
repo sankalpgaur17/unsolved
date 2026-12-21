@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badge shelf mockups</title>
+<meta name="claude:search" content="Mockups of a collectible badge shelf for the Unsolved problem repository, in three looks (enamel stickers, postage stamps, medallions), with a full list of badge names and the rule that earns each one. Click a look to switch, filter by track, and tap a badge for details. Similar to the badge collection on LeetCode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.js"></script>
+<style>
+/* Layout idea: header + stat strip, look switcher, track filter chips, shelf grid, detail drawer, then the badge rulebook table. */
+:root{
+  --page:#f6f5f1; --paper:#ffffff; --ink:#1b2430; --muted:#5d6877; --edge:#dcdad2;
+  --accent:#1f4e79;
+  --post:#2f6fed; --talk:#f08a24; --echo:#e5484d; --link:#1fa971; --spec:#8b5cf6;
+  --lock:#c9ccd1; --lockink:#8b929c;
+  --display:"Bricolage Grotesque","Geist",system-ui,sans-serif; --body:"Geist",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#14181d; --paper:#1d232b; --ink:#eef1f4; --muted:#9aa5b3; --edge:#2e3641; --accent:#7fb0e0;
+  --lock:#39414b; --lockink:#7b8694;
+}}
+:root[data-theme="dark"]{
+  --page:#14181d; --paper:#1d232b; --ink:#eef1f4; --muted:#9aa5b3; --edge:#2e3641; --accent:#7fb0e0;
+  --lock:#39414b; --lockink:#7b8694;
+}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 64px;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.1}
+h2{font-size:22px}
+p{margin:0}
+.muted{color:var(--muted)}
+header{display:grid;gap:8px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:baseline}
+.stat b{font:800 22px var(--display);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seg,.chips{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button,.chips button{border:1px solid var(--edge);background:var(--paper);padding:8px 14px;border-radius:999px;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.featured{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:var(--paper);border:1px solid var(--edge);border-radius:16px;padding:20px}
+.featured .rule{margin-top:4px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px;justify-items:center}
+.slot{background:none;border:0;padding:6px;display:grid;gap:8px;justify-items:center;text-align:center;border-radius:14px;width:100%}
+.slot:hover .piece{transform:translateY(-4px) rotate(-3deg)}
+.piece{transition:transform .18s ease}
+@media (prefers-reduced-motion:reduce){.piece{transition:none}.slot:hover .piece{transform:none}}
+.slot .nm{font-weight:600;font-size:14px;line-height:1.25}
+.slot .sub{font-size:12.5px;color:var(--muted)}
+.prog{width:100%;max-width:110px;height:6px;border-radius:99px;background:var(--edge);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c)}
+
+/* Look A: enamel stickers */
+.enamel{width:104px;height:104px;border-radius:50%;background:var(--c);border:5px solid #fff;
+  box-shadow:0 0 0 2px var(--c),3px 5px 0 rgba(0,0,0,.18);display:grid;place-items:center;position:relative;color:#fff;overflow:hidden}
+.enamel::before{content:"";position:absolute;inset:6px;border-radius:50%;border:2px dashed rgba(255,255,255,.55)}
+.enamel::after{content:"";position:absolute;left:-10%;top:-30%;width:70%;height:70%;background:rgba(255,255,255,.22);border-radius:50%}
+.enamel svg{width:42px;height:42px;stroke-width:2.2;position:relative;z-index:1}
+.enamel .n{position:absolute;bottom:9px;font:800 12px var(--display);z-index:1;letter-spacing:.04em}
+.locked .enamel{background:var(--lock);color:var(--lockink);box-shadow:0 0 0 2px var(--lock),3px 5px 0 rgba(0,0,0,.08);border-color:var(--paper)}
+.locked .enamel::after{display:none}
+
+/* Look B: postage stamps (perforated edge) */
+.stamp{width:132px;height:156px;position:relative;
+  background:radial-gradient(circle at 6px 6px,var(--page) 3.6px,transparent 4.2px) -6px -6px/12px 12px,#fff;
+  filter:drop-shadow(2px 3px 0 rgba(0,0,0,.14))}
+.stamp .face{position:absolute;inset:10px;background:var(--c);color:#fff;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;padding:10px 6px 8px;text-align:center;border-radius:2px}
+.stamp .face::before{content:"";position:absolute;inset:4px;border:1.5px solid rgba(255,255,255,.6);border-radius:1px;pointer-events:none}
+.stamp svg{width:46px;height:46px;stroke-width:2}
+.stamp .val{font:800 13px var(--display);letter-spacing:.06em}
+.stamp .yr{position:absolute;top:8px;right:9px;font:600 9px var(--body);opacity:.85}
+.locked .stamp .face{background:var(--lock);color:var(--lockink)}
+.locked .stamp .face::before{border-color:rgba(0,0,0,.12)}
+
+/* Look C: medallions (hexagon with ribbon) */
+.medal{width:110px;height:122px;position:relative;display:grid;place-items:center}
+.medal .hex{position:absolute;inset:0;background:var(--c);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.medal .hex::after{content:"";position:absolute;inset:7px;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),var(--c);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)}
+.medal svg{position:relative;z-index:1;width:44px;height:44px;color:#fff;stroke-width:2.1;margin-top:-6px}
+.medal .rib{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;background:#fff;color:var(--c);font:800 11px var(--display);padding:2px 10px;border-radius:3px;border:2px solid var(--c);letter-spacing:.05em;white-space:nowrap}
+.locked .medal .hex{background:var(--lock)}
+.locked .medal .hex::after{background:var(--lock);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.locked .medal svg{color:var(--lockink)}
+.locked .medal .rib{color:var(--lockink);border-color:var(--lockink)}
+
+.detail{position:fixed;inset:auto 0 0 0;background:var(--paper);border-top:1px solid var(--edge);box-shadow:0 -10px 30px rgba(0,0,0,.12);padding:18px 16px 22px;z-index:5;transform:translateY(110%);transition:transform .2s ease}
+.detail.open{transform:none}
+.detail .in{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+.detail .x{border:1px solid var(--edge);background:none;border-radius:10px;min-width:44px;min-height:44px}
+.table{overflow-x:auto;background:var(--paper);border:1px solid var(--edge);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
+.tag{font-size:12px;border:1px solid var(--edge);border-radius:99px;padding:1px 8px;color:var(--muted);white-space:nowrap}
+.tag.new{border-color:var(--spec);color:var(--spec)}
+@media (max-width:560px){.featured{grid-template-columns:1fr;justify-items:start}.detail .in{grid-template-columns:auto 1fr}.detail .x{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Your badge shelf</h1>
+    <p class="muted">Mockup with sample data for a member who has posted 4 problems, written 12 comments and had 7 people say “I face this too”. Pick a look, filter by track, tap any stamp.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="featured" id="featured" aria-live="polite"></section>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Look" id="looks">
+      <button id="look-a" aria-pressed="true" data-look="a">Enamel stickers</button>
+      <button id="look-b" aria-pressed="false" data-look="b">Postage stamps</button>
+      <button id="look-c" aria-pressed="false" data-look="c">Medallions</button>
+    </div>
+    <div class="chips" role="group" aria-label="Track" id="tracks"></div>
+  </div>
+
+  <section class="shelf" id="shelf" aria-label="Badges"></section>
+
+  <section>
+    <h2>The full list and what earns each badge</h2>
+    <p class="muted" style="margin:6px 0 14px">“Existing track” means the site already counts it, so only new badge rows and names are needed. “New rule” needs a small new counter on the server.</p>
+    <div class="table"><table>
+      <thead><tr><th>Badge</th><th>Track</th><th>Earned when</th><th>Needs</th></tr></thead>
+      <tbody id="rules"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<aside class="detail" id="detail" aria-live="polite"></aside>
+
+<script>
+const tracks = {
+  post:  {name:"Post",      color:"var(--post)", what:"Problems you post"},
+  talk:  {name:"Talk",      color:"var(--talk)", what:"Comments you write"},
+  echo:  {name:"Echo",      color:"var(--echo)", what:"“I face this too” on your problems"},
+  link:  {name:"Connect",   color:"var(--link)", what:"People and profile"},
+  spec:  {name:"Special",   color:"var(--spec)", what:"One-off moments"}
+};
+// have = the sample member's current count for that rule
+const have = {problems:4, comments:12, faced:7, follows:2, closed:0};
+const B = [
+ {id:"first-step",   t:"post", name:"First Step",       icon:"footprints",   key:"problems", n:1,   rule:"Post your first problem", exist:true,  date:"Nov 3"},
+ {id:"spotter",      t:"post", name:"Problem Spotter",  icon:"search",       key:"problems", n:3,   rule:"Post 3 public problems", exist:true, date:"Dec 2"},
+ {id:"pathfinder",   t:"post", name:"Pathfinder",       icon:"compass",      key:"problems", n:10,  rule:"Post 10 public problems", exist:true},
+ {id:"cartographer", t:"post", name:"Cartographer",     icon:"map",          key:"problems", n:25,  rule:"Post 25 public problems", exist:true},
+
+ {id:"hello",        t:"talk", name:"Say Hello",        icon:"hand",         key:"comments", n:1,   rule:"Write your first comment", exist:true, date:"Nov 5"},
+ {id:"voice",        t:"talk", name:"Helpful Voice",    icon:"message-circle",key:"comments",n:10,  rule:"Write 10 comments", exist:true, date:"Dec 11"},
+ {id:"pillar",       t:"talk", name:"Pillar of the Thread",icon:"landmark",  key:"comments", n:50,  rule:"Write 50 comments", exist:true},
+
+ {id:"chord",        t:"echo", name:"Struck a Chord",   icon:"music",        key:"faced",    n:5,   rule:"5 people face a problem you posted", exist:true, date:"Dec 14"},
+ {id:"ground",       t:"echo", name:"Common Ground",    icon:"users",        key:"faced",    n:25,  rule:"25 people face your problems", exist:true},
+ {id:"movement",     t:"echo", name:"Movement",         icon:"flame",        key:"faced",    n:100, rule:"100 people face your problems", exist:true},
+
+ {id:"neighbour",    t:"link", name:"Good Neighbour",   icon:"user-plus",    key:"follows",  n:5,   rule:"Follow 5 members", exist:false},
+ {id:"closer",       t:"link", name:"Case Closed",      icon:"circle-check", key:"closed",   n:1,   rule:"Mark one of your problems Closed", exist:false},
+ {id:"face",         t:"link", name:"Put a Face to It", icon:"smile",        key:"profile",  n:1,   rule:"Add a photo, bio and profession", exist:false, done:true, date:"Nov 3"},
+
+ {id:"early",        t:"spec", name:"Founding Member",  icon:"star",         key:"flag",     n:1,   rule:"Joined in the first 100 members", exist:false, done:true, date:"Nov 3"},
+ {id:"solver",       t:"spec", name:"Solution Found",   icon:"lightbulb",    key:"flag",     n:1,   rule:"A problem you posted is marked solved", exist:false}
+];
+const cur = b => b.done ? b.n : Math.min(have[b.key] ?? 0, b.n);
+const got = b => cur(b) >= b.n;
+const $ = s => document.querySelector(s);
+let look = "a", filter = "all", picked = null;
+
+function piece(b){
+  const c = `style="--c:${tracks[b.t].color}"`;
+  const ico = `<i data-lucide="${got(b)?b.icon:"lock"}"></i>`;
+  const v = b.n >= 100 ? b.n : "×"+b.n;
+  if(look==="a") return `<div class="piece enamel" ${c}>${ico}<span class="n">${b.key==="flag"||b.key==="profile"?"":v}</span></div>`;
+  if(look==="b") return `<div class="piece stamp" ${c}><div class="face"><span class="yr">UNSOLVED</span>${ico}<span class="val">${tracks[b.t].name.toUpperCase()} ${b.key==="flag"||b.key==="profile"?"":v}</span></div></div>`;
+  return `<div class="piece medal" ${c}><span class="hex"></span>${ico}<span class="rib">${tracks[b.t].name.toUpperCase()}</span></div>`;
+}
+function draw(){
+  const list = B.filter(b => filter==="all" || b.t===filter);
+  $("#shelf").innerHTML = list.map(b => {
+    const pct = Math.round(cur(b)/b.n*100);
+    return `<button class="slot ${got(b)?"":"locked"}" data-id="${b.id}" style="--c:${tracks[b.t].color}" aria-label="${b.name}, ${got(b)?"earned":"locked, "+cur(b)+" of "+b.n}">
+      ${piece(b)}
+      <span class="nm">${b.name}</span>
+      ${got(b) ? `<span class="sub">Earned ${b.date}</span>` : `<span class="prog"><i style="width:${pct}%"></i></span><span class="sub">${cur(b)} / ${b.n}</span>`}
+    </button>`}).join("");
+  lucide.createIcons();
+  document.querySelectorAll("#shelf .slot").forEach(s => s.onclick = () => show(B.find(b=>b.id===s.dataset.id)));
+}
+function show(b){
+  picked = b;
+  const d = $("#detail");
+  d.innerHTML = `<div class="in" style="--c:${tracks[b.t].color}"><div class="${got(b)?"":"locked"}" style="transform:scale(.7);transform-origin:left center;width:80px">${piece(b)}</div>
+    <div><h3>${b.name}</h3><p class="muted">${b.rule}. Track: ${tracks[b.t].name} (${tracks[b.t].what}).</p>
+    <p>${got(b) ? "Earned "+b.date+". Nice work." : "You are at "+cur(b)+" of "+b.n+". "+(b.n-cur(b))+" to go."}</p></div>
+    <button class="x" aria-label="Close" id="close">✕</button></div>`;
+  d.classList.add("open"); lucide.createIcons();
+  $("#close").onclick = () => d.classList.remove("open");
+}
+function feature(){
+  const next = B.filter(b=>!got(b)).sort((a,b)=>cur(b)/b.n-cur(a)/a.n)[0];
+  $("#featured").innerHTML = `<div class="${look==="x"?"":"locked"}" style="--c:${tracks[next.t].color}">${piece(next)}</div>
+   <div><span class="tag">Closest to unlocking</span><h2 style="margin-top:6px">${next.name}</h2>
+   <p class="rule muted">${next.rule}. ${cur(next)} of ${next.n} so far, ${next.n-cur(next)} to go.</p></div>`;
+}
+function stats(){
+  const e = B.filter(got).length;
+  $("#stats").innerHTML = `<div class="stat"><b>${e}</b><span class="muted">of ${B.length} earned</span></div>
+   <div class="stat"><b>${have.problems}</b><span class="muted">problems</span></div>
+   <div class="stat"><b>${have.comments}</b><span class="muted">comments</span></div>
+   <div class="stat"><b>${have.faced}</b><span class="muted">faced this too</span></div>`;
+}
+function build(){
+  $("#tracks").innerHTML = [["all","All"],...Object.entries(tracks).map(([k,v])=>[k,v.name])]
+    .map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===filter}">${n}</button>`).join("");
+  document.querySelectorAll("#tracks button").forEach(x => x.onclick = () => {filter=x.dataset.f; build(); draw();});
+  feature();
+}
+document.querySelectorAll("#looks button").forEach(x => x.onclick = () => {
+  look = x.dataset.look;
+  document.querySelectorAll("#looks button").forEach(y => y.setAttribute("aria-pressed", y===x));
+  draw(); feature(); lucide.createIcons(); if(picked && $("#detail").classList.contains("open")) show(picked);
+});
+$("#rules").innerHTML = B.map(b => `<tr><td><span class="dot" style="--c:${tracks[b.t].color}"></span><b>${b.name}</b></td>
+  <td>${tracks[b.t].name}</td><td>${b.rule}</td><td><span class="tag ${b.exist?"":"new"}">${b.exist?"Existing track":"New rule"}</span></td></tr>`).join("");
+stats(); build(); draw(); lucide.createIcons();
+</script>
+</body>
+</html>
