@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 export const origin = new URL(
-  process.env.SITE_URL || "https://unsolved-silk.vercel.app",
+  process.env.SITE_URL || "https://unsolved.live",
 ).origin;
 export const pathFor = (id: string) => "/problems/" + encodeURIComponent(id);
 export const preview =
