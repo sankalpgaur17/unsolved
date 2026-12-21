@@ -184,14 +184,14 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   assert(await inside(".rp-row"), "repo rows inside the stage");
   // profile
   const p = flat(await at(46.5));
-  for (const n of ["Maya R.", "Following", "Problems", "Comments", "Faced", "See who is behind every problem"]) assert(p.includes(n), "profile: " + n);
+  for (const n of ["Sankalp Gaur", "Following", "Problems", "Comments", "Faced", "See who is behind every problem"]) assert(p.includes(n), "profile: " + n);
   const nums = await page.evaluate(() => ["#pf-n0", "#pf-n1", "#pf-n2"].map((s) => document.querySelector(s).textContent));
   assert.deepEqual(nums, ["12", "48", "31"]);
   assert.equal(await page.evaluate(() => [...document.querySelectorAll(".pf-bdg")].filter((e) => parseFloat(getComputedStyle(e).opacity) > 0.95).length), 4, "four badges shown");
   assert(await inside(".pf-bdg") && (await inside("#pf-card")), "profile inside the stage");
   // seeker meets solvers
   const c = flat(await at(53.8));
-  for (const n of ["Sam", "Seeker", "Maya", "Arjun", "Lena", "Solver", "Connected", "Connect with solution givers"]) assert(c.includes(n), "connect: " + n);
+  for (const n of ["Sankalp Gaur", "Seeker", "Maya", "Arjun", "Lena", "Solver", "Connected", "Connect with solution givers"]) assert(c.includes(n), "connect: " + n);
   assert(await inside(".cn-row") && (await inside("#cn-card")), "connect inside the stage");
   // closing legend
   assert(flat(await at(57.2)).includes("Hunters"), "closing legend names the three roles");

@@ -88,9 +88,9 @@ scene(
   },
   `<div id="pf-all" class="abs" style="inset:0">${pbDefs}
     <div id="pf-card" class="card" style="left:160px;top:130px;width:760px;height:660px">
-      <div class="abs" style="left:40px;top:40px;width:130px;height:130px;border-radius:50%;background:#d6568f;color:#fff;font-size:62px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #d6568f33">M</div>
-      <div class="t" style="left:196px;top:48px;font-size:54px;font-weight:700;letter-spacing:-.02em">Maya R.</div>
-      <div class="t muted" style="left:198px;top:118px;font-size:30px">@maya</div>
+      <div class="abs" style="left:40px;top:40px;width:130px;height:130px;border-radius:50%;background:#1f4e79;color:#fff;font-size:62px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #1f4e7933">S</div>
+      <div class="t" style="left:196px;top:52px;font-size:46px;font-weight:700;letter-spacing:-.02em">Sankalp Gaur</div>
+      <div class="t muted" style="left:198px;top:118px;font-size:30px">@sankalp</div>
       <div id="pf-follow" class="pill" style="left:540px;top:60px;width:180px;height:64px;background:#1f4e79;color:#fff;font-size:30px;border:2px solid #1f4e79"><span id="pf-follow-t">Follow</span></div>
       ${["Problems", "Comments", "Faced"].map((l, i) => `<div class="abs" style="left:${40 + i * 240}px;top:214px"><div id="pf-n${i}" class="t" style="left:0;top:0;font-size:60px;font-weight:700;letter-spacing:-.02em">0</div><div class="t muted" style="left:0;top:72px;font-size:28px">${l}</div></div>`).join("")}
       <div class="abs" style="left:40px;right:40px;top:350px;height:1px;background:var(--edge)"></div>
@@ -141,7 +141,7 @@ scene(
   `<div id="cn-all" class="abs" style="inset:0">
     <div id="cn-ping" class="abs" style="left:350px;top:150px;width:600px;height:190px;border-radius:14px;border:4px solid #c8741a;opacity:0"></div>
     <div id="cn-seeker" class="abs" style="left:180px;top:200px;width:96px;height:96px;border-radius:50%;background:#c8741a;color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,24,31,.18)">S</div>
-    <div class="t" style="left:150px;top:304px;font-size:30px;font-weight:700;width:156px;text-align:center">Sam</div>
+    <div class="t" style="left:98px;top:304px;font-size:30px;font-weight:700;width:260px;text-align:center">Sankalp Gaur</div>
     <div id="cn-card" class="card" style="left:350px;top:150px;width:600px;height:190px;padding:28px 32px;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em;display:flex;align-items:center">${PHARM}</div>
     <div class="t muted" style="left:352px;top:108px;font-size:30px;font-weight:500">Seeker</div>
     <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke="#c8741a" stroke-width="6" stroke-linecap="round"><line id="cn-line" x1="228" y1="352" x2="228" y2="352" style="opacity:0"/></svg>
