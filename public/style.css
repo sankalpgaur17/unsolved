@@ -2177,3 +2177,4 @@ dialog.rail-drawer {
   }
 }
 .account-page .row > [aria-label=Close]{display:none}
+.timeline{display:grid;gap:12px;margin-top:16px}.account-page .tabs+.empty,.account-page .timeline+.more{margin-top:16px}

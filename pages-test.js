@@ -68,7 +68,10 @@ async function signIn(page) {
     await page.goto(base + "/my-problems");
     await page.waitForSelector("#sidebar a.rail-link");
     assert.equal(
-      await page.getAttribute('#sidebar a[href="/my-problems"]', "aria-current"),
+      await page.getAttribute(
+        '#sidebar a[href="/my-problems"]',
+        "aria-current",
+      ),
       "page",
     );
     assert.equal(
@@ -79,27 +82,79 @@ async function signIn(page) {
     // Task 3: form-style views render as pages, not dialogs.
     await page.goto(base + "/settings");
     await page.waitForFunction(() =>
-      document.querySelector("#account-body")?.textContent.includes("Appearance"),
+      document
+        .querySelector("#account-body")
+        ?.textContent.includes("Appearance"),
     );
     assert.equal(await page.locator("dialog[open]").count(), 0);
-    await page.locator("#account-body select").first().selectOption({ label: "Dark" });
+    await page
+      .locator("#account-body select")
+      .first()
+      .selectOption({ label: "Dark" });
     await page.locator("#account-body button.primary").click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    await page.waitForFunction(
+      () => document.documentElement.dataset.theme === "dark",
+    );
     await page.goto(base + "/badges");
     await page.waitForSelector("#account-body h2");
     assert.equal(await page.locator("dialog[open]").count(), 0);
     assert.match(await page.innerText("#account-body"), /Badges/);
     await page.goto(base + "/following");
     await page.waitForFunction(() =>
-      document.querySelector("#account-body")?.textContent.includes("Following"),
+      document
+        .querySelector("#account-body")
+        ?.textContent.includes("Following"),
     );
     assert.equal(await page.locator("dialog[open]").count(), 0);
     await page.goto(base + "/followers");
     await page.waitForFunction(() =>
-      document.querySelector("#account-body")?.textContent.includes("Followers"),
+      document
+        .querySelector("#account-body")
+        ?.textContent.includes("Followers"),
     );
     assert.equal(await page.locator("dialog[open]").count(), 0);
-    assert.equal(await page.locator("#account-body [aria-label=Close]").isVisible().catch(() => false), false);
+    assert.equal(
+      await page
+        .locator("#account-body [aria-label=Close]")
+        .isVisible()
+        .catch(() => false),
+      false,
+    );
+
+    // Task 4: My problems is an X-style timeline with tabs.
+    await page.goto(base + "/");
+    await page.waitForSelector("#list .pc-side");
+    await page
+      .getByText("Post a problem", { exact: true })
+      .filter({ visible: true })
+      .first()
+      .click();
+    await page.fill("dialog [name=title]", "Pages timeline check");
+    await page.fill(
+      "dialog [name=body]",
+      "A problem posted to test the My problems page.",
+    );
+    await page.selectOption("dialog [name=category]", { index: 1 });
+    await page.click("dialog button.primary");
+    await page.waitForSelector("dialog", { state: "hidden" });
+    await page.goto(base + "/my-problems");
+    await page.waitForSelector("#account-body article");
+    assert.match(await page.innerText("#account-body"), /Pages timeline check/);
+    assert.equal(await page.getByText("Show more").count(), 0);
+    await page.getByRole("tab", { name: "Drafts" }).click();
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#account-body")
+        ?.textContent.includes("No drafts yet."),
+    );
+    await page.goto(base + "/my-problems?tab=drafts");
+    await page.waitForSelector(
+      '#account-body [role=tab][aria-selected="true"]',
+    );
+    assert.equal(
+      await page.innerText('#account-body [role=tab][aria-selected="true"]'),
+      "Drafts",
+    );
     console.log("pages-test passed");
   } finally {
     await b.close();
