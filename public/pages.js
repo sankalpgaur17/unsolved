@@ -2,6 +2,7 @@
 const views = {};
 function inPage(fn) {
   host = $("#account-body");
+  host.classList.add("as-panel");
   try {
     fn();
   } finally {
@@ -27,6 +28,7 @@ function renderAccountPage() {
     icons();
     return;
   }
+  body.classList.remove("as-panel");
   const view = views[root.dataset.view];
   if (view) view(body, root.dataset);
   icons();

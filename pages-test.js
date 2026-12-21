@@ -406,6 +406,30 @@ async function signIn(page) {
     assert(stored.includes("Test Award") && stored.includes("Second Award"));
     await page.evaluate(() => draw());
     assert.equal(await page.locator(".bdg-celebrate").count(), 0);
+
+    // Audit: form-style pages are styled like the old pop-ups (labels stacked, controls full height, aligned with other pages).
+    await page.goto(base + "/settings");
+    await page.waitForSelector("#account-body select");
+    const box = await page.evaluate(() => {
+      const s = document
+          .querySelector("#account-body select")
+          .getBoundingClientRect(),
+        h = document.querySelector("#account-body h2").getBoundingClientRect(),
+        p = document.querySelector(".account-page").getBoundingClientRect();
+      return {
+        selectHeight: s.height,
+        titleGap: Math.abs(
+          h.left -
+            (p.left +
+              parseFloat(
+                getComputedStyle(document.querySelector(".account-page"))
+                  .paddingLeft,
+              )),
+        ),
+      };
+    });
+    assert(box.selectHeight >= 40, "select height " + box.selectHeight);
+    assert(box.titleGap < 4, "title offset " + box.titleGap);
     console.log("pages-test passed");
   } finally {
     await b.close();
