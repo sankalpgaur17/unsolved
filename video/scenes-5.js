@@ -14,12 +14,12 @@ const fade = (el, p, dy = 40) => {
 
 // ---- the repository of problems
 const ROWS = [
-  ["Students cannot find real project briefs", "Education · 131 face this · 24 replies", "#1f4e79"],
-  ["No price signal for farmers before harvest", "Community · 96 face this · 18 replies", "#d6568f"],
-  ["Bus timings change with no notice", "Transport · 77 face this · 9 replies", "#c8741a"],
-  ["Plastic waste at campus canteens", "Environment · 64 face this · 15 replies", "#2e9a62"],
-  ["Clinic queues have no live status", "Healthcare · 58 face this · 11 replies", "#e4574c"],
-  ["Hostel Wi-Fi drops during exams", "Technology · 41 face this · 7 replies", "#6b5bd6"],
+  ["Small shops cannot take digital payments offline", "Fintech · 131 face this · 24 replies", "#0f8a8a"],
+  ["Nearby pharmacies hide what is in stock", "Healthcare · 96 face this · 18 replies", "#e4574c"],
+  ["Students cannot find real project briefs", "Education · 77 face this · 9 replies", "#1f4e79"],
+  ["Hostel Wi-Fi drops during exams", "Technology · 64 face this · 15 replies", "#6b5bd6"],
+  ["Bus timings change with no notice", "Transport · 58 face this · 11 replies", "#c8741a"],
+  ["Plastic waste at campus canteens", "Environment · 41 face this · 7 replies", "#2e9a62"],
 ];
 scene(
   "repo", 36.4, 42.0,
@@ -105,7 +105,7 @@ scene(
 const SOLVERS = [
   ["Maya", "#d6568f", "I can help with this."],
   ["Arjun", "#1f4e79", "I will build a prototype."],
-  ["Lena", "#2e9a62", "I know a chemist network."],
+  ["Lena", "#2e9a62", "I know a payments network."],
 ];
 scene(
   "connect", 48.2, 55.0,
@@ -142,7 +142,7 @@ scene(
     <div id="cn-ping" class="abs" style="left:350px;top:150px;width:600px;height:190px;border-radius:14px;border:4px solid #c8741a;opacity:0"></div>
     <div id="cn-seeker" class="abs" style="left:180px;top:200px;width:96px;height:96px;border-radius:50%;background:#c8741a;color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,24,31,.18)">S</div>
     <div class="t" style="left:98px;top:304px;font-size:30px;font-weight:700;width:260px;text-align:center">Sankalp Gaur</div>
-    <div id="cn-card" class="card" style="left:350px;top:150px;width:600px;height:190px;padding:28px 32px;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em;display:flex;align-items:center">${PHARM}</div>
+    <div id="cn-card" class="card" style="left:350px;top:150px;width:600px;height:190px;padding:28px 32px;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em;display:flex;align-items:center">${FIN}</div>
     <div class="t muted" style="left:352px;top:108px;font-size:30px;font-weight:500">Seeker</div>
     <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke="#c8741a" stroke-width="6" stroke-linecap="round"><line id="cn-line" x1="228" y1="352" x2="228" y2="352" style="opacity:0"/></svg>
     <div id="cn-pill" class="pill" style="left:262px;top:366px;height:52px;padding:0 22px;background:#c8741a;color:#fff;font-size:30px;opacity:0">Connected</div>

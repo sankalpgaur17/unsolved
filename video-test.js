@@ -116,7 +116,7 @@ test("scenes 4-5 site and features", async (page, at) => {
   const r = flat(await at(28.8));
   for (const n of ["Maya", "Arjun", "Lena"]) assert(r.includes(n), n + " reply");
   const g = flat(await at(31.8));
-  for (const n of ["Healthcare", "Education", "Environment", "Technology", "Transport", "Community"]) assert(g.includes(n), n + " category");
+  for (const n of ["Healthcare", "Education", "Environment", "Technology", "Transport", "Fintech"]) assert(g.includes(n), n + " category");
   assert.equal(await page.evaluate(() => document.querySelector("#search-text").textContent), "healthcare");
   const bd = flat(await at(35.5));
   assert(bd.includes("PROBLEMS") && bd.includes("First Step"), "badge: " + bd);
@@ -179,7 +179,7 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   // repository of problems
   const r = flat(await at(40.5));
   assert(r.includes("A repository of problems."), "repo headline");
-  for (const n of ["Students cannot find real project briefs", "No price signal for farmers before harvest", "Bus timings change with no notice", "Plastic waste at campus canteens", "Clinic queues have no live status", "Hostel Wi-Fi drops during exams"]) assert(r.includes(n), "repo row: " + n);
+  for (const n of ["Small shops cannot take digital payments offline", "Nearby pharmacies hide what is in stock", "Students cannot find real project briefs", "Hostel Wi-Fi drops during exams", "Bus timings change with no notice", "Plastic waste at campus canteens"]) assert(r.includes(n), "repo row: " + n);
   assert(r.includes("Browse the whole repository"));
   assert(await inside(".rp-row"), "repo rows inside the stage");
   // profile
@@ -195,6 +195,12 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   assert(await inside(".cn-row") && (await inside("#cn-card")), "connect inside the stage");
   // closing legend
   assert(flat(await at(57.2)).includes("Hunters"), "closing legend names the three roles");
+  // the closing card and the repository show problems from several sectors, not one
+  const sectors = new Set();
+  for (const t of [55.9, 56.8, 57.7, 58.4]) { await at(t); sectors.add(await page.evaluate(() => document.querySelector("#cl-tag").textContent)); }
+  assert(sectors.size >= 3, "closing card cycles through sectors: " + [...sectors]);
+  const repo = flat(await at(40.5));
+  for (const sec of ["Fintech", "Healthcare", "Education", "Technology", "Transport", "Environment"]) assert(repo.includes(sec), "repository shows " + sec);
 });
 (async () => {
   const b = await chromium.launch({

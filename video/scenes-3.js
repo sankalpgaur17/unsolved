@@ -19,6 +19,7 @@ const FEAT_CSS = `
 document.head.insertAdjacentHTML("beforeend", "<style>" + FEAT_CSS + "</style>");
 
 const PHARM = "Finding a nearby pharmacy that has your medicine in stock";
+const FIN = "Small shops cannot take digital payments offline";
 const logoMini = (s) => `<svg class="abs" style="width:${s}px;height:${s}px" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg>`;
 
 // ---- Scene 4: the site appears as the one stop place.
@@ -58,8 +59,8 @@ scene(
       </div>
       <div id="st-feed" class="abs" style="left:0;top:92px;right:0">
         <div class="card" style="left:70px;top:26px;width:720px;height:86px"><div class="t" style="left:24px;top:14px;font-size:24px;font-weight:600">${PHARM}</div><div class="t muted" style="left:24px;top:50px;font-size:19px">Healthcare · 248 face this</div></div>
-        <div class="card" style="left:70px;top:130px;width:720px;height:86px"><div class="t" style="left:24px;top:14px;font-size:24px;font-weight:600">Students cannot find real project briefs</div><div class="t muted" style="left:24px;top:50px;font-size:19px">Education · 131 face this</div></div>
-        <div class="card" style="left:70px;top:234px;width:720px;height:86px"><div class="t" style="left:24px;top:14px;font-size:24px;font-weight:600">No price signal for farmers before harvest</div><div class="t muted" style="left:24px;top:50px;font-size:19px">Community · 96 face this</div></div>
+        <div class="card" style="left:70px;top:130px;width:720px;height:86px"><div class="t" style="left:24px;top:14px;font-size:24px;font-weight:600">Small shops cannot take digital payments offline</div><div class="t muted" style="left:24px;top:50px;font-size:19px">Fintech · 131 face this</div></div>
+        <div class="card" style="left:70px;top:234px;width:720px;height:86px"><div class="t" style="left:24px;top:14px;font-size:24px;font-weight:600">Hostel Wi-Fi drops during exams</div><div class="t muted" style="left:24px;top:50px;font-size:19px">Technology · 96 face this</div></div>
       </div>
     </div>
     <div id="aud-0" class="chip" style="top:566px"><div><b>For students:</b><span>projects and hackathons</span></div></div>
@@ -71,7 +72,7 @@ scene(
 // ---- Scene 5: five features around one persistent problem card.
 const CATS = [
   ["Healthcare", "#e4574c"], ["Education", "#1f4e79"], ["Environment", "#2e9a62"],
-  ["Technology", "#6b5bd6"], ["Transport", "#c8741a"], ["Community", "#d6568f"],
+  ["Technology", "#6b5bd6"], ["Transport", "#c8741a"], ["Fintech", "#0f8a8a"],
 ];
 const CAPS = ["Post a problem", "Say you face it too", "Start the discussion", "Search and find ideas", "Earn badges"];
 const REPLIES = [
