@@ -179,10 +179,10 @@ export default function About() {
         <section className="blk">
           <h2>About the founder</h2>
           <p className="about-p">
-            <b>Sankalp Gaur</b>, 22, is a computer science engineering graduate,
-            an AI engineer and an innovator who believes the best ideas start
-            with a real problem. He built Unsolved so that anyone can put a
-            problem in front of people who care enough to solve it.
+            <b>Sankalp Gaur</b>, 22, is a computer science engineering graduate
+            and an innovator who believes the best ideas start with a real
+            problem. He built Unsolved so that anyone can put a problem in front
+            of people who care enough to solve it.
           </p>
         </section>
 
