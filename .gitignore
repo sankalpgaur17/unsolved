@@ -7,3 +7,6 @@ public/*.woff2
 .env.*
 *.tsbuildinfo
 next-env.d.ts
+video/out/*
+!video/out/unsolved-launch.mp4
+!video/out/poster.jpg

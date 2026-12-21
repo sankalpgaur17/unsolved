@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Unsolved launch film</title>
+    <style>
+      /* Layout idea: one 1080x1080 stage; scenes are absolutely positioned layers driven by seek(t). */
+      @font-face {
+        font-family: Geist;
+        font-weight: 400;
+        src: url(fonts/geist-latin-400-normal.woff2) format("woff2");
+      }
+      @font-face {
+        font-family: Geist;
+        font-weight: 500;
+        src: url(fonts/geist-latin-500-normal.woff2) format("woff2");
+      }
+      @font-face {
+        font-family: Geist;
+        font-weight: 600;
+        src: url(fonts/geist-latin-600-normal.woff2) format("woff2");
+      }
+      @font-face {
+        font-family: Geist;
+        font-weight: 700;
+        src: url(fonts/geist-latin-700-normal.woff2) format("woff2");
+      }
+      :root {
+        --ink: #14181f;
+        --dark: #0b0f14;
+        --accent: #1f4e79;
+        --accent-lt: #8db6e3;
+        --amber: #c8741a;
+        --soft: #f5f6f8;
+        --edge: #dfe3e8;
+        --muted: #5d6877;
+        --font: Geist, "Segoe UI", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1080px;
+        overflow: hidden;
+        background: #000;
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--dark);
+        font-family: var(--font);
+        color: #eef1f5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: none;
+      }
+      .abs {
+        position: absolute;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script>
+      window.DURATION = 42;
+      window.ready = Promise.all(
+        ["400", "500", "600", "700"].map((w) =>
+          document.fonts.load(w + " 40px Geist"),
+        ),
+      );
+      const $ = (s, r = document) => r.querySelector(s);
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const lerp = (a, b, x) => a + (b - a) * x;
+      const ease = {
+        out: (x) => 1 - Math.pow(1 - clamp(x), 3),
+        inOut: (x) => {
+          x = clamp(x);
+          return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        },
+        spring: (x) => {
+          x = clamp(x);
+          const c = 1.70158 * 1.4;
+          return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2);
+        },
+      };
+      // Eased progress between two times: 0 before a, 1 after b.
+      const step = (t, a, b, fn = ease.out) => fn(clamp((t - a) / (b - a)));
+      function rand(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+      const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+      const lerpColor = (a, b, x) => {
+        const A = hex(a),
+          B = hex(b);
+        return (
+          "rgb(" +
+          A.map((v, i) => Math.round(lerp(v, B[i], clamp(x)))).join(",") +
+          ")"
+        );
+      };
+      const scenes = [];
+      function scene(id, start, end, draw, html = "") {
+        const el = document.createElement("div");
+        el.className = "scene";
+        el.id = "scene-" + id;
+        el.innerHTML = html;
+        $("#stage").appendChild(el);
+        scenes.push({ id, start, end, el, draw });
+        return el;
+      }
+      function seek(t) {
+        t = clamp(t, 0, DURATION);
+        for (const s of scenes) {
+          const on = t >= s.start && t <= s.end;
+          s.el.style.display = on ? "block" : "none";
+          if (on) s.draw(t - s.start, t);
+        }
+      }
+      window.seek = seek;
+      // SCENES
+      seek(0);
+    </script>
+  </body>
+</html>
