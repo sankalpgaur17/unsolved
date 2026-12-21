@@ -181,3 +181,19 @@ views.badges = (body) => {
       .join("");
   icons();
 };
+function badgeChips(names) {
+  if (!names.length) return "";
+  const model = badgeModel();
+  return (
+    '<div class="bdg-chips">' +
+    names
+      .map((n) => {
+        const b = model.find((m) => m.name === n);
+        return b
+          ? `<span class="bdg-chip" title="${esc(n)}">${badgeSvg({ ...b, earned: true }, 48)}</span>`
+          : `<span class="tag">${esc(n)}</span>`;
+      })
+      .join("") +
+    "</div>"
+  );
+}

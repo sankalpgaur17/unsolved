@@ -224,11 +224,7 @@ views.member = async (body, data, limit = 10) => {
   body.innerHTML =
     profileHeader(
       x,
-      networkButtons(x) +
-        socialLinks(x) +
-        (x.badges || [])
-          .map((b) => btn("award", esc(b), "", "active"))
-          .join(""),
+      networkButtons(x) + socialLinks(x) + badgeChips(x.badges || []),
     ) +
     "<h2>Problems</h2>" +
     timeline(

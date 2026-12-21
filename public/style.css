@@ -2210,3 +2210,4 @@ dialog.rail-drawer {
 .bdg-sheet{display:grid;justify-items:center;gap:8px;text-align:center;padding:8px 0}
 @keyframes bdg-sweep{to{left:130%}}
 @media (prefers-reduced-motion:reduce){.bdg-slot:hover .bdg-shine::before{animation:none}}
+.bdg-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.bdg-chip{display:block}

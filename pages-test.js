@@ -355,6 +355,14 @@ async function signIn(page) {
       d.self.badges = [];
       draw();
     });
+
+    // Badges Task 3: member pages show badge artwork.
+    const chips = await page.evaluate(() => [
+      badgeChips(["First Step"]),
+      badgeChips(["Nope"]),
+    ]);
+    assert(chips[0].includes("bdg-art") && !chips[0].includes("bdg-locked"));
+    assert(chips[1].includes("Nope") && !chips[1].includes("undefined"));
     console.log("pages-test passed");
   } finally {
     await b.close();
