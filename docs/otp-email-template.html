@@ -1,0 +1,18 @@
+<!-- Paste into Supabase: Authentication > Emails > Templates, for both "Confirm signup" and "Magic Link".
+     Subject: Your Unsolved sign-in code. {{ .Token }} is the one-time code, keep it exactly as written.
+     The logo is served from https://unsolved.live/email-logo.png (public/email-logo.png). -->
+<div style="background:#f5f6f8;padding:32px 16px;font-family:Arial,Helvetica,sans-serif">
+  <div style="max-width:440px;margin:0 auto;background:#ffffff;border:1px solid #dfe3e8;border-radius:14px;padding:32px;color:#14181f">
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px">
+      <tr>
+        <td style="padding-right:10px"><img src="https://unsolved.live/email-logo.png" width="40" height="40" alt="Unsolved" style="display:block;border:0"></td>
+        <td style="font-size:26px;font-weight:700;letter-spacing:-0.5px;color:#14181f">unsolved</td>
+      </tr>
+    </table>
+    <h2 style="margin:0 0 8px;font-size:20px">Your sign-in code</h2>
+    <p style="margin:0 0 18px;color:#555d6b;font-size:15px">Enter this code on Unsolved to continue:</p>
+    <p style="margin:0 0 20px;font-size:36px;letter-spacing:8px;font-weight:700;color:#1f4e79">{{ .Token }}</p>
+    <p style="margin:0 0 6px;color:#555d6b;font-size:14px">The code expires soon. If you didn't ask for it, you can safely ignore this email.</p>
+    <p style="margin:18px 0 0;color:#8a93a1;font-size:13px">Unsolved · a place to post problems and find ones worth solving</p>
+  </div>
+</div>
