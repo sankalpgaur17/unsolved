@@ -121,3 +121,6 @@
 - [ ] **Step 3: Implement** `music.py` with numpy (`wave` module for output), then render the video with the audio.
 - [ ] **Step 4: Verify the MP4** with `ffprobe`: 1080x1080, 30 fps, duration 42 s ±0.1, one h264 and one aac stream, file under 25 MB. Extract 8 evenly spaced frames and look at them once.
 - [ ] **Step 5: Commit** ("Add launch music and the rendered video").
+
+
+> **Amendment (user, 2026-12-21):** the video ends with "unsolved ?" turning into the logo again (same morph as scene 3), holding on logo, wordmark and "unsolved.live" as the final frame. The "?" curve is the logo's blue ring and its dot is the logo's amber dot. The whole video uses the light palette.
