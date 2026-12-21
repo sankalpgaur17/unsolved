@@ -373,6 +373,7 @@ async function profile(i) {
 function draw() {
   drawRail();
   if (typeof renderAccountPage === "function") renderAccountPage();
+  if (typeof checkBadges === "function") checkBadges();
   $("#account").innerHTML =
     btn(
       "bell",

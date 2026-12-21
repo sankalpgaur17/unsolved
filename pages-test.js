@@ -363,6 +363,49 @@ async function signIn(page) {
     ]);
     assert(chips[0].includes("bdg-art") && !chips[0].includes("bdg-locked"));
     assert(chips[1].includes("Nope") && !chips[1].includes("undefined"));
+
+    // Badges Task 4: award celebration.
+    await page.goto(base + "/badges");
+    await page.waitForSelector("#account-body .bdg-slot");
+    const key = await page.evaluate(() => "unsolved-badges:" + d.me);
+    await page.evaluate((k) => {
+      localStorage.removeItem(k);
+      draw();
+    }, key);
+    assert.equal(await page.locator(".bdg-celebrate").count(), 0);
+    assert.notEqual(
+      await page.evaluate((k) => localStorage.getItem(k), key),
+      null,
+    );
+    await page.evaluate(() => {
+      d.milestones = [
+        ...(d.milestones || [
+          { name: "First Step", threshold: 1, category: "contributor" },
+        ]),
+        { name: "Test Award", threshold: 5, category: "community" },
+        { name: "Second Award", threshold: 9, category: "community" },
+      ];
+      d.self.badges = [...(d.self.badges || []), "Test Award", "Second Award"];
+      draw();
+    });
+    await page.waitForSelector(".bdg-celebrate");
+    assert.equal(await page.locator(".bdg-celebrate").count(), 1);
+    assert.match(await page.innerText(".bdg-celebrate"), /Test Award/);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() =>
+      document
+        .querySelector(".bdg-celebrate")
+        ?.textContent.includes("Second Award"),
+    );
+    await page.getByRole("button", { name: "Close" }).click();
+    await page.waitForFunction(() => !document.querySelector(".bdg-celebrate"));
+    const stored = await page.evaluate(
+      (k) => JSON.parse(localStorage.getItem(k)),
+      key,
+    );
+    assert(stored.includes("Test Award") && stored.includes("Second Award"));
+    await page.evaluate(() => draw());
+    assert.equal(await page.locator(".bdg-celebrate").count(), 0);
     console.log("pages-test passed");
   } finally {
     await b.close();

@@ -197,3 +197,90 @@ function badgeChips(names) {
     "</div>"
   );
 }
+// Celebration: remember seen badge names per browser; celebrate new ones one at a time.
+const badgeKey = () => "unsolved-badges:" + d.me;
+let badgeQueue = [],
+  badgeBusy = false;
+function badgeSeen() {
+  try {
+    return JSON.parse(localStorage.getItem(badgeKey()));
+  } catch {
+    return null;
+  }
+}
+function badgeRemember(name) {
+  try {
+    const list = badgeSeen() || [];
+    if (!list.includes(name))
+      localStorage.setItem(badgeKey(), JSON.stringify([...list, name]));
+  } catch {}
+}
+function checkBadges() {
+  if (!d?.self) return;
+  const have = d.self.badges || [],
+    seen = badgeSeen();
+  if (!seen) {
+    try {
+      localStorage.setItem(badgeKey(), JSON.stringify(have));
+    } catch {}
+    return;
+  }
+  for (const n of have)
+    if (!seen.includes(n) && !badgeQueue.includes(n)) badgeQueue.push(n);
+  showBadgeQueue();
+}
+function showBadgeQueue() {
+  if (badgeBusy || !badgeQueue.length) return;
+  if (dlg.open) return void setTimeout(showBadgeQueue, 1000);
+  const name = badgeQueue.shift(),
+    b = badgeModel().find((m) => m.name === name) || {
+      name,
+      category: "other",
+      threshold: 1,
+      tier: "silver",
+      unit: "FACED IT",
+      icon: "award",
+      rule: "New badge",
+    };
+  badgeBusy = true;
+  celebrate({ ...b, earned: true }, () => {
+    badgeRemember(name);
+    badgeBusy = false;
+    showBadgeQueue();
+  });
+}
+function celebrate(b, done) {
+  const box = document.createElement("div");
+  box.className = "bdg-celebrate";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", "New badge");
+  box.innerHTML =
+    '<div class="bdg-card"><div class="bdg-stage">' +
+    Array.from(
+      { length: 10 },
+      (_, i) => `<span class="bdg-spark" style="--a:${i * 36}deg"></span>`,
+    ).join("") +
+    badgeSvg(b, 160) +
+    '</div><p class="bdg-label">New badge</p><h2>' +
+    esc(b.name) +
+    '</h2><p class="muted">' +
+    esc(b.rule) +
+    '.</p><div class="row bdg-actions"><a class="primary" href="/badges">View badges</a><button class="outline" type="button">Close</button></div></div>';
+  const close = () => {
+    document.removeEventListener("keydown", onKey);
+    box.remove();
+    done();
+  };
+  const onKey = (e) => e.key === "Escape" && close();
+  document.addEventListener("keydown", onKey);
+  box.querySelector("button").onclick = close;
+  box.querySelector("a").onclick = () => {
+    document.removeEventListener("keydown", onKey);
+    box.remove();
+    badgeRemember(b.name);
+    badgeBusy = false;
+  };
+  document.body.appendChild(box);
+  icons();
+  box.querySelector("a").focus();
+}
