@@ -49,3 +49,7 @@ Appearance is per browser. Carousel and in-app notification preferences are stor
 ## Account pages
 
 Signed-in areas are real pages instead of pop-ups: `/profile`, `/my-problems`, `/discussions`, `/badges`, `/settings`, `/following`, `/followers` and `/members/{handle}`. They are `noindex`, are not in the sitemap, and are drawn in the browser by `public/pages.js` after the account data loads; signed-out visitors see a sign-in prompt and return to the same page. Followers and following lists are visible only to their owner; other members' pages show photo, bio and problems without counts.
+
+## Badges
+
+Badges come from the Supabase `badges` table (name, category, threshold); no badge names are hard-coded. `public/badges.js` draws each one as a metallic hexagon whose tier (bronze, silver, gold, platinum) follows threshold order within its category, with the threshold as the big numeral and the category as the ribbon. `/badges` shows them by track, and member pages show the same artwork. When a badge appears that the browser has not seen before, a celebration card shows once; the seen list lives in `localStorage` per browser, and the first load only records existing badges.
