@@ -6,7 +6,7 @@ const kinds = {
   interest: "want_to_solve",
 };
 const privacy = ["hidden", "public", "logged_in"];
-const fields = { LinkedIn: "linkedin", X: "x", Email: "email" };
+const fields = { LinkedIn: "linkedin", X: "x" };
 const states = {
   looking_for_solutions: "Looking for solutions",
   closed: "Closed",
@@ -37,7 +37,7 @@ async function identity(token) {
   });
   if ([401, 403].includes(r.status)) return null;
   if (!r.ok) fail("Sign-in service unavailable. Please retry.");
-  return (await r.json()).id;
+  return r.json();
 }
 function rest(token) {
   return async function request(
@@ -62,6 +62,12 @@ function rest(token) {
         r.status,
         issue.code,
       );
+      if (
+        r.status === 409 &&
+        method === "PATCH" &&
+        path.startsWith("profiles?")
+      )
+        fail("That username is taken. Try another.");
       if (r.status === 409)
         fail(
           "This item already exists. Refresh the page to see the latest changes.",
@@ -214,10 +220,38 @@ async function write(db, a, me) {
       );
     case "profile": {
       if (!text(a.name)) fail("Display name is required.");
-      await db("profiles?id=eq." + me, "PATCH", {
-        display_name: text(a.name, 80),
-        bio: text(a.bio),
-      });
+      const handle = text(a.handle, 80).toLowerCase();
+      if (!/^[a-z0-9_]{3,25}$/.test(handle))
+        fail("Use 3–25 letters, numbers or underscores for your username.");
+      const extras = {};
+      if (a.photo !== undefined) {
+        if (
+          a.photo !== null &&
+          (typeof a.photo !== "string" ||
+            a.photo.length > 16000 ||
+            !/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/=]+$/.test(a.photo))
+        )
+          fail("Choose a smaller photo.");
+        extras.avatar_jpeg = a.photo;
+      }
+      if (a.profession !== undefined)
+        extras.profession = text(a.profession, 100);
+      for (const k of ["X", "LinkedIn"]) {
+        if (a[k] && !/^[a-zA-Z0-9_-]{1,100}$/.test(a[k]))
+          fail("Enter a social username or profile URL.");
+      }
+      const edited = await db(
+        "profiles?id=eq." + me + "&select=id",
+        "PATCH",
+        {
+          username: handle,
+          ...extras,
+          display_name: text(a.name, 80),
+          bio: text(a.bio),
+        },
+        "return=representation",
+      );
+      if (edited?.[0]?.id !== me) fail("Your profile could not be updated.");
       const merge = "resolution=merge-duplicates,return=minimal";
       await Promise.all(
         Object.entries(fields).map(([label, type]) => {
@@ -260,6 +294,37 @@ async function community(a, me, token) {
     }
     return { received: true };
   }
+  const details = async (id) => {
+    const [info] = await db(
+      "profiles?select=profession,avatar_jpeg&id=eq." + uuid(id),
+    ).catch(() => []);
+    return info
+      ? { profession: info.profession || "", photo: info.avatar_jpeg || null }
+      : null;
+  };
+  if (a.op === "searchMembers") {
+    const q = text(a.q, 60)
+      .replace(/^@/, "")
+      .replace(/[^\p{L}\p{N} _-]/gu, "")
+      .trim();
+    if (!q) return { members: [] };
+    const part = encodeURIComponent(q.replaceAll("_", "\\_"));
+    const matches = await db(
+      "profiles?select=id,display_name,username,bio&or=(display_name.ilike.*" +
+        part +
+        "*,username.ilike.*" +
+        part +
+        "*)&order=username&limit=12",
+    );
+    return {
+      members: matches.map((x) => ({
+        i: x.id,
+        name: x.display_name,
+        handle: x.username,
+        bio: x.bio,
+      })),
+    };
+  }
   if (a.op === "lookup") {
     if (!me) fail("Please sign in again to continue.");
     const handle = text(a.handle, 80).replace(/^@/, "");
@@ -281,6 +346,7 @@ async function community(a, me, token) {
   }
   if (a.op === "contacts")
     return {
+      details: await details(a.id),
       visible: contacts(
         (
           await db("rpc/get_visible_contacts", "POST", {
@@ -317,6 +383,8 @@ async function community(a, me, token) {
     privateRows,
     admin,
     memberLinks,
+    accountInfo,
+    followers,
   ] = await Promise.all([
     read("categories?order=name"),
     read("published_problems?order=created_at.desc,id"),
@@ -346,6 +414,8 @@ async function community(a, me, token) {
             "&order=created_at.desc,id",
         ).catch(() => null)
       : null,
+    me ? details(me) : null,
+    me ? read("rpc/my_followers").catch(() => null) : null,
     notifyIndexNow(a.op, changed),
   ]);
   const [
@@ -464,6 +534,9 @@ async function community(a, me, token) {
     reports,
     self: self && {
       ...self,
+      ...accountInfo,
+      extended: !!accountInfo,
+      followers: followers?.map((f) => users.get(f.member_id)).filter(Boolean),
       contacts: contacts(channels),
       badges: awards
         .filter((r) => r.user_id === me)

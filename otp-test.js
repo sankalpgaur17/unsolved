@@ -56,7 +56,7 @@ const mock = http.createServer(async (req, res) => {
   if (table === "categories") return send([category]);
   if (table === "profiles" && req.method === "PATCH") {
     Object.assign(existing, body);
-    return res.end();
+    return send([{ id: existing.id }]);
   }
   if (table === "profiles" && req.method === "GET")
     return send(
@@ -95,6 +95,12 @@ const mock = http.createServer(async (req, res) => {
       email_confirmed_at: new Date().toISOString(),
     });
   if (table === "get_visible_contacts") return send([]);
+  if (table === "my_followers")
+    return send(
+      tables.member_links
+        .filter((l) => l.recipient === user)
+        .map((l) => ({ member_id: l.sender })),
+    );
   if (table === "is_admin") return send(false);
   if (tables[table]) {
     let rows = tables[table];
@@ -216,8 +222,11 @@ mock.listen(0, "127.0.0.1", async () => {
     );
     await page.reload();
     await page.waitForSelector("#feedback:enabled");
-    await click("Dashboard");
-    await click("Sign out");
+    await click("Account menu");
+    await page
+      .locator("dialog")
+      .getByRole("button", { name: "Sign out" })
+      .click();
     await page.waitForSelector('button:text("Sign in")');
     assert.equal(
       await page.evaluate(() => sessionStorage.getItem("unsolved-session")),
@@ -227,7 +236,7 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.fill("[name=email]", "returning@example.org");
     await click("Send code");
     await verify("012345");
-    await click("Dashboard");
+    await click("Account menu");
     assert.equal(await page.evaluate(() => d.self.name), "Returning User");
     assert.equal(
       await page.evaluate(() => sessionStorage.getItem("unsolved-session")),
@@ -291,15 +300,35 @@ mock.listen(0, "127.0.0.1", async () => {
     await sender.keyboard.press("Escape");
     await page.reload();
     await page.waitForSelector("#feedback:enabled");
-    await page.evaluate(() =>
-      api({
-        op: "profile",
-        name: "Updated",
-        Email: "test@example.org",
-        Emaillevel: 3,
-      }),
+    await page
+      .locator("#sidebar")
+      .getByRole("button", { name: "Profile", exact: true })
+      .click();
+    assert.equal(
+      await page.inputValue("dialog input[readonly]"),
+      "test@example.org",
     );
+    await page.fill("[name=name]", "Updated");
+    await page.fill("[name=profession]", "Designer");
+    await page.fill(
+      "[name=LinkedIn]",
+      "https://www.linkedin.com/in/returning/",
+    );
+    await page.setInputFiles("#photo-file", "public/11.jpg");
+    await page.waitForSelector("#portrait img");
+    await click("Save changes");
+    await page.waitForSelector("#sidebar img");
+    assert.equal(existing.profession, "Designer");
+    assert.equal(tables.profile_contacts[0].contact_value, "returning");
     assert.equal(tables.profile_contacts[0].visibility, "hidden");
+    assert(!tables.profile_contacts.some((x) => x.contact_type === "email"));
+    await page
+      .locator("#sidebar")
+      .getByRole("button", { name: "Discussions" })
+      .click();
+    await page.waitForSelector("dialog .thread");
+    assert.match(await page.innerText("dialog"), /First reply/);
+    await page.keyboard.press("Escape");
     const denied = await sender.evaluate(async (id) => {
       try {
         await api({ op: "delete", id });
@@ -329,6 +358,14 @@ mock.listen(0, "127.0.0.1", async () => {
     );
     const action = (name) =>
       sender.getByRole("button", { name, exact: true }).click();
+    await sender.fill("#query", "@returning");
+    await sender.waitForSelector(".member-hit");
+    assert(
+      !(await sender.innerText("#profile-results")).includes(
+        "test@example.org",
+      ),
+    );
+    await sender.fill("#query", "");
     await action("Following");
     await sender.fill("[name=handle]", "@returning");
     await action("Find member");
@@ -346,6 +383,12 @@ mock.listen(0, "127.0.0.1", async () => {
     await sender.waitForSelector("#feedback:enabled");
     await action("Following");
     await sender.locator("dialog .person").first().click();
+    await page.reload();
+    await page.waitForSelector("#sidebar [aria-label=Followers]");
+    assert.equal(
+      await page.textContent("#sidebar [aria-label=Followers] b"),
+      "1",
+    );
     await action("Unfollow");
     await sender.waitForFunction(() => d.network.length === 0);
     tables.problems.push({

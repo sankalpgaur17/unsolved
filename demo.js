@@ -200,6 +200,10 @@ module.exports=async function demoApi(req,res){
           String(v || "")
             .trim()
             .slice(0, l);
+      if(a.op==="searchMembers"){
+        const q=str(a.q).replace(/^@/,"").toLowerCase();
+        return send({members:users.map(({name,handle,pic,bio,profession,photo},i)=>({i,name,handle,pic,bio,profession,photo,contacts:{}})).filter(x=>(x.name+" "+x.handle).toLowerCase().includes(q))})
+      }
       if (a.op === "login" || auth) {
         if (demo) {
           check([0, 1, 2, 3, 4, 5].includes(a.index));
@@ -257,6 +261,9 @@ module.exports=async function demoApi(req,res){
           }
           case "profile":
             check(str(a.name));
+            check(!users.some((x,i)=>i!==me && x.handle===a.handle));
+            u.handle=str(a.handle);u.profession=str(a.profession);
+            if(a.photo!==undefined)u.photo=a.photo;
             u.name = str(a.name);
             u.bio = str(a.bio);
 
@@ -364,7 +371,7 @@ module.exports=async function demoApi(req,res){
 let x=users[i];
         return {
           i,
-          name: x.name,
+          name: x.name, profession:x.profession,photo:x.photo,
           pic: x.pic,
           bio: x.bio,
           handle: x.handle,
@@ -382,7 +389,7 @@ let x=users[i];
         demo,
         me,
         network:u?(u.following||[]).map(i=>({id:i,person:profile(i)})):undefined,
-        self: u && { ...u, email: undefined },
+        self: u && { ...u, extended:true,email:undefined,followers:users.flatMap((x,i)=>x.following?.includes(me)?[profile(i)]:[]) },
         reports:
           u?.email && u.email === process.env.ADMIN_EMAIL
             ? s.reports

@@ -81,6 +81,7 @@ function discovery(pub, rows) {
   $("#fcount").textContent = Object.keys(filters).length;
   $("#fcount").hidden = !Object.keys(filters).length;
   if (heroData === d) return;
+  if (!heroData || heroData.me !== d.me) paused = !!preferences().stopSlides;
   heroData = d;
   $(".facts").innerHTML = [
     [pub.length, pub.length === 1 ? "Problem" : "Problems"],

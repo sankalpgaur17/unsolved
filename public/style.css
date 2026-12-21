@@ -1081,7 +1081,7 @@ button:is(.primary, .btn-primary):hover:not(:disabled) {
 .spacer {
   flex: 1;
 }
-#account button[aria-label="Dashboard"] {
+#account button[aria-label="Account menu"] {
   padding: 0;
 }
 .avatar,
@@ -1944,4 +1944,213 @@ button:focus-visible,
 .public-reader a {
   color: var(--accent);
   text-decoration: underline;
+}
+
+/* Account navigation */
+#sidebar {
+  display: none;
+}
+#account button[aria-label="Account menu"] {
+  padding: 3px;
+}
+@media (min-width: 1240px) {
+  body:has(#sidebar:not([hidden])) {
+    --rail: 254px;
+    --gutter: max(0px, (100vw - 1360px)/2);
+  }
+  body:has(#sidebar:not([hidden])) :is(main, footer) {
+    margin-left: var(--rail);
+  }
+  body:has(#sidebar:not([hidden])) .nav {
+    max-width: 1360px;
+  }
+  #sidebar:not([hidden]) {
+    display: block;
+    position: fixed;
+    left: var(--gutter);
+    top: 69px;
+    bottom: 0;
+    overflow-y: auto;
+    width: var(--rail);
+    padding: 38px 18px 28px 24px;
+    border-right: 1px solid var(--edge);
+    background: var(--bg);
+  }
+}
+.rail-content {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.rail-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rail-user > div,
+.member-hit span {
+  min-width: 0;
+  text-align: left;
+}
+.rail-user strong,
+.rail-user small,
+.member-hit b,
+.member-hit small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail-user strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+.rail-user small,
+.member-hit small,
+.rail-stat,
+#panel small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.rail-user :is(.avatar, img),
+.photo-editor :is(.avatar, img) {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  font-size: 21px;
+  font-weight: 600;
+}
+.rail-counts {
+  display: flex;
+  gap: 8px;
+  margin: 10px -5px 14px;
+}
+.rail-stat {
+  padding: 4px 5px;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: start;
+}
+.rail-stat b {
+  color: var(--ink);
+  font-size: 15px;
+}
+.rail-nav {
+  display: grid;
+  gap: 5px;
+  padding: 18px 0;
+  border-block: 1px solid var(--edge);
+  margin-bottom: 14px;
+}
+.rail-content .rail-link {
+  width: 100%;
+  justify-content: start;
+  gap: 14px;
+  font-weight: 500;
+  font-size: 16px;
+  padding: 12px;
+  min-height: 48px;
+  border-radius: 14px;
+}
+.rail-link svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+.rail-content > .rail-link {
+  color: var(--muted);
+}
+dialog.rail-drawer {
+  margin: 0;
+  inset: 0 auto 0 0;
+  width: min(340px, 92vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0 20px 20px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.rail-drawer[open] {
+    animation: rail-in 0.22s ease-out;
+  }
+  @keyframes rail-in {
+    from {
+      opacity: 0.5;
+      transform: translateX(-60px);
+    }
+  }
+}
+#panel .photo-editor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#panel .photo-editor label {
+  display: inline-flex;
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+}
+#panel .photo-editor input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#panel .photo-editor label:focus-within {
+  outline: 2px solid var(--accent);
+}
+#panel .photo-editor button[hidden] {
+  display: none;
+}
+#panel .social-edit {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 12px;
+}
+#panel .social-edit label {
+  min-width: 0;
+  margin: 0;
+}
+#panel input[readonly] {
+  background: var(--soft);
+  color: var(--muted);
+}
+#panel .thread button {
+  text-align: left;
+}
+#panel .thread small {
+  display: block;
+  margin-top: 6px;
+}
+#profile-results:not(:empty) {
+  padding-top: 24px;
+}
+#profile-results h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.result-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+.member-hit {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--edge);
+  padding: 12px;
+  gap: 12px;
+  justify-content: start;
+}
+.member-hit .avatar {
+  flex: none;
+}
+@media (max-width: 520px) {
+  #panel .social-edit {
+    grid-template-columns: 1fr;
+  }
 }

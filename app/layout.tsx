@@ -3,7 +3,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="stylesheet" href="/style.css?v=11" />
+        <link rel="stylesheet" href="/style.css?v=14" />
         <link rel="icon" href="/logo.svg" />
         <link rel="apple-touch-icon" href="/apple.png" />
       </head>
@@ -126,6 +126,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
+        <aside hidden id="sidebar" aria-label="Your account"></aside>
         <main id="top">{children}</main>
         <footer>
           <div className="wrap">

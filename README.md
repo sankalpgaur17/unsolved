@@ -39,3 +39,9 @@ Each /problems/{id} page has a canonical URL, share metadata and DiscussionForum
 The default canonical origin is https://unsolved-silk.vercel.app. Set SITE_URL to the production origin before building if the domain changes. After production release, verify /robots.txt and /sitemap.xml. Submit the sitemap to Google Search Console and Bing Webmaster Tools in the verified property. Inspect a published problem after indexing. A crawlable page does not guarantee ranking or AI citations.
 
 The public reader currently loads the anonymous community snapshot. As the corpus grows, replace this with indexed per-problem queries and paginated listings. Do not cache personalized API responses.
+
+## Account sidebar
+
+After the community setup, run account.sql once in Supabase SQL Editor. It adds the public profession and compressed avatar fields and a caller-scoped follower lookup. Without it, existing profiles, search, discussions and following remain available. The signed-in email comes from Supabase Auth and is never copied into profiles. The editor supports X and LinkedIn. Previously entered email contact records are left unchanged in the database.
+
+Appearance is per browser. Carousel and in-app notification preferences are stored per user in that browser. Profile photos are cropped to a square and compressed to a 160-pixel JPEG before upload.

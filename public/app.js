@@ -214,7 +214,7 @@ async function request(a) {
     toast(v.error);
     throw Error(v.error);
   }
-  if (v.member || v.visible || v.sent || v.setup) return v;
+  if (v.members || v.member || v.visible || v.sent || v.setup) return v;
   if (v.tabSession || !v.self || a.op === "login" || a.op === "onboard") {
     tabSession = v.tabSession;
     delete v.tabSession;
@@ -310,9 +310,11 @@ async function enter(a) {
   resume?.();
 }
 const avatar = (x) =>
-    x?.pic
-      ? `<img src="/${x.pic}.jpg" alt="">`
-      : `<span class="avatar">${x ? esc(x.name[0]) : icon("ghost")}</span>`,
+    x?.photo && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo)
+      ? `<img class="avatar" alt="" src="${esc(x.photo)}">`
+      : x?.pic
+        ? `<img src="/${x.pic}.jpg" alt="">`
+        : `<span class="avatar">${x ? esc(x.name[0]) : icon("ghost")}</span>`,
   person = (x, label = "Anonymous") =>
     x
       ? btn(
@@ -355,31 +357,32 @@ async function profile(i) {
   let x = [
     ...d.posts.flatMap((p) => [p.person, ...p.comments.map((c) => c.person)]),
     ...(d.network || []).map((r) => r.person),
+    ...(d.self?.followers || []),
+    ...memberMatches,
+    d.self,
     foundMember,
   ].find((x) => x?.i === i);
-  if (!d.demo)
-    x = {
-      ...x,
-      contacts: (
-        await api({
-          op: "contacts",
-          id: i,
-        })
-      ).visible,
-    };
+  if (!x) return toast("Profile unavailable");
+  if (i === d.me) return editAccount();
+  if (!d.demo) {
+    const result = await api({ op: "contacts", id: i });
+    x = { ...x, ...result.details, contacts: result.visible };
+  }
   modal(
     x.name,
     avatar(x) +
       " @" +
       esc(x.handle) +
+      (x.profession ? "<p>" + esc(x.profession) + "</p>" : "") +
       "<p>" +
       esc(x.bio) +
       "</p>" +
       networkButtons(x) +
-      Object.entries(x.contacts)
+      Object.entries(x.contacts || {})
+        .filter(([k]) => ["X", "LinkedIn"].includes(k))
         .map(([k, c]) =>
           c.value
-            ? `<a class="outline" href="${k === "Email" ? "mailto:" + encodeURIComponent(c.value) : "https://" + (k === "X" ? "x.com/" : "www.linkedin.com/in/") + encodeURIComponent(c.value)}" target="_blank" rel="noopener noreferrer">${esc(k + " · " + c.value)}</a>`
+            ? `<a class="outline" href="${"https://" + (k === "X" ? "x.com/" : "www.linkedin.com/in/") + encodeURIComponent(c.value)}" target="_blank" rel="noopener noreferrer">${esc(k + " · " + c.value)}</a>`
             : "",
         )
         .join("") +
@@ -389,23 +392,21 @@ async function profile(i) {
   );
 }
 function draw() {
+  drawRail();
   $("#account").innerHTML =
     btn(
-      "users-round",
-      "<span>Following</span>",
-      "gate(followingPanel)",
-      "",
-      "Following",
-    ) +
-    btn(
       "bell",
-      d.self?.notes.some((n) => n.unread) ? "•" : "",
+      d.self &&
+        preferences().indicator !== false &&
+        d.self.notes.some((n) => n.unread)
+        ? "•"
+        : "",
       "gate(notes)",
       "",
       "Notifications",
     ) +
     (d.self
-      ? btn("", avatar(d.self), "dashboard()", "", "Dashboard")
+      ? btn("", avatar(d.self), "openRail()", "", "Account menu")
       : btn("", "Sign in", "login()", "outline"));
   document.querySelectorAll("[data-post]").forEach((b) => (b.disabled = false));
   $("#feedback").disabled = false;
@@ -414,6 +415,7 @@ function draw() {
     return;
   }
   $("#q").value = $("#query").value;
+  searchProfiles($("#query").value);
   $("#clearSearch").hidden = !$("#query").value;
   const q = $("#query").value.toLowerCase().trim().replace(/^#/, "");
   const pub = d.posts.filter((p) => !p.draft);
@@ -812,19 +814,29 @@ function followingPanel() {
   modal("Following", peoplePanel(), undefined, findMember);
 }
 function notes() {
-  if (!d.demo && d.self.notes.some((n) => n.unread)) api({ op: "read" });
+  const unread = !d.demo && d.self.notes.some((n) => n.unread);
+  const manual = preferences().autoRead === false;
+  if (unread && !manual) api({ op: "read" });
   modal(
     "Notifications",
-    d.self.notes
-      .map((n) =>
-        btn(
-          "bell",
-          esc(n.text + (n.title ? " · " + n.title : "")),
-          !n.id ? "dashboard()" : `detail('${n.id}')`,
-          "cat",
-        ),
-      )
-      .join("") || "<p>You’re all caught up.</p>",
+    (unread && manual
+      ? btn(
+          "check-check",
+          "Mark all as read",
+          "api({op:'read'}).then(notes)",
+          "outline",
+        )
+      : "") +
+      d.self.notes
+        .map((n) =>
+          btn(
+            "bell",
+            esc(n.text + (n.title ? " · " + n.title : "")),
+            !n.id ? "dashboard()" : `detail('${n.id}')`,
+            "cat",
+          ),
+        )
+        .join("") || "<p>You’re all caught up.</p>",
   );
 }
 function links(l) {
@@ -845,27 +857,13 @@ function dashboard() {
   let mine = d.posts.filter((p) => p.owner && !p.draft),
     comments = d.posts.flatMap((p) => p.comments).filter((c) => c.mine).length;
   modal(
-    d.self.name,
-    btn("settings", "Settings", "settings()") +
-      btn("moon", "Theme", "theme()") +
-      btn(
-        "log-out",
-        "Sign out",
-        "api({op:'logout'}).then(()=>{closeBox();reset()})",
-      ) +
-      "<h3>My problems</h3>" +
-      links(mine) +
-      "<h3>Drafts</h3>" +
-      links(d.posts.filter((p) => p.draft)) +
-      "<h3>Followed problems</h3>" +
-      links(d.posts.filter((p) => p.active.includes("follow"))) +
-      "<h3>My badges</h3>" +
-      (d.self.badges || [])
-        .map(
-          (n) =>
-            '<span class="active tag">' + icon("award") + esc(n) + "</span> ",
-        )
-        .join("") +
+    "Badges",
+    (d.self.badges || [])
+      .map(
+        (n) =>
+          '<span class="active tag">' + icon("award") + esc(n) + "</span> ",
+      )
+      .join("") +
       (
         d.milestones || [
           { name: "First Step", threshold: 1, category: "contributor" },
@@ -917,39 +915,6 @@ async function review(report, remove) {
     op: "review",
   });
   dashboard();
-}
-function settings() {
-  let u = d.self;
-  modal(
-    "Profile and privacy",
-    field("name", "Display name", u.name, "required") +
-      field("bio", "Bio", u.bio) +
-      "<h3>Contact methods</h3>" +
-      ["LinkedIn", "X", "Email"]
-        .map(
-          (k) =>
-            field(
-              k,
-              k + (k === "Email" ? " address" : " username"),
-              u.contacts[k]?.value,
-              k === "Email" ? "type=email" : "",
-            ) +
-            select(
-              k + "level",
-              "Visible to",
-              levels,
-              levels[u.contacts[k]?.level],
-            ),
-        )
-        .join(""),
-    "Save changes",
-    async (a) => {
-      for (let k of ["LinkedInlevel", "Xlevel", "Emaillevel"])
-        a[k] = levels.indexOf(a[k]);
-      await api({ ...a, op: "profile" });
-      dashboard();
-    },
-  );
 }
 if (localStorage.theme)
   document.documentElement.dataset.theme = localStorage.theme;

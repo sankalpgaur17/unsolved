@@ -44,8 +44,8 @@ export default async function Home() {
                     id="q"
                     type="search"
                     autoComplete="off"
-                    placeholder="Search problems"
-                    aria-label="Search problems"
+                    placeholder="Search problems and profiles"
+                    aria-label="Search problems and profiles"
                   />
                 </label>
                 <button className="btn btn-primary" id="go">
@@ -78,8 +78,8 @@ export default async function Home() {
                 id="query"
                 type="search"
                 autoComplete="off"
-                placeholder="Search problems, categories or #tags"
-                aria-label="Search problems"
+                placeholder="Search problems, profiles or #tags"
+                aria-label="Search problems and profiles"
               />
               <button
                 className="x"
@@ -117,6 +117,7 @@ export default async function Home() {
             aria-label="Topics"
           ></div>
           <div className="chips" id="active" aria-label="Active filters"></div>
+          <div id="profile-results" aria-live="polite"></div>
           <p className="count" id="count" aria-live="polite"></p>
           <div className="list" id="list">
             {posts.slice(0, 9).map((p) => (
