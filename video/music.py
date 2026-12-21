@@ -283,6 +283,7 @@ click(22.1)
 click(22.7, 1.2)
 pop(22.95, 440, 1.0)
 click(23.9)
+sparkle(24.15, 0.7)
 # "I face this too": the counter ticks up
 for i in range(18):
     tick(24.0 + 0.1 * i, 0.5 + 0.02 * i, 3000 + 40 * i)

@@ -157,13 +157,32 @@ scene(
     const cur = $("#cur"), cm = step(u, 3.2, 3.9, ease.out);
     cur.style.opacity = Math.min(step(u, 3.2, 3.5), 1 - step(u, 5.4, 5.9));
     cur.style.transform = `translate(${lerp(860, 350, cm)}px, ${lerp(720, 586, cm)}px) scale(${1 - 0.12 * Math.sin(Math.PI * step(u, 3.9, 4.2, (x) => x))})`;
-    const hit = step(u, 3.9, 4.15, (x) => x);
-    $("#pc-btn").style.background = lerpColor("#ffffff", "#e8f0f8", hit);
-    $("#pc-btn").style.borderColor = lerpColor("#dfe3e8", "#1f4e79", hit);
-    const rp = step(u, 3.95, 4.8, ease.out);
-    $("#pc-rip").style.opacity = 0.35 * (1 - rp) * (u >= 3.95 ? 1 : 0);
-    $("#pc-rip").style.transform = `scale(${lerp(0.4, 4.2, rp)})`;
-    $("#pc-count").textContent = String(Math.round(lerp(3, 248, step(u, 4.0, 5.8, ease.inOut))));
+    const hit = step(u, 3.9, 4.15, (x) => x), btnEl = $("#pc-btn");
+    btnEl.style.background = lerpColor("#ffffff", "#1f4e79", hit);
+    btnEl.style.borderColor = lerpColor("#dfe3e8", "#1f4e79", hit);
+    btnEl.style.color = lerpColor("#14181f", "#ffffff", hit);
+    btnEl.style.transform = `scale(${1 - 0.05 * Math.sin(Math.PI * step(u, 3.9, 4.2, (x) => x)) + 0.03 * step(u, 4.2, 4.6, ease.out) * (1 - step(u, 4.6, 5.2))})`;
+    // the hand waves once on the press
+    $("#pc-hand").style.transform = `rotate(${28 * Math.sin(Math.PI * 3 * step(u, 4.0, 4.9, (x) => x)) * (1 - step(u, 4.0, 4.9))}deg)`;
+    // three rings leave the button like a signal, then a few people who face it too float up from it
+    for (let i = 0; i < 3; i++) {
+      const rp = step(u, 3.95 + 0.14 * i, 4.9 + 0.14 * i, ease.out), r = $("#pc-r" + i);
+      r.style.opacity = u >= 3.95 + 0.14 * i ? 0.55 * (1 - rp) : 0;
+      r.style.transform = `scale(${lerp(1, 1.5 + 0.18 * i, rp)}, ${lerp(1, 1.9 + 0.3 * i, rp)})`;
+    }
+    for (let i = 0; i < 5; i++) {
+      const fp = step(u, 4.15 + 0.16 * i, 5.3 + 0.16 * i, ease.out), a = $("#pc-f" + i);
+      a.style.opacity = Math.sin(Math.PI * clamp(fp)) * (u >= 4.15 ? 1 : 0);
+      a.style.transform = `translate(${lerp(0, 60 + 50 * i, fp)}px, ${lerp(0, 60 + 22 * (i % 3), fp)}px) scale(${lerp(0.5, 1, step(fp, 0, 0.3))})`;
+    }
+    const cs = step(u, 4.0, 5.8, ease.inOut);
+    $("#pc-count").textContent = String(Math.round(lerp(3, 248, cs)));
+    const cb = $("#pc-cnt");
+    cb.style.transform = `scale(${1 + 0.09 * (cs > 0 && cs < 1 ? Math.abs(Math.sin(u * 15)) : 0)})`;
+    cb.style.background = lerpColor("#f0f2f5", "#e8f0f8", step(u, 4.0, 4.3));
+    cb.style.color = lerpColor("#14181f", "#1f4e79", step(u, 4.0, 4.3));
+    $("#pc-q").style.opacity = step(u, 3.1, 3.6);
+    $("#pc-q").style.transform = `scale(${lerp(0.7, 1, step(u, 3.1, 3.7, ease.spring))})`;
 
     // ---- beat c: the card shrinks up, three replies pop in
     REPLIES.forEach((_, i) => {
@@ -221,8 +240,11 @@ scene(
       <div id="pc-meta" class="abs" style="left:0;top:0;width:820px;height:520px;opacity:0">
         <div class="pill" style="left:40px;top:262px;height:56px;padding:0 24px;background:#e4574c1a;color:#c0392f;font-size:30px">Healthcare</div>
         <div class="t muted" style="left:250px;top:268px;font-size:30px">Posted anonymously</div>
-        <div id="pc-btn" class="pill" style="left:40px;top:340px;width:360px;height:80px;border:2px solid var(--edge);background:#fff;font-size:34px;font-weight:600;overflow:hidden"><i id="pc-rip" class="abs" style="left:140px;top:0;width:80px;height:80px;border-radius:50%;background:#1f4e79;opacity:0"></i><span style="position:relative">I face this too</span></div>
-        <div class="pill" style="left:424px;top:340px;width:150px;height:80px;background:#f0f2f5;font-size:40px;font-weight:700"><span id="pc-count">3</span></div>
+        <div id="pc-q" class="pill" style="left:590px;top:262px;height:56px;padding:0 20px 0 12px;background:#fbeedd;color:#c8741a;font-size:28px;opacity:0"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke-linecap="round" style="margin-right:8px"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a" stroke="none"/></svg>Unsolved</div>
+        ${[0, 1, 2].map((i) => `<i id="pc-r${i}" class="abs" style="left:40px;top:340px;width:360px;height:80px;border-radius:40px;border:3px solid #1f4e79;opacity:0"></i>`).join("")}
+        <div id="pc-btn" class="pill" style="left:40px;top:340px;width:360px;height:80px;border:2px solid var(--edge);background:#fff;font-size:34px;font-weight:600"><svg id="pc-hand" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:12px;transform-origin:60% 90%"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span style="position:relative">I face this too</span></div>
+        <div id="pc-cnt" class="pill" style="left:424px;top:340px;width:150px;height:80px;background:#f0f2f5;font-size:40px;font-weight:700"><span id="pc-count">3</span></div>
+        ${[["M", "#d6568f"], ["A", "#1f4e79"], ["L", "#1f7a55"], ["N", "#6b5bd6"], ["R", "#e4574c"]].map(([c, col], i) => `<i id="pc-f${i}" class="abs" style="left:${440 + i * 10}px;top:350px;width:56px;height:56px;border-radius:50%;background:${col};color:#fff;font-style:normal;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(20,24,31,.2);opacity:0">${c}</i>`).join("")}
       </div>
     </div>
     <svg id="cur" class="abs" style="left:0;top:0;width:44px;height:44px;z-index:9;opacity:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))" viewBox="0 0 24 24"><path d="M4 3 L4 19 L8.6 14.8 L11.6 21 L14.2 19.8 L11.2 13.8 L17.4 13.8 Z" fill="#14181f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>

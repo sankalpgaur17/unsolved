@@ -220,7 +220,7 @@ test("payoff, steps and the closing call", async (page, at) => {
   assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Solved");
   assert(await inside(".sv-node") && (await inside("#fcard")), "steps and card inside the stage");
   await at(55.9);
-  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Open", "problem is open before the payoff");
+  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Unsolved", "problem is unsolved before the payoff");
   // the invitation, then the question, then the logo and the join call
   const cta = flat(await at(64.2));
   for (const n of ["Post it.", "Solve one.", "Join the community."]) assert(cta.includes(n), "cta line: " + n);

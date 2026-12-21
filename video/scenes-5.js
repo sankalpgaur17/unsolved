@@ -219,18 +219,25 @@ scene(
     const extra = p1 * (1 - p2);
     $("#fc-meta").style.opacity = extra;
     $("#sv-pill").style.opacity = extra;
-    $("#sv-status").textContent = t >= solvedT ? "Solved" : "Open";
+    $("#sv-status").textContent = t >= solvedT ? "Solved" : "Unsolved";
     const pill = $("#sv-pill");
     pill.style.background = lerpColor("#fbeedd", "#e3f4ea", done);
     pill.style.color = lerpColor("#c8741a", "#1f7a55", done);
-    $("#sv-check").style.opacity = done;
+    // the "?" resolves: the open ring turns and closes into a solved ring with a tick
+    const ring = $("#sv-ring"), L = 2 * Math.PI * 15;
+    ring.style.strokeDasharray = L;
+    ring.style.strokeDashoffset = L * (1 - step(t, solvedT, solvedT + 0.55, ease.out));
+    $("#sv-open").style.opacity = 1 - step(t, solvedT, solvedT + 0.25);
+    $("#sv-open").style.transform = `rotate(${180 * step(t, solvedT, solvedT + 0.5, ease.inOut)}deg)`;
+    $("#sv-check").style.opacity = step(t, solvedT, solvedT + 0.2);
+    $("#sv-check").style.transform = `scale(${lerp(0.7, 1, step(t, solvedT, solvedT + 0.5, ease.spring))})`;
     const rp = step(t, solvedT, solvedT + 0.7, ease.out);
     $("#sv-rip").style.opacity = 0.45 * (1 - rp) * (t >= solvedT ? 1 : 0);
     $("#sv-rip").style.transform = `scale(${lerp(0.6, 3.2, rp)})`;
   },
   `<div id="fcard" class="card" style="left:350px;top:150px;width:600px;height:190px;opacity:0">
     <div id="fc-tag" class="pill" style="left:32px;top:26px;height:44px;padding:0 20px;font-size:28px"></div>
-    <div id="sv-pill" class="pill" style="right:32px;top:26px;height:54px;padding:0 24px;background:#fbeedd;color:#c8741a;font-size:30px;opacity:0"><i id="sv-rip" class="abs" style="left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#1f7a55;opacity:0"></i><svg id="sv-check" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1f7a55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px;opacity:0;position:relative"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="sv-status" style="position:relative">Open</span></div>
+    <div id="sv-pill" class="pill" style="right:32px;top:26px;height:54px;padding:0 24px;background:#fbeedd;color:#c8741a;font-size:30px;opacity:0"><i id="sv-rip" class="abs" style="left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#1f7a55;opacity:0"></i><span class="abs" style="left:14px;top:10px;width:34px;height:34px"><svg id="sv-open" class="abs" style="left:0;top:0;width:34px;height:34px" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg><svg id="sv-check" class="abs" style="left:0;top:0;width:34px;height:34px;opacity:0" viewBox="0 0 40 40" fill="none" stroke="#1f7a55" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle id="sv-ring" cx="20" cy="20" r="15"/><path d="M12.5 20.5l5.5 5.5 10-11.5"/></svg></span><span id="sv-status" style="position:relative;margin-left:42px">Unsolved</span></div>
     <div id="fc-title" style="position:absolute;left:32px;top:80px;white-space:normal;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em"></div>
     <div id="fc-meta" class="t muted" style="left:32px;top:196px;font-size:28px;opacity:0">131 face this · 24 replies</div>
   </div>`,
