@@ -5,12 +5,13 @@ const { chromium } = require("playwright"),
 let profile;
 const category = { id: crypto.randomUUID(), name: "Education" };
 const existing = {
-  id: "u2",
+  id: "00000000-0000-4000-8000-000000000002",
   display_name: "Returning User",
   username: "returning",
 };
 const tables = {
   problems: [],
+  member_links: [],
   comments: [],
   problem_bookmarks: [],
   problem_followers: [],
@@ -34,7 +35,9 @@ const mock = http.createServer(async (req, res) => {
       JSON.stringify({
         user: {
           email: body.email,
-          id: body.email.startsWith("returning") ? "u2" : "u1",
+          id: body.email.startsWith("returning")
+            ? "00000000-0000-4000-8000-000000000002"
+            : "00000000-0000-4000-8000-000000000001",
         },
         access_token: body.email.startsWith("returning")
           ? "returning-token"
@@ -47,9 +50,9 @@ const mock = http.createServer(async (req, res) => {
   const send = (x) => res.end(JSON.stringify(x));
   const user =
     req.headers.authorization === "Bearer private-test-token"
-      ? "u1"
+      ? "00000000-0000-4000-8000-000000000001"
       : req.headers.authorization === "Bearer returning-token"
-        ? "u2"
+        ? "00000000-0000-4000-8000-000000000002"
         : null;
   if (table === "categories") return send([category]);
   if (table === "profiles" && req.method === "PATCH") {
@@ -92,6 +95,8 @@ const mock = http.createServer(async (req, res) => {
       email: "test@example.org",
       email_confirmed_at: new Date().toISOString(),
     });
+  if (table === "get_visible_contacts") return send([]);
+  if (table === "direct_contacts") return send(tables.profile_contacts);
   if (table === "is_admin") return send(false);
   if (tables[table]) {
     let rows = tables[table];
@@ -99,11 +104,12 @@ const mock = http.createServer(async (req, res) => {
       if (table === "connection_requests") {
         tables.notifications.push({
           id: crypto.randomUUID(),
-          user_id: "u2",
+          user_id: "00000000-0000-4000-8000-000000000002",
           problem_id: body.problem_id,
           message: "Someone has a solution",
         });
       }
+      if (table === "member_links") body.sender = user;
       rows.push({
         ...body,
         id: crypto.randomUUID(),
@@ -126,9 +132,9 @@ const mock = http.createServer(async (req, res) => {
       return res.end();
     }
     if (req.method === "PATCH") {
-      rows.filter(matches).forEach((x) => Object.assign(x, body));
-      if (req.headers.prefer === "return=representation")
-        return send(rows.filter(matches));
+      const updated = rows.filter(matches);
+      updated.forEach((x) => Object.assign(x, body));
+      if (req.headers.prefer === "return=representation") return send(updated);
       return res.end();
     }
     return send(
@@ -245,7 +251,10 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.check("[name=anon]");
     await click("Publish");
     await page.waitForSelector("h2 a:text('Community test')");
-    assert.equal(tables.problems[0].author_id, "u2");
+    assert.equal(
+      tables.problems[0].author_id,
+      "00000000-0000-4000-8000-000000000002",
+    );
     await page.reload();
     await page.waitForSelector("#feedback:enabled");
     await page.waitForSelector("h2 a:text('Community test')");
@@ -335,6 +344,47 @@ mock.listen(0, "127.0.0.1", async () => {
     assert(
       !(await (await page.request.get("/sitemap.xml")).text()).includes(path),
     );
+    const action = (name) =>
+      sender.getByRole("button", { name, exact: true }).click();
+    await action("Connections");
+    await sender.fill("[name=handle]", "@returning");
+    await action("Find member");
+    await action("Follow");
+    await sender.waitForSelector("text=Unfollow");
+    assert.equal(tables.member_links[0].kind, "follow");
+    await action("Connect");
+    await sender.waitForSelector("text=Request sent");
+    assert.equal(await sender.locator("a[href^='mailto:']").count(), 0);
+    await page.reload();
+    await page.waitForSelector("#feedback:enabled");
+    await click("Connections");
+    await click("Accept");
+    await page.waitForSelector("text=Disconnect");
+    await sender.reload();
+    await sender.waitForSelector("#feedback:enabled");
+    await action("Connections");
+    await sender.fill("[name=handle]", "@returning");
+    await action("Find member");
+    await sender.waitForSelector("a[href^='mailto:']");
+    await action("Unfollow");
+    await action("Connected");
+    await action("Disconnect");
+    await sender.waitForFunction(() => d.network.length === 0);
+    tables.problems.push({
+      id: "ba5e1200-1eed-4a11-8820-000000000001",
+      title: "Starter prompt",
+      description: "Prompt description",
+      category_id: category.id,
+      is_anonymous: true,
+      author_id: null,
+      created_at: new Date().toISOString(),
+    });
+    await sender.reload();
+    await sender.waitForSelector("#list .pc-side");
+    assert.doesNotMatch(await sender.innerText("#list"), /Anonymous|Updated/);
+    await sender.click("#list h2 a");
+    await sender.waitForSelector("dialog.drawer");
+    assert.doesNotMatch(await sender.innerText("dialog"), /I have a solution/);
     console.log(
       "OTP, community, delete authorization, cancellation and persistence passed",
     );

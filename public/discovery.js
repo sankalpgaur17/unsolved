@@ -31,7 +31,7 @@ function tile(p, index) {
  <h2><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey){event.preventDefault();${go}}">${esc(p.title)}</a></h2>
  <p class="ex">${esc(p.body)}</p><div class="tags">${p.tags.map(tag).join("")}</div>
  <div class="meta stats">${btn("hand", face(p) + " face this", reactTo("face"), active(p.active.includes("face")), "I face this too")}${btn("message-circle", p.comments.length + " comments", go, "", "Discussion")}</div>
- <div class="meta sub2">${person(p.person)} · ${age(p)} ${esc(p.location)}</div></div>
+ <div class="meta sub2">${byline(p)}${age(p)} ${esc(p.location)}</div></div>
  <div class="pc-side">${help}${btn("share-2", "", `share('${p.id}')`, "outline", "Share link")}${btn("bookmark", "", reactTo("save"), "outline " + active(p.active.includes("save")), "Save problem")}</div></article>`;
 }
 // Examples belong to the carousel only. They never become community posts.

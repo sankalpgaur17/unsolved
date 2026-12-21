@@ -3,6 +3,7 @@ import { community } from "../community";
 
 export type Post = {
   id: string;
+  starter?: boolean;
   title: string;
   body: string;
   category: string;
@@ -42,6 +43,7 @@ export const published = cache(async (): Promise<Post[]> => {
     .sort((a, b) => rank(b) - rank(a))
     .map((p) => ({
       id: p.id,
+      starter: p.starter,
       title: p.title,
       body: p.body,
       category: p.category,

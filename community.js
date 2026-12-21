@@ -175,7 +175,32 @@ async function write(db, a, me) {
         );
       return db(table, "POST", row);
     }
+    case "member": {
+      const id = uuid(a.id);
+      if (id === me) fail("Choose another member.");
+      if (["follow", "connect"].includes(a.action))
+        return db("member_links", "POST", { recipient: id, kind: a.action });
+      const path = "member_links?id=eq." + id + "&select=id";
+      const rows =
+        a.action === "remove"
+          ? await db(path, "DELETE", undefined, "return=representation")
+          : ["accepted", "declined"].includes(a.action)
+            ? await db(
+                path +
+                  "&recipient=eq." +
+                  me +
+                  "&kind=eq.connect&status=eq.pending",
+                "PATCH",
+                { status: a.action },
+                "return=representation",
+              )
+            : [];
+      if (rows.length !== 1) fail("This request is no longer available.");
+      return;
+    }
     case "request":
+      if (uuid(a.id).startsWith("ba5e1200-1eed-4a11-8820-"))
+        fail("This prompt has no author. Join the discussion instead.");
       return db("connection_requests", "POST", {
         sender_id: me,
         problem_id: uuid(a.id),
@@ -261,13 +286,35 @@ async function community(a, me, token) {
     }
     return { received: true };
   }
+  if (a.op === "lookup") {
+    if (!me) fail("Please sign in again to continue.");
+    const handle = text(a.handle, 80).replace(/^@/, "");
+    if (!handle) fail("Enter a username.");
+    const [user] = await db(
+      "profiles?select=id,display_name,username,bio&username=eq." +
+        encodeURIComponent(handle),
+    );
+    if (!user || user.id === me)
+      fail("No other member found with that username.");
+    return {
+      member: {
+        i: user.id,
+        name: user.display_name,
+        handle: user.username,
+        bio: user.bio,
+      },
+    };
+  }
   if (a.op === "contacts")
     return {
-      visible: contacts(
-        await db("rpc/get_visible_contacts", "POST", {
+      visible: contacts([
+        ...(await db("rpc/get_visible_contacts", "POST", {
           target_user_id: uuid(a.id),
-        }),
-      ),
+        })),
+        ...(me && a.direct
+          ? await db("rpc/direct_contacts", "POST", { other_id: uuid(a.id) })
+          : []),
+      ]),
     };
   let changed;
   if (a.op && !["login", "onboard", "logout"].includes(a.op))
@@ -293,6 +340,7 @@ async function community(a, me, token) {
     awards,
     privateRows,
     admin,
+    memberLinks,
   ] = await Promise.all([
     read("categories?order=name"),
     read("published_problems?order=created_at.desc,id"),
@@ -317,6 +365,7 @@ async function community(a, me, token) {
         )
       : [],
     me ? db("rpc/is_admin", "POST", {}) : false,
+    me ? read("member_links?order=created_at.desc,id").catch(() => null) : null,
     notifyIndexNow(a.op, changed),
   ]);
   const [
@@ -360,6 +409,8 @@ async function community(a, me, token) {
         p.id,
         {
           id: p.id,
+          starter:
+            p.id.startsWith("ba5e1200-1eed-4a11-8820-") && p.is_anonymous,
           owner: mine.has(p.id),
           person: p.is_anonymous ? null : users.get(p.author_id),
           anon: p.is_anonymous,
@@ -441,6 +492,15 @@ async function community(a, me, token) {
     me,
     categories: [...categories.values()],
     posts: [...feed.values()],
+    network: memberLinks
+      ?.map((r) => ({
+        id: r.id,
+        kind: r.kind,
+        state: r.status,
+        incoming: r.recipient === me,
+        person: users.get(r.sender === me ? r.recipient : r.sender),
+      }))
+      .filter((r) => r.person),
     requests: connections,
     reports,
     self: self && {

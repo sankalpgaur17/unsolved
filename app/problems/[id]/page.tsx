@@ -36,7 +36,9 @@ export default async function Problem({ params }: Props) {
           url,
           mainEntityOfPage: url,
           datePublished: date,
-          author: { "@type": "Person", name: p.person?.name || "Anonymous" },
+          author: p.starter
+            ? undefined
+            : { "@type": "Person", name: p.person?.name || "Anonymous" },
           articleSection: p.category,
           keywords: p.tags,
           commentCount: p.comments.length,
@@ -48,7 +50,7 @@ export default async function Problem({ params }: Props) {
         </p>
         <h1>{p.title}</h1>
         <p>
-          {p.person?.name || "Anonymous"} ·{" "}
+          {!p.starter && (p.person?.name || "Anonymous") + " · "}
           {date && <time dateTime={date}>{date.slice(0, 10)}</time>}
         </p>
         <p>{p.body}</p>
