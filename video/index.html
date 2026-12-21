@@ -136,7 +136,10 @@
   <body>
     <div id="stage"></div>
     <script>
-      window.DURATION = 72;
+      window.DURATION = 72; // film time: scene times in the scene files are all in film time
+      // Pacing: the film plays 1.25x slower than film time so every line stays on screen long enough to read.
+      window.PACE = 1.25;
+      window.LENGTH = window.DURATION * window.PACE; // real seconds
       window.ready = Promise.all(
         ["400", "500", "600", "700"].map((w) =>
           document.fonts.load(w + " 40px Geist"),
@@ -196,6 +199,7 @@
         }
       }
       window.seek = seek;
+      window.seekReal = (t) => seek(t / window.PACE); // render and music clocks use real seconds
     </script>
     <script src="scenes-1.js"></script>
     <script src="scenes-2.js"></script>

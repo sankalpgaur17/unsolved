@@ -24,7 +24,7 @@ const fps = +opt("--fps", 30),
   });
   await page.goto("file://" + path.resolve(__dirname, "index.html"));
   await page.evaluate(() => window.ready);
-  const dur = await page.evaluate(() => DURATION);
+  const dur = await page.evaluate(() => LENGTH);
   const [a, z] = opt("--range", "0," + dur)
     .split(",")
     .map(Number);
@@ -62,7 +62,7 @@ const fps = +opt("--fps", 30),
     ff = spawn("ffmpeg", argv, { stdio: ["pipe", "inherit", "inherit"] });
   } else fs.mkdirSync(frames, { recursive: true });
   for (let f = first; f <= last; f++) {
-    await page.evaluate((t) => seek(t), f / fps);
+    await page.evaluate((t) => seekReal(t), f / fps);
     const buf = await page.screenshot({ type: "jpeg", quality: 95 });
     if (frames)
       fs.writeFileSync(

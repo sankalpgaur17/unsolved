@@ -167,7 +167,7 @@ test("music", async () => {
   assert.equal(buf.readUInt32LE(24), 44100, "sample rate");
   assert.equal(buf.readUInt16LE(34), 16, "16-bit");
   const dataSize = buf.readUInt32LE(40), dur = dataSize / (44100 * 4);
-  assert(Math.abs(dur - 72) < 0.01, "duration " + dur);
+  assert(Math.abs(dur - 90) < 0.01, "duration " + dur);
   const pcm = new Int16Array(buf.buffer, buf.byteOffset + 44, dataSize / 2);
   let peak = 0, el = 0, er = 0;
   for (let i = 0; i < pcm.length; i += 2) { peak = Math.max(peak, Math.abs(pcm[i]), Math.abs(pcm[i + 1])); el += pcm[i] ** 2; er += pcm[i + 1] ** 2; }
@@ -176,8 +176,8 @@ test("music", async () => {
   assert(Math.abs(10 * Math.log10(el / er)) < 1.5, "L/R balance " + 10 * Math.log10(el / er));
   // the last 0.1 s is faded out and the riser section is louder than the opening
   const rms = (a, b) => { let e = 0; for (let i = Math.round(a * 88200); i < Math.round(b * 88200); i++) e += pcm[i] ** 2; return Math.sqrt(e / Math.round((b - a) * 88200)); };
-  assert(rms(11.5, 12.5) > rms(1, 2), "riser louder than the opening");
-  assert(rms(71.9, 72) < rms(30, 31) * 0.1, "faded out at the end");
+  assert(rms(14.4, 15.6) > rms(1.2, 2.5), "riser louder than the opening");
+  assert(rms(89.9, 90) < rms(37.5, 38.75) * 0.1, "faded out at the end");
 });
 test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
@@ -252,6 +252,12 @@ test("payoff, steps and the closing call", async (page, at) => {
     };
     // Task 1: engine.
     assert.equal(await page.evaluate(() => DURATION), 72);
+    // pacing: the film plays 1.25x slower than film time, giving a 90 s real length
+    assert.equal(await page.evaluate(() => LENGTH), 90);
+    await page.evaluate(() => seekReal(45));
+    const slow = await page.evaluate(() => document.querySelector("#stage").innerHTML);
+    await page.evaluate(() => seek(36));
+    assert.equal(slow, await page.evaluate(() => document.querySelector("#stage").innerHTML), "seekReal(t) is seek(t / 1.25)");
     const box = await page.evaluate(() => {
       const r = document.querySelector("#stage").getBoundingClientRect();
       return [r.width, r.height];

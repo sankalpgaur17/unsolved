@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Synthesize the launch film's original score. Usage: python3 video/music.py out.wav
 
-Pure numpy, no samples, no licensed material. 44.1 kHz stereo 16-bit, exactly 72.000 s.
-A modern, driving electronic track at 75 bpm (half-time feel): kick, sub bass, claps, hats, a
+Pure numpy, no samples, no licensed material. 44.1 kHz stereo 16-bit, exactly 90.000 s (72 s of film time x 1.25).
+A modern, driving electronic track at 60 bpm (half-time feel): kick, sub bass, claps, hats, a
 bright saw arpeggio and a sidechained pad that ducks on every kick.
 
 Cues follow the picture:
@@ -18,7 +18,8 @@ import wave
 import numpy as np
 
 SR = 44100
-DUR = 72.0
+K = 1.25  # pacing: the film runs 1.25x slower than film time, so every cue and the tempo stretch with it
+DUR = 72.0 * K
 N = int(SR * DUR)
 rng = np.random.default_rng(7)  # fixed seed: the render is reproducible
 
@@ -28,7 +29,7 @@ class Bus:
         self.R = np.zeros(N)
 
     def add(self, sig, start, pan=0.0, gain=1.0):
-        i = int(round(start * SR))
+        i = int(round(start * K * SR))
         if i >= N or i < 0:
             return
         sig = sig[: N - i]
@@ -63,7 +64,7 @@ def kick(t0, gain=1.0):
     s += 0.2 * hp(rng.standard_normal(n)) * np.exp(-t * 180)
     drums.add(np.tanh(1.8 * s), t0, gain=0.62 * gain)
     d = np.minimum(1.0, 0.38 + 0.62 * (1 - np.exp(-tt(int(0.4 * SR)) / 0.13)))
-    i = int(t0 * SR)
+    i = int(t0 * K * SR)
     seg = duck[i : i + len(d)]
     seg[:] = np.minimum(seg, d[: len(seg)])
 
@@ -87,7 +88,7 @@ def snare(t0, gain=1.0):
     drums.add(np.sin(2 * np.pi * 210 * t) * np.exp(-t * 30), t0, gain=0.12 * gain)
 
 def bass(t0, m, dur, gain=1.0):
-    n = int(dur * SR)
+    n = int(dur * K * SR)
     t = tt(n)
     f = hz(m)
     s = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * 2 * f * t)
@@ -112,16 +113,16 @@ def lead(t0, m, dur=1.2, gain=1.0, pan=0.0):
     mus.add((s + s2) * adsr(n, 0.01, 0.5) * np.exp(-t * 1.8), t0, pan=pan, gain=0.16 * gain)
 
 def pad(t0, notes, dur, gain=1.0):
-    n = int(dur * SR)
+    n = int(dur * K * SR)
     for j, m in enumerate(notes):
         s = saw(hz(m), n, 5) * adsr(n, 0.5, 0.6)
         mus.add(s, t0, pan=-0.35, gain=0.035 * gain)
         mus.add(np.roll(s, 90), t0, pan=0.35, gain=0.035 * gain)
 
 def swell(t0, dur, gain=1.0, up=True):
-    n = int(dur * SR)
+    n = int(dur * K * SR)
     t = tt(n)
-    u = t / dur if up else 1 - t / dur
+    u = t / (dur * K) if up else 1 - t / (dur * K)
     nz = np.convolve(rng.standard_normal(n), np.ones(6) / 6, mode="same")
     fx.add(nz * u**2.2, t0, gain=0.3 * gain)
     ph = 2 * np.pi * np.cumsum(160 * 2 ** (u * 3.0)) / SR
