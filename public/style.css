@@ -2615,3 +2615,59 @@ dialog.rail-drawer {
     padding: 12px 0;
   }
 }
+
+/* Sign out at the bottom; calmer mobile header */
+.rail-extra {
+  display: none;
+}
+@media (min-width: 1240px) {
+  #sidebar:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  #rail-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #rail-body > .rail-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  #rail-body .rail-content > .rail-link {
+    margin-top: auto;
+  }
+}
+@media (max-width: 860px) {
+  body:has(#sidebar:not([hidden])) :is(.nav .links, #theme) {
+    display: none;
+  }
+  .rail-extra {
+    display: grid;
+  }
+  #rail-body .rail-content > .rail-link {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 680px) {
+  .account-page #account-body > .row > .primary {
+    display: none;
+  }
+  .timeline .actions button span {
+    display: none;
+  }
+}
+#sidebar .rail-toggle {
+  align-self: flex-start;
+}
+.rail-extra {
+  border-top: 0;
+  padding-top: 4px;
+}
+@media (max-width: 1239.98px) {
+  #sidebar .rail-toggle {
+    margin: 4px 0 8px -12px;
+  }
+}

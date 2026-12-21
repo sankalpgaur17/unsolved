@@ -498,6 +498,68 @@ async function signIn(page) {
       ),
     );
     await page.setViewportSize({ width: 1440, height: 960 });
+
+    // Sign out sits at the very bottom; the mobile header is decluttered.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + "/profile");
+    await page.waitForSelector("#rail-toggle");
+    const pos = await page.evaluate(() => {
+      const links = [...document.querySelectorAll("#sidebar .rail-link")];
+      const out = links[links.length - 1].getBoundingClientRect();
+      return {
+        last: links[links.length - 1].textContent.trim(),
+        bottom: out.bottom,
+        vh: innerHeight,
+        others: Math.max(
+          ...links.slice(0, -1).map((l) => l.getBoundingClientRect().bottom),
+        ),
+      };
+    });
+    assert.equal(pos.last, "Sign out");
+    assert(
+      pos.bottom > pos.vh - 70 && pos.bottom > pos.others + 100,
+      JSON.stringify(pos),
+    );
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(base + "/profile");
+    await page.waitForSelector("#rail-toggle");
+    assert.equal(await page.locator(".nav .links").isVisible(), false);
+    assert.equal(await page.locator("#theme").isVisible(), false);
+    await page.click("#rail-toggle");
+    for (const name of ["Problems", "How it works", "About"])
+      assert.equal(
+        await page
+          .locator("#rail-body")
+          .getByRole("link", { name, exact: true })
+          .isVisible(),
+        true,
+        name,
+      );
+    assert.equal(
+      (await page
+        .locator("#rail-body")
+        .getByRole("button", { name: "Dark mode" })
+        .count()) +
+        (await page
+          .locator("#rail-body")
+          .getByRole("button", { name: "Light mode" })
+          .count()),
+      1,
+    );
+    const order = await page.evaluate(() => {
+      const items = [
+        ...document.querySelectorAll("#rail-body a, #rail-body button"),
+      ].filter((e) => e.getBoundingClientRect().height > 0);
+      return items[items.length - 1].textContent.trim();
+    });
+    assert.equal(order, "Sign out");
+    await page.goto(base + "/my-problems");
+    await page.waitForSelector("#account-body .tabs");
+    assert.equal(
+      await page.locator("#account-body > .row .primary").isVisible(),
+      false,
+    );
+    await page.setViewportSize({ width: 1440, height: 960 });
     console.log("pages-test passed");
   } finally {
     await b.close();

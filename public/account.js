@@ -30,6 +30,12 @@ function railContent() {
     navLink("award", "Badges", "/badges") +
     navLink("settings", "Settings", "/settings") +
     "</div>" +
+    '<div class="rail-nav rail-extra">' +
+    `<a class="rail-link" href="/#problems">${icon("layout-grid")}<span class="lbl">Problems</span></a>` +
+    `<a class="rail-link" href="/how-it-works">${icon("circle-help")}<span class="lbl">How it works</span></a>` +
+    `<a class="rail-link" href="/about">${icon("info")}<span class="lbl">About</span></a>` +
+    `<button class="rail-link" onclick="theme();drawRail()">${icon("moon")}<span class="lbl">${getComputedStyle(document.documentElement).colorScheme === "dark" ? "Light mode" : "Dark mode"}</span></button>` +
+    "</div>" +
     `<button class="rail-link" title="Sign out" onclick="signOutAccount()">${icon("log-out")}<span class="lbl">Sign out</span></button>` +
     "</div>"
   );
