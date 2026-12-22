@@ -198,6 +198,7 @@ function modal(title, html, submit, callback) {
   dlg.className = "";
   panelEl().innerHTML = `<div class="row"><h2 id="dialog-title">${esc(title)}</h2>${space}${host ? "" : btn("x", "", "closeBox()", "", "Close")}</div><form>${html}<div class="error" role="alert"></div>${submit ? '<button class="primary">' + submit + "</button>" : ""}</form>`;
   if (!host) {
+    if (submit) pinActions(panelEl().querySelector("form"));
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   }
@@ -214,6 +215,18 @@ function modal(title, html, submit, callback) {
       });
   };
   icons();
+}
+// Keeps a long dialog's action buttons (the ones that end the form) in view while it scrolls.
+function pinActions(form) {
+  const foot = document.createElement("div"),
+    error = form.querySelector(":scope > .error");
+  foot.className = "form-foot";
+  for (const el of [...form.children].reverse()) {
+    if (el === error) continue;
+    if (!el.matches("button:not(.cat)")) break;
+    foot.prepend(el);
+  }
+  if (foot.firstChild) form.append(foot);
 }
 function closeBox() {
   dlg.close();

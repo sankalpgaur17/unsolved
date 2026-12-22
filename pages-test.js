@@ -447,18 +447,8 @@ async function signIn(page) {
           .querySelector("#account-body select")
           .getBoundingClientRect(),
         h = document.querySelector("#account-body h2").getBoundingClientRect(),
-        p = document.querySelector(".account-page").getBoundingClientRect();
-      return {
-        selectHeight: s.height,
-        titleGap: Math.abs(
-          h.left -
-            (p.left +
-              parseFloat(
-                getComputedStyle(document.querySelector(".account-page"))
-                  .paddingLeft,
-              )),
-        ),
-      };
+        c = document.querySelector("#account-body").getBoundingClientRect();
+      return { selectHeight: s.height, titleGap: Math.abs(h.left - c.left) };
     });
     assert(box.selectHeight >= 40, "select height " + box.selectHeight);
     assert(box.titleGap < 4, "title offset " + box.titleGap);

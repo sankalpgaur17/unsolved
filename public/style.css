@@ -1644,9 +1644,7 @@ body {
     display: none;
   }
   .hero .quick {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px 8px;
+    gap: 4px 18px;
     margin-top: 12px;
   }
   .facts {
@@ -2908,3 +2906,15 @@ article button[aria-label="I face this too"] svg {
 .ab-prose section>p a{color:var(--accent);font-weight:600}
 .ab-prose .ab-quote{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(24px,3.2vw,30px);line-height:1.3;color:var(--ink);margin:0 0 16px;padding-left:18px;border-left:3px solid var(--accent)}
 .ab .faq{margin-top:4px}
+
+/* Layout: the footer always sits at the bottom, even on short pages */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1 0 auto}
+/* Account pages are centred in the space beside the sidebar */
+.account-page #account-body,#account-body.as-panel{margin-inline:auto}
+@media (min-width:1240px){body:has(#sidebar:not([hidden])) :is(main,footer){margin-left:calc(var(--rail) + var(--gutter));margin-right:var(--gutter)}}
+/* Dialog action buttons stay in view while a long form scrolls */
+#panel form > .form-foot{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;margin:6px 0 -26px;padding:12px 0 18px;background:var(--bg);border-top:1px solid var(--edge)}
+#panel .form-foot > .primary:last-child{margin-left:auto}
+/* Phones: the profile's button takes its own line so the follower counts stay together */
+@media (max-width:480px){.profile-head .row > :first-child{flex-basis:100%;justify-content:center}}
