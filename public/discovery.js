@@ -49,7 +49,7 @@ function slide(p, i) {
   return `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} ${state(p)}</div><h3><a href="/problems/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`;
 }
 function discovery(pub, rows) {
-  const key = JSON.stringify([filters, mode, $("#query").value]);
+  const key = JSON.stringify([filters, openState, mode, $("#query").value]);
   if (lastFilter !== key) limit = 9;
   lastFilter = key;
   $("#count").textContent =
@@ -171,7 +171,14 @@ function expandProblem(id) {
   history.replaceState(
     {
       ...history.state,
-      feed: { query: $("#query").value, filters, mode, limit, y: scrollY },
+      feed: {
+        query: $("#query").value,
+        filters,
+        openState,
+        mode,
+        limit,
+        y: scrollY,
+      },
     },
     "",
   );
@@ -286,6 +293,7 @@ if (returnedFeed) {
   $("#query").value = returnedFeed.query;
   mode = returnedFeed.mode;
   filters = returnedFeed.filters;
+  openState = returnedFeed.openState || "";
 }
 // A page prepared in the background (see the rules in layout.tsx) refreshes its data when it is shown.
 if (document.prerendering)

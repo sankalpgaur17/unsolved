@@ -2918,3 +2918,10 @@ main{flex:1 0 auto}
 #panel .form-foot > .primary:last-child{margin-left:auto}
 /* Phones: the profile's button takes its own line so the follower counts stay together */
 @media (max-width:480px){.profile-head .row > :first-child{flex-basis:100%;justify-content:center}}
+
+/* Open / Solved switch */
+.states{display:flex;width:max-content;gap:2px;margin-top:16px;padding:3px;border:1px solid var(--edge);border-radius:999px;background:var(--soft)}
+.states:empty{display:none}
+.states button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:76px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 15px var(--font);cursor:pointer}
+.states button:hover{color:var(--ink)}
+.states button.on{background:var(--accent);color:var(--accent-ink)}

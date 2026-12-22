@@ -83,6 +83,30 @@ const base = "http://127.0.0.1:3001";
       await page.locator('script[type="speculationrules"]').count(),
       "pages are prepared on hover",
     );
+    // Open / Solved switch on the problem list.
+    const list = await b.newPage();
+    list.setDefaultTimeout(6000);
+    await list.goto(base + "/");
+    await list.waitForSelector("#states button");
+    const count = async () => ({
+      all: parseInt(await list.locator("#count").textContent()),
+      shown: await list.locator("#list article.pc").count(),
+      solved: await list.locator("#list article.pc .st.solved").count(),
+    });
+    const before = await count();
+    await list.locator("#states button", { hasText: "Solved" }).click();
+    const solved = await count();
+    assert(solved.shown > 0 && solved.shown === solved.solved, "only solved shown");
+    await list.locator("#states button", { hasText: "Open" }).click();
+    const open = await count();
+    assert(open.shown > 0 && open.solved === 0, "only open shown");
+    assert.equal(open.all + solved.all, before.all, "open + solved = all");
+    // the choice survives applying other filters, and All clears it
+    await list.click("#filterBtn");
+    await list.locator("dialog button", { hasText: "Apply filters" }).click();
+    assert.equal((await count()).solved, 0, "still open after other filters");
+    await list.locator("#states button", { hasText: "All" }).click();
+    assert.equal((await count()).all, before.all, "all shown again");
     console.log("layout-test passed");
   } finally {
     await b.close();

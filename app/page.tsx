@@ -112,6 +112,12 @@ export default async function Home() {
             aria-label="Sort problems"
           ></div>
           <div
+            className="states"
+            id="states"
+            role="group"
+            aria-label="Open or solved"
+          ></div>
+          <div
             className="chips"
             id="chips"
             role="group"

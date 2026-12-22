@@ -77,6 +77,7 @@ let d,
   mode = "Trending",
   filters = {},
   expanded = false,
+  openState = "", // "", "open" or "solved"
   resume,
   timeout;
 const active = (v) => (v ? "active" : ""),
@@ -488,6 +489,7 @@ function draw() {
       (mode !== "Saved" || p.active.includes("save")) &&
       (!filters.category || p.category === filters.category) &&
       (!filters.status || p.status === filters.status) &&
+      (!openState || (p.status === "Closed") === (openState === "solved")) &&
       (!filters.tag || p.tags.includes(filters.tag)) &&
       (!filters.days || Date.now() - p.time < +filters.days * 86400000) &&
       (!filters.location ||
@@ -530,6 +532,23 @@ function draw() {
         "<article><h3>No problems here yet</h3>" +
           btn("compass", "Explore all problems", "reset()") +
           "</article>";
+  $("#states").innerHTML = [
+    ["", "All"],
+    ["open", "Open"],
+    ["solved", "Solved"],
+  ]
+    .map(([value, label]) =>
+      btn(
+        "",
+        label,
+        `openState='${value}';draw()`,
+        openState === value ? "on" : "",
+      ),
+    )
+    .join("");
+  [...$("#states").children].forEach((b, i) =>
+    b.setAttribute("aria-pressed", openState === ["", "open", "solved"][i]),
+  );
   $("#chips").innerHTML =
     btn(
       "",
@@ -574,6 +593,7 @@ function reset() {
   }
   $("#query").value = "";
   filters = {};
+  openState = "";
   tab("Trending");
   browse();
 }
