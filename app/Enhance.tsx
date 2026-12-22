@@ -6,15 +6,15 @@ export default function Enhance() {
     if (document.querySelector("[data-community-script]")) return;
     for (const src of [
       "/icons.js",
-      "/app.js?v=17",
-      "/account.js?v=17",
-      "/pages.js?v=17",
-      "/badges.js?v=17",
-      "/discovery.js?v=17",
+      "/app.js",
+      "/account.js",
+      "/pages.js",
+      "/badges.js",
+      "/discovery.js",
     ]) {
       const script = document.createElement("script");
       script.async = false;
-      script.src = src;
+      script.src = src + "?v=" + process.env.ASSET_V;
       script.dataset.communityScript = "";
       document.body.appendChild(script);
     }

@@ -58,6 +58,31 @@ const base = "http://127.0.0.1:3001";
       }
       await page.close();
     }
+    // Page switches stay fast: app files are cached, and Chrome may prepare a page on hover.
+    const html = await (await fetch(base + "/about")).text();
+    const files = [...html.matchAll(/(?:href|src)="(\/style\.css[^"]*)"/g)].map(
+      (m) => m[1],
+    );
+    assert(files.length, "stylesheet link found");
+    const page = await b.newPage(),
+      seen = [];
+    page.on("response", (r) => seen.push(r));
+    await page.goto(base + "/about");
+    await page.waitForLoadState("networkidle");
+    const assets = seen.filter((r) =>
+      /\/[\w-]+\.(js|css|woff2)(\?|$)/.test(new URL(r.url()).pathname),
+    );
+    for (const r of assets) {
+      const url = new URL(r.url());
+      assert(
+        /immutable/.test(r.headers()["cache-control"] || ""),
+        "long-cached: " + url.pathname + url.search,
+      );
+    }
+    assert(
+      await page.locator('script[type="speculationrules"]').count(),
+      "pages are prepared on hover",
+    );
     console.log("layout-test passed");
   } finally {
     await b.close();

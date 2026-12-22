@@ -3,7 +3,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <link rel="stylesheet" href="/style.css?v=17" />
+        <link rel="stylesheet" href={"/style.css?v=" + process.env.ASSET_V} />
+        {/* Chrome and Edge prepare a page as you point at its link, so the click feels instant. */}
+        <script
+          type="speculationrules"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              prerender: [
+                {
+                  where: {
+                    and: [
+                      { href_matches: "/*" },
+                      { not: { href_matches: "/api*" } },
+                    ],
+                  },
+                  eagerness: "moderate",
+                },
+              ],
+            }),
+          }}
+        />
         <link rel="icon" href="/logo.svg" />
         <link rel="apple-touch-icon" href="/apple.png" />
       </head>

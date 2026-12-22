@@ -287,6 +287,11 @@ if (returnedFeed) {
   mode = returnedFeed.mode;
   filters = returnedFeed.filters;
 }
+// A page prepared in the background (see the rules in layout.tsx) refreshes its data when it is shown.
+if (document.prerendering)
+  document.addEventListener("prerenderingchange", () => api().catch(() => {}), {
+    once: true,
+  });
 api()
   .then(() => {
     if (returnedFeed) {
