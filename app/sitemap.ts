@@ -6,6 +6,9 @@ export default async function sitemap() {
     { url: origin + "/" },
     { url: origin + "/about" },
     { url: origin + "/how-it-works" },
-    ...(await published()).map((p) => ({ url: origin + pathFor(p.id) })),
+    ...(await published()).map((p) => ({
+      url: origin + pathFor(p.id),
+      lastModified: Number.isFinite(p.time) ? new Date(p.time) : undefined,
+    })),
   ];
 }

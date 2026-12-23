@@ -26,6 +26,17 @@ export default async function Home() {
       <Schema
         value={{ "@type": "WebSite", name: "Unsolved", url: origin + "/" }}
       />
+      <Schema
+        value={{
+          "@type": "Organization",
+          name: "Unsolved",
+          url: origin + "/",
+          logo: origin + "/apple.png",
+          email: "sankalpgaur@unsolved.live",
+          description: "A public collection of real problems worth solving.",
+          founder: { "@type": "Person", name: "Sankalp Gaur" },
+        }}
+      />
       <div id="view-home">
         <section className="hero">
           <div className="wrap hero-grid">

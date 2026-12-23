@@ -36,12 +36,32 @@ export default async function Problem({ params }: Props) {
           url,
           mainEntityOfPage: url,
           datePublished: date,
+          // Starter problems were written by the site itself.
           author: p.starter
-            ? undefined
+            ? { "@type": "Organization", name: "Unsolved", url: origin }
             : { "@type": "Person", name: p.person?.name || "Anonymous" },
           articleSection: p.category,
           keywords: p.tags,
           commentCount: p.comments.length,
+          comment: p.comments.map((c) => ({
+            "@type": "Comment",
+            text: c.text,
+            author: { "@type": "Person", name: c.person?.name || "Anonymous" },
+          })),
+        }}
+      />
+      <Schema
+        value={{
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            ["Problems", origin + "/"],
+            [p.title, url],
+          ].map(([name, item], i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name,
+            item,
+          })),
         }}
       />
       <article>
