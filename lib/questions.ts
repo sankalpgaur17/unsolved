@@ -6,6 +6,23 @@ export const groups: [string, Question[]][] = [
     "For students",
     [
       {
+        q: "Where can I find AI and tech problem statements for projects?",
+        a: "Browse the Technology and Privacy & Security topics on Unsolved for problems about AI tools, fraud, data and software. Read the discussion before you choose one.",
+        also: [
+          "AI project problem statements",
+          "Generative AI project ideas that solve real problems",
+          "Cybersecurity problem statements for students",
+        ],
+      },
+      {
+        q: "Can I use Unsolved to prepare for Smart India Hackathon (SIH)?",
+        a: "You can practise on real problems and find ideas. Unsolved is independent and does not host official SIH problem statements; get those from sih.gov.in.",
+        also: [
+          "SIH problem statement ideas",
+          "Practice problem statements for Smart India Hackathon",
+        ],
+      },
+      {
         q: "Where can I find real problem statements for a final year project?",
         a: "Look for problems that real people have described, not lists of project titles. On Unsolved you can browse problems by topic and open the discussion to learn who is affected and what has been tried.",
         also: [
