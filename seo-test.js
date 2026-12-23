@@ -67,6 +67,15 @@ const schemas = (html) =>
     (await get("/")).text,
     /<title>[^<]*problem statements[^<]*<\/title>/i,
   );
+  // The About page answers one question for each audience.
+  const about = schemas((await get("/about")).text).find(
+    (s) => s["@type"] === "FAQPage",
+  );
+  for (const who of ["students", "innovators", "post a problem"])
+    assert(
+      about.mainEntity.some((x) => x.name.includes(who)),
+      "About answers: " + who,
+    );
   console.log("seo-test passed");
 })().catch((e) => {
   console.error(e.message);

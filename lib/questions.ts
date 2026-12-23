@@ -76,6 +76,10 @@ export const groups: [string, Question[]][] = [
         q: "How do I find a startup idea?",
         a: "Start from a problem people already have instead of brainstorming a product. Notice what frustrates you and the people around you, especially in work or places you know well.",
         also: [
+          "Where can innovators find ideas to work on?",
+          "Startup ideas for students and founders in India",
+          "Real customer pain points to build a business on",
+          "Problems worth solving for entrepreneurs",
           "Startup ideas from real problems",
           "Business ideas for college students",
           "How to come up with a startup idea",
@@ -86,6 +90,8 @@ export const groups: [string, Question[]][] = [
         q: "Where can I find problems worth solving?",
         a: "Talk to people about what slows them down, read complaints in communities and reviews, and browse problems posted on Unsolved.",
         also: [
+          "Where do innovators find real problems?",
+          "Website to find problems to solve as a developer",
           "List of unsolved problems to work on",
           "Real-world problems that need solutions",
           "Problems that need to be solved in daily life",
@@ -106,6 +112,7 @@ export const groups: [string, Question[]][] = [
         q: "How do I validate a problem before building?",
         a: "Speak to the people affected before writing any code. Ask about what they have done, not whether they like your idea.",
         also: [
+          "How to check if people need my product",
           "How to validate a startup idea",
           "Problem validation steps before building a product",
         ],
@@ -129,6 +136,10 @@ export const groups: [string, Question[]][] = [
         q: "Where can I post a problem to get ideas for solving it?",
         a: "You can post it on Unsolved. Describe what happens, who it affects and what you have tried, and others can reply in public.",
         also: [
+          "I have a problem, who can solve it?",
+          "Post a problem and find solutions online",
+          "Community where people help solve problems",
+          "How to get solutions for a problem in my college, society or business",
           "Where can I share a problem and get solutions?",
           "Website to post real-life problems",
           "How do I find someone to solve my problem?",

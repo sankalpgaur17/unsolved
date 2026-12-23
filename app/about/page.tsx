@@ -6,6 +6,18 @@ export const metadata = metadataFor(
 );
 const questions = [
   [
+    "Where can students find problem statements for projects?",
+    "On Unsolved. Browse real problems by topic for a mini, final year or hackathon project, and read the discussion to see who is affected.",
+  ],
+  [
+    "Where can innovators find problems worth solving?",
+    "Browse the problems people have posted and check how many say they face them too. Talk to those people before you build.",
+  ],
+  [
+    "Where can I post a problem to find a solution?",
+    "Post it on Unsolved. Describe what goes wrong and what you have tried, and others can reply with ideas or offer to help.",
+  ],
+  [
     "Who can see my post?",
     "Anyone can read posts. You need an account to comment, offer help or follow someone.",
   ],
