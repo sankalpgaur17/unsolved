@@ -3,8 +3,8 @@ import { Schema, metadataFor, origin, pathFor } from "../lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata = metadataFor(
   "/",
-  "Unsolved | Discover real problems worth solving",
-  "Browse real problems shared by students, builders and communities. Discuss ideas, share a challenge or follow public profiles.",
+  "Unsolved | Real problem statements for projects and startups",
+  "Find real problem statements for final year, mini and hackathon projects and startup ideas. Or post your own problem and get ideas from others.",
 );
 function ProblemCard({ post: p }: { post: Post }) {
   return (
@@ -33,7 +33,14 @@ export default async function Home() {
           url: origin + "/",
           logo: origin + "/apple.png",
           email: "sankalpgaur@unsolved.live",
-          description: "A public collection of real problems worth solving.",
+          description:
+            "A public collection of real problem statements for student projects, hackathons and startups.",
+          knowsAbout: [
+            "problem statements for final year projects",
+            "mini project problem statements",
+            "hackathon problem statements",
+            "startup ideas from real problems",
+          ],
           founder: { "@type": "Person", name: "Sankalp Gaur" },
         }}
       />

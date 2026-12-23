@@ -52,28 +52,21 @@ const schemas = (html) =>
   assert(post.author?.name, "every problem names an author");
   assert.equal(post.comment.length, post.commentCount, "comments described");
   assert(page.find((s) => s["@type"] === "BreadcrumbList"));
-  const q = await get("/questions");
-  assert.equal(q.status, 200, "questions page exists");
-  const faq = schemas(q.text).find((s) => s["@type"] === "FAQPage");
-  assert(faq.mainEntity.length >= 20, "enough questions");
-  assert.equal(
-    new Set(faq.mainEntity.map((x) => x.name)).size,
-    faq.mainEntity.length,
-    "no repeated question",
-  );
-  for (const x of faq.mainEntity)
-    assert(q.text.includes(">" + x.name + "</h3>"), "visible: " + x.name);
-  for (const x of faq.mainEntity)
-    assert(
-      llms.text.includes("### " + x.name + "\n\n" + x.acceptedAnswer.text),
-      "in llms.txt: " + x.name,
-    );
-  for (const [where, text] of [
-    ["sitemap", sitemap],
-    ["llms.txt", llms.text],
-    ["footer", (await get("/about")).text],
+  // Common searches are answered in llms.txt, with their other wordings.
+  assert(llms.text.match(/^### /gm).length >= 20, "enough questions");
+  for (const phrase of [
+    "mini projects",
+    "final year project",
+    "Hackathon problem statements",
+    "startup",
   ])
-    assert(text.includes("/questions"), "linked from " + where);
+    assert(llms.text.includes(phrase), "answers: " + phrase);
+  assert.equal((await get("/questions")).status, 404, "no questions page");
+  assert(!sitemap.includes("/questions"));
+  assert.match(
+    (await get("/")).text,
+    /<title>[^<]*problem statements[^<]*<\/title>/i,
+  );
   console.log("seo-test passed");
 })().catch((e) => {
   console.error(e.message);

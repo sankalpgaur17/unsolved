@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const p = await find(params);
   return metadataFor(
     pathFor(p.id),
-    p.title + " · " + p.category + " | Unsolved",
+    p.title + " · " + p.category + " problem statement | Unsolved",
     p.body.replace(/\s+/g, " ").trim().slice(0, 160),
   );
 }
