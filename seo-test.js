@@ -76,6 +76,14 @@ const schemas = (html) =>
       about.mainEntity.some((x) => x.name.includes(who)),
       "About answers: " + who,
     );
+  // Legal pages load and are linked from the footer.
+  for (const path of ["/privacy", "/terms"]) {
+    const legal = await get(path);
+    assert.equal(legal.status, 200, path);
+    assert(legal.text.includes("sankalpgaur@unsolved.live"), path);
+    assert((await get("/")).text.includes(`href="${path}"`), "footer " + path);
+    assert(sitemap.includes(path), "sitemap " + path);
+  }
   console.log("seo-test passed");
 })().catch((e) => {
   console.error(e.message);
