@@ -2900,7 +2900,7 @@ article button[aria-label="I face this too"] svg {
 .ab .about-hero{padding:72px 0 0;max-width:none}
 .ab .ab-lead{margin-top:18px;color:var(--muted);font-size:20px;line-height:1.55}
 .ab-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-.ab-prose section+section{margin-top:56px}
+.ab-prose section~section{margin-top:56px}
 .ab-prose h2{font-size:clamp(22px,2.6vw,26px);margin:0 0 12px}
 .ab-prose section>p{color:var(--muted);font-size:17px;line-height:1.75;margin:0}
 .ab-prose section>p a{color:var(--accent);font-weight:600}
@@ -2925,3 +2925,8 @@ main{flex:1 0 auto}
 .states button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:76px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 15px var(--font);cursor:pointer}
 .states button:hover{color:var(--ink)}
 .states button.on{background:var(--accent);color:var(--accent-ink)}
+
+/* Questions page: plain question and answer text */
+.ab-prose .qa{margin-top:24px}
+.ab-prose .qa h3{font-size:18px;line-height:1.4;margin:0 0 6px}
+.ab-prose .qa p{color:var(--muted);line-height:1.7;margin:0}

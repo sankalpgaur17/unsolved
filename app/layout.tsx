@@ -157,6 +157,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </a>
             <span>A community repository of open problems.</span>
             <span className="footer-actions">
+              <a href="/questions">Questions</a>
               <a href="/about">About</a>
               <button className="btn" id="feedback" disabled>
                 Feedback

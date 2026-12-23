@@ -31,6 +31,7 @@ export async function GET() {
 - [Browse problems](${origin}/): search by topic, and filter open or solved problems
 - [How it works](${origin}/how-it-works): posting a problem, getting ideas, following people
 - [About](${origin}/about): who it is for, principles, founder and common questions
+- [Common questions](${origin}/questions): finding project and startup problems, checking they are real, posting one
 - [Sitemap](${origin}/sitemap.xml): every public page
 
 ## Problems

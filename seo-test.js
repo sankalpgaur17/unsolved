@@ -52,6 +52,23 @@ const schemas = (html) =>
   assert(post.author?.name, "every problem names an author");
   assert.equal(post.comment.length, post.commentCount, "comments described");
   assert(page.find((s) => s["@type"] === "BreadcrumbList"));
+  const q = await get("/questions");
+  assert.equal(q.status, 200, "questions page exists");
+  const faq = schemas(q.text).find((s) => s["@type"] === "FAQPage");
+  assert(faq.mainEntity.length >= 20, "enough questions");
+  assert.equal(
+    new Set(faq.mainEntity.map((x) => x.name)).size,
+    faq.mainEntity.length,
+    "no repeated question",
+  );
+  for (const x of faq.mainEntity)
+    assert(q.text.includes(">" + x.name + "</h3>"), "visible: " + x.name);
+  for (const [where, text] of [
+    ["sitemap", sitemap],
+    ["llms.txt", llms.text],
+    ["footer", (await get("/about")).text],
+  ])
+    assert(text.includes("/questions"), "linked from " + where);
   console.log("seo-test passed");
 })().catch((e) => {
   console.error(e.message);
