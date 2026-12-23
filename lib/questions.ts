@@ -7,7 +7,7 @@ export const groups: [string, Question[]][] = [
     [
       {
         q: "Where can I find AI and tech problem statements for projects?",
-        a: "Browse the Technology and Privacy & Security topics on Unsolved for problems about AI tools, fraud, data and software. Read the discussion before you choose one.",
+        a: "Browse Unsolved for real problems from students, creators, shops and other people, many of which software or AI tools could help with. Read the discussion before you choose one.",
         also: [
           "AI project problem statements",
           "Generative AI project ideas that solve real problems",
