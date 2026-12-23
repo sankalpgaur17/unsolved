@@ -16,7 +16,7 @@ const $ = (s) => document.querySelector(s),
       ? '<svg class="qm solved" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="15"/><path d="M12.5 20.5l5.5 5.5 10-11.5"/></svg>'
       : '<svg class="qm" viewBox="0 0 40 40" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="currentColor" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="var(--amber)"/></svg>',
   stateTag = (p) =>
-    '<span title="' + esc(p.status || "") + '" class="st ' + (p.status === "Closed" ? "solved" : "unsolved") + '">' + qmark(p.status === "Closed") + (p.status === "Closed" ? "Closed" : "Unsolved") + "</span>",
+    '<span title="' + esc(p.status || "") + '" class="st ' + (p.status === "Solved" ? "solved" : "unsolved") + '">' + qmark(p.status === "Solved") + (p.status === "Solved" ? "Solved" : "Unsolved") + "</span>",
   btn = (i, t, f, c = "", hint = "") =>
     `<button type="button" class="${c}" onclick="${esc(f)}" title="${esc(hint || i || "")}" aria-label="${esc(hint || t.replace(/<[^>]*>/g, "") || i)}">${icon(i)}${t}</button>`,
   field = (k, t, v = "", extra = "") =>
@@ -71,7 +71,7 @@ const cats = [
     "#aa5732",
     "#337274",
   ],
-  statuses = ["No status", "Looking for solutions", "Closed"],
+  statuses = ["No status", "Looking for solutions", "Solved"],
   levels = ["Hidden", "Public", "Logged-in users"];
 let d,
   mode = "Trending",
@@ -489,7 +489,7 @@ function draw() {
       (mode !== "Saved" || p.active.includes("save")) &&
       (!filters.category || p.category === filters.category) &&
       (!filters.status || p.status === filters.status) &&
-      (!openState || (p.status === "Closed") === (openState === "solved")) &&
+      (!openState || (p.status === "Solved") === (openState === "solved")) &&
       (!filters.tag || p.tags.includes(filters.tag)) &&
       (!filters.days || Date.now() - p.time < +filters.days * 86400000) &&
       (!filters.location ||

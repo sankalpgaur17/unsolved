@@ -9,7 +9,7 @@ const privacy = ["hidden", "public", "logged_in"];
 const fields = { LinkedIn: "linkedin", X: "x" };
 const states = {
   looking_for_solutions: "Looking for solutions",
-  closed: "Closed",
+  closed: "Solved",
 };
 const fail = (safe) => {
   throw Object.assign(new Error(safe), { safe });

@@ -14,7 +14,7 @@ const line = (text: string, max: number) => {
 export async function GET() {
   const posts = await published();
   const list = posts.slice(0, 200).map((p) => {
-    const state = p.status === "Closed" ? "Solved" : "Open";
+    const state = p.status === "Solved" ? "Solved" : "Open";
     return `- [${line(p.title, 140)}](${origin + pathFor(p.id)}): ${p.category}, ${state}. ${line(p.body, 160)}`;
   });
   const text = `# Unsolved

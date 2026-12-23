@@ -79,7 +79,7 @@ function discovery(pub, rows) {
   $(".facts").innerHTML = [
     [pub.length, pub.length === 1 ? "Problem" : "Problems"],
     [pub.reduce((n, p) => n + p.comments.length, 0), "Comments"],
-    [pub.filter((p) => p.status === "Closed").length, "Closed"],
+    [pub.filter((p) => p.status === "Solved").length, "Solved"],
   ]
     .map(([n, label]) => `<span><b>${n}</b> ${label}</span>`)
     .join("");

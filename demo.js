@@ -116,7 +116,7 @@ const posts = [
     b,
     c,
     tags.split(","),
-    i === 7 ? "Closed" : i % 3 === 1 ? "" : "Looking for solutions",
+    i === 7 ? "Solved" : i % 3 === 1 ? "" : "Looking for solutions",
     i === 2,
   ),
   score: n,
@@ -271,7 +271,7 @@ module.exports = async function demoApi(req, res) {
             totals: {
               members: users.length,
               problems: real.length,
-              solved: real.filter((x) => x.status === "Closed").length,
+              solved: real.filter((x) => x.status === "Solved").length,
               comments: all.length,
               reactions: real.reduce((n, x) => n + (x.actions?.face?.length || 0), 0),
             },
@@ -352,7 +352,7 @@ module.exports = async function demoApi(req, res) {
                   .filter(Boolean),
               ),
             ].slice(0, 5),
-            ["Closed", "Looking for solutions"].includes(a.status)
+            ["Solved", "Looking for solutions"].includes(a.status)
               ? a.status
               : "",
             !!a.anon,
