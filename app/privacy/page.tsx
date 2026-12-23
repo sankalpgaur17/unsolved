@@ -36,7 +36,8 @@ export default function Privacy() {
               </li>
               <li>
                 What you do: problems, drafts, comments, reactions, saved
-                problems, follows, reports, feedback and badges.
+                problems, follows, problems you mark as solved, reports,
+                feedback and badges.
               </li>
               <li>
                 Basic technical data, such as your IP address, which our hosting
@@ -47,8 +48,9 @@ export default function Privacy() {
           <section>
             <h2>Who can see it</h2>
             <p>
-              Published problems and comments, and your named profile, are
-              public. Search engines and AI assistants can read them.
+              Published problems and comments, your named profile, and your name
+              on problems you face or mark as solved are public. Search engines
+              and AI assistants can read them.
             </p>
             <p>
               Your email address is not shown to other members. You choose

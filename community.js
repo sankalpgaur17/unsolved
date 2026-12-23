@@ -156,6 +156,16 @@ async function write(db, a, me) {
         );
       return removed;
     }
+    case "solve":
+      if (a.remove)
+        return db(
+          "problem_solutions?user_id=eq." + me + "&problem_id=eq." + uuid(a.id),
+          "DELETE",
+        );
+      return db("problem_solutions", "POST", {
+        ...user,
+        problem_id: uuid(a.id),
+      });
     case "comment":
       return db("comments", "POST", {
         problem_id: uuid(a.id),
@@ -394,6 +404,8 @@ async function community(a, me, token) {
     memberLinks,
     accountInfo,
     followers,
+    solutions,
+    faces,
   ] = await Promise.all([
     read("categories?order=name"),
     read("published_problems?order=created_at.desc,id"),
@@ -425,6 +437,11 @@ async function community(a, me, token) {
       : null,
     me ? details(me) : null,
     me ? read("rpc/my_followers").catch(() => null) : null,
+    // Both are public. They stay empty until solutions.sql has been run.
+    read("problem_solutions?order=created_at,problem_id,user_id").catch(
+      () => null,
+    ),
+    read("rpc/public_faces?order=problem_id,user_id").catch(() => []),
     notifyIndexNow(a.op, changed),
   ]);
   const [
@@ -482,6 +499,9 @@ async function community(a, me, token) {
           time: Date.parse(p.created_at),
           comments: [],
           active: [],
+          solved: false,
+          solvers: [],
+          faced: [],
           counts: {
             face: n.face_this_too || 0,
             urgent: n.needs_attention || 0,
@@ -491,6 +511,17 @@ async function community(a, me, token) {
       ];
     }),
   );
+  for (const [rows, list] of [
+    [solutions || [], "solvers"],
+    [faces, "faced"],
+  ])
+    for (const r of rows) {
+      const post = feed.get(r.problem_id),
+        who = users.get(r.user_id);
+      if (!post) continue;
+      if (who) post[list].push(who);
+      if (list === "solvers" && r.user_id === me) post.solved = true;
+    }
   for (const c of comments)
     feed.get(c.problem_id)?.comments.push({
       id: c.id,
@@ -533,6 +564,7 @@ async function community(a, me, token) {
       threshold,
     })),
     me,
+    solving: !!solutions,
     categories: [...categories.values()],
     posts: [...feed.values()],
     network: memberLinks

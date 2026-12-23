@@ -656,6 +656,80 @@ async function signIn(page) {
       assert(r.logo >= 44, "logo tap height at " + w + ": " + r.logo);
     }
     await page.setViewportSize({ width: 1440, height: 960 });
+    // Solving: a member says "I solved this", everyone can see who, and the poster is told.
+    const open = async (member) => {
+      const p = await (
+        await b.newContext({ viewport: { width: 1440, height: 960 } })
+      ).newPage();
+      p.setDefaultTimeout(6000);
+      await p.goto(base + "/");
+      await p.waitForSelector("#list .pc-side");
+      if (member !== undefined) {
+        await p
+          .getByText("Post a problem", { exact: true })
+          .filter({ visible: true })
+          .first()
+          .click();
+        await p.locator("dialog button.cat").nth(member).click();
+        await p.waitForSelector("#sidebar:not([hidden])");
+        await p.keyboard.press("Escape");
+      }
+      return p;
+    };
+    const poster = await open(0),
+      solver = await open(1);
+    const pid = await poster.evaluate(async () => {
+      await api({
+        op: "post",
+        title: "Who solved this check",
+        body: "A problem used to test solver credit.",
+        category: "Technology",
+      });
+      return d.posts.find((p) => p.title === "Who solved this check").id;
+    });
+    await solver.goto(base + "/problems/" + pid);
+    await solver
+      .locator("dialog")
+      .getByRole("button", { name: "I solved this" })
+      .click();
+    await solver.locator("dialog button", { hasText: "Solved by" }).waitFor();
+    await solver
+      .locator("dialog")
+      .getByRole("button", { name: "I face this too" })
+      .click();
+    await solver.locator("dialog button", { hasText: "Faced by" }).waitFor();
+    const solverName = await solver.evaluate(() => d.self.name);
+    await solver.goto(base + "/my-problems?tab=solved");
+    await solver.waitForSelector("#account-body article");
+    assert.match(
+      await solver.innerText("#account-body"),
+      /Who solved this check/,
+    );
+    const visitor = await open();
+    await visitor.goto(base + "/problems/" + pid);
+    for (const who of ["Solved by", "Faced by"]) {
+      await visitor.locator("dialog button", { hasText: who }).click();
+      await visitor.waitForFunction(
+        (n) => document.querySelector("dialog")?.textContent.includes(n),
+        solverName,
+      );
+      await visitor.goto(base + "/problems/" + pid);
+    }
+    await poster.goto(base + "/my-problems");
+    await poster.waitForSelector("#account-body article");
+    assert(
+      (await poster.innerText("#account-body")).includes(
+        "Solved by " + solverName,
+      ),
+      "the poster sees the solver under My problems",
+    );
+    assert(
+      await poster.evaluate(
+        (n) => d.self.notes.some((x) => x.text.includes(n + " solved")),
+        solverName,
+      ),
+      "the poster is notified",
+    );
     console.log("pages-test passed");
   } finally {
     await b.close();

@@ -123,6 +123,11 @@ const myTabs = {
     "No problems posted yet.",
   ],
   drafts: ["Drafts", (p) => p.owner && p.draft, "No drafts yet."],
+  solved: [
+    "Solved",
+    (p) => p.solved,
+    "Problems you mark with “I solved this” appear here.",
+  ],
   followed: [
     "Followed",
     (p) => p.active.includes("follow"),

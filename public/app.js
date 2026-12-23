@@ -642,6 +642,47 @@ function tag(t) {
     "tag",
   );
 }
+// Like a likes list: a short line naming who, which opens everyone.
+function credits(p) {
+  const line = (kind, label, list = [], total = list.length) => {
+    if (!list.length) return "";
+    const more = total - 1;
+    return btn(
+      "",
+      label +
+        " " +
+        esc(list[list.length - 1].name) +
+        (more > 0 ? " and " + more + (more > 1 ? " others" : " other") : ""),
+      `people('${p.id}','${kind}')`,
+      "credit",
+    );
+  };
+  const out =
+    line("solvers", "Solved by", p.solvers) +
+    line("faced", "Faced by", p.faced, p.score + p.counts.face);
+  return out && '<div class="credits">' + out + "</div>";
+}
+function people(id, kind) {
+  const p = post(id),
+    list = p[kind],
+    unnamed =
+      kind === "faced" ? p.score + p.counts.face - list.length : 0;
+  modal(
+    kind === "faced" ? "Who faces this too" : "Who solved this",
+    [...list]
+      .reverse()
+      .map((x) => '<div class="item">' + person(x) + "</div>")
+      .join("") +
+      (unnamed > 0 ? "<p>And " + unnamed + " more.</p>" : ""),
+  );
+  icons();
+}
+async function solve(id) {
+  const adding = !post(id).solved;
+  await api({ op: "solve", id, remove: !adding });
+  detail(id);
+  if (adding) toast("Added to your Solved tab. Your name shows on this problem.");
+}
 function card(p, full = false) {
   let go = `detail('${p.id}')`,
     act = (k, i, t, h) =>
@@ -654,7 +695,7 @@ function card(p, full = false) {
       );
   return `<article data-id="${esc(p.id)}"><div class="meta">${byline(p)}${age(p)} ${space}${stateTag(p)}${act("save", "bookmark", "", "Save problem")}</div>
 <h2><a href="/problems/${p.id}" onclick="event.preventDefault();${go}">${esc(p.title)}</a></h2><p class="${full ? "" : "clip"}">${esc(p.body)}</p><div class="row"><span style="${color(p.category)}">${btn("", esc(p.category), `closeBox();category(${JSON.stringify(p.category)})`, "tag category")}</span>${p.tags.map(tag).join("")}${esc(p.location)}</div>
-<div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> Comments</span>", go, "", "Discussion")}${space}${p.anon ? "" : act("follow", "bell", p.active.includes("follow") ? "Following problem" : "Follow problem", "Follow problem")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
+${credits(p)}<div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> Comments</span>", go, "", "Discussion")}${space}${p.anon ? "" : act("follow", "bell", p.active.includes("follow") ? "Following problem" : "Follow problem", "Follow problem")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
 }
 async function share(id) {
   try {
@@ -740,6 +781,14 @@ function detail(id, parent) {
           ),
         )
         .join("") +
+      (d.solving && !(p.owner && p.anon)
+        ? btn(
+            "circle-check",
+            p.solved ? "You solved this" : "I solved this",
+            `gate(()=>solve('${id}'))`,
+            active(p.solved),
+          )
+        : "") +
       "</div><hr><h3>Discussion</h3>" +
       p.comments
         .map(

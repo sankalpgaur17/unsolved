@@ -391,6 +391,16 @@ module.exports = async function demoApi(req, res) {
           }
           break;
         }
+        case "solve": {
+          check(!p.draft && !(p.anon && p.author === me));
+          p.solvedBy = (p.solvedBy || []).filter((i) => i !== me);
+          if (!a.remove) {
+            p.solvedBy.push(me);
+            if (p.author !== me)
+              notify(s, p.author, p, u.name + " solved your problem");
+          }
+          break;
+        }
         case "comment": {
           check(!p.draft && str(a.text));
           let parent = p.comments.find((c) => c.id === a.parent);
@@ -467,10 +477,16 @@ module.exports = async function demoApi(req, res) {
       reports:
         u?.email && u.email === process.env.ADMIN_EMAIL ? s.reports : undefined,
       admin: !!(demo && me === 0),
+      solving: true,
       posts: posts
         .filter((p) => !p.draft || p.author === me)
-        .map(({ author, actions, comments, ...q }) => ({
+        .map(({ author, actions, comments, solvedBy = [], ...q }) => ({
           ...q,
+          solved: solvedBy.includes(me),
+          solvers: solvedBy.map(profile),
+          faced: actions.face
+            .filter((i) => !(q.anon && i === author))
+            .map(profile),
           owner: author === me,
           person: q.anon ? null : profile(author),
           comments: comments.map(({ by, ...c }) => ({
