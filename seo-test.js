@@ -63,6 +63,11 @@ const schemas = (html) =>
   );
   for (const x of faq.mainEntity)
     assert(q.text.includes(">" + x.name + "</h3>"), "visible: " + x.name);
+  for (const x of faq.mainEntity)
+    assert(
+      llms.text.includes("### " + x.name + "\n\n" + x.acceptedAnswer.text),
+      "in llms.txt: " + x.name,
+    );
   for (const [where, text] of [
     ["sitemap", sitemap],
     ["llms.txt", llms.text],

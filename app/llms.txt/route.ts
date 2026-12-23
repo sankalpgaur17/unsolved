@@ -2,6 +2,7 @@
 // Only public, anonymous data: no member names or profiles.
 import { published } from "../../lib/public";
 import { origin, pathFor } from "../../lib/seo";
+import { groups } from "../../lib/questions";
 export const dynamic = "force-dynamic";
 
 // Member-written text must stay on one line and must not form headings or links.
@@ -33,6 +34,10 @@ export async function GET() {
 - [About](${origin}/about): who it is for, principles, founder and common questions
 - [Common questions](${origin}/questions): finding project and startup problems, checking they are real, posting one
 - [Sitemap](${origin}/sitemap.xml): every public page
+
+## Common questions
+
+${groups.flatMap(([, list]) => list.map(([q, a]) => `### ${q}\n\n${a}`)).join("\n\n")}
 
 ## Problems
 
