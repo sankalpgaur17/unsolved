@@ -86,13 +86,6 @@ export default function Terms() {
             </p>
           </section>
           <section>
-            <h2>Ending your account</h2>
-            <p>
-              You can stop using Unsolved at any time, and ask us to delete your
-              account.
-            </p>
-          </section>
-          <section>
             <h2>Law and contact</h2>
             <p>
               These terms follow the laws of India. If they change, we will

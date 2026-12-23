@@ -2,7 +2,7 @@ import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/privacy",
   "Privacy Policy | Unsolved",
-  "What Unsolved collects, who can see it, and how to ask for it to be deleted.",
+  "What Unsolved collects, who can see it and how it is used.",
 );
 export default function Privacy() {
   return (
@@ -101,13 +101,11 @@ export default function Privacy() {
               your own problems on the site.
             </p>
             <p>
-              To get a copy of your data, correct it or delete your account,
-              email{" "}
+              To get a copy of your data or correct it, email{" "}
               <a href="mailto:sankalpgaur@unsolved.live">
                 sankalpgaur@unsolved.live
               </a>{" "}
-              from the address you signed up with. We aim to act within 30 days.
-              Copies may remain for a while in backups and search engine caches.
+              from the address you signed up with.
             </p>
           </section>
           <section>
