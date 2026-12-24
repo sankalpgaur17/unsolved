@@ -44,13 +44,25 @@ language sql stable security definer set search_path='' as $$
 $$;
 grant execute on function public.public_faces() to anon, authenticated;
 
+-- Allow a new notification type, keeping every type already allowed.
+do $$declare c record; begin
+ for c in select conname, pg_get_constraintdef(oid) def from pg_constraint
+  where conrelid='public.notifications'::regclass and contype='c'
+   and pg_get_constraintdef(oid) like '%notification_type%' and pg_get_constraintdef(oid) not like '%problem_solved%'
+ loop
+  execute format('alter table public.notifications drop constraint %I', c.conname);
+  execute format('alter table public.notifications add constraint %I check ((%s) or notification_type=''problem_solved'')',
+   c.conname, substring(c.def from '^CHECK \((.*)\)$'));
+ end loop;
+end$$;
+
 -- Tell the person who posted the problem. A failure here never blocks the click.
 create or replace function public.notify_solved() returns trigger
 language plpgsql security definer set search_path='' as $$
 begin
  begin
-  insert into public.notifications(user_id, problem_id, message)
-  select p.author_id, p.id, coalesce((select display_name from public.profiles where id=new.user_id),'Someone') || ' solved your problem'
+  insert into public.notifications(user_id, problem_id, notification_type, message)
+  select p.author_id, p.id, 'problem_solved', coalesce((select display_name from public.profiles where id=new.user_id),'Someone') || ' solved your problem'
   from public.problems p where p.id=new.problem_id and p.author_id is not null and p.author_id<>new.user_id;
  exception when others then raise warning 'solved notification skipped: %', sqlerrm;
  end;
@@ -60,5 +72,5 @@ drop trigger if exists notify_solved on public.problem_solutions;
 create trigger notify_solved after insert on public.problem_solutions for each row execute function public.notify_solved();
 notify pgrst,'reload schema';
 commit;
-select column_name, is_nullable, column_default from information_schema.columns
-where table_schema='public' and table_name='notifications' order by ordinal_position;
+select case when exists(select 1 from pg_constraint where conrelid='public.notifications'::regclass
+ and contype='c' and pg_get_constraintdef(oid) like '%problem_solved%') then 'ready' else 'check the rule' end as solved_notifications;
