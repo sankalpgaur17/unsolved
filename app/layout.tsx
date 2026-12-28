@@ -1,4 +1,7 @@
 import Enhance from "./Enhance";
+// Draws the remembered sidebar before the first paint, so it does not blink on every page.
+const restoreRail = `try{var c=JSON.parse(sessionStorage.getItem("unsolved-rail-html")),t=document.getElementById("rail-toggle"),r=document.getElementById("sidebar");if(c){t.innerHTML=c[0];r.innerHTML=c[1];t.hidden=r.hidden=false;var s=localStorage.getItem("unsolved-rail"),o=matchMedia("(min-width: 900px)").matches&&(s?s==="open":matchMedia("(min-width: 1240px)").matches);document.body.toggleAttribute("data-rail-open",o);t.setAttribute("aria-expanded",String(o));t.setAttribute("aria-label",o?"Hide sidebar":"Show sidebar");document.body.style.setProperty("--head",document.querySelector("body>header").getBoundingClientRect().height+"px");r.querySelectorAll("a").forEach(function(a){a.getAttribute("href")===location.pathname?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")})}}catch(e){}`;
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -26,7 +29,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <link rel="icon" href="/logo.svg" />
         <link rel="apple-touch-icon" href="/apple.png" />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <svg
           width="0"
           height="0"
@@ -116,6 +119,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               type="button"
               aria-controls="sidebar"
               hidden
+            suppressHydrationWarning
+              dangerouslySetInnerHTML={{ __html: "" }}
             />
             <a className="brand" href="/#top" aria-label="Unsolved home">
               <svg aria-hidden="true">
@@ -152,7 +157,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <aside hidden id="sidebar" aria-label="Your account"></aside>
+        <aside
+          hidden
+          id="sidebar"
+          aria-label="Your account"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: "" }}
+        />
+        <script dangerouslySetInnerHTML={{ __html: restoreRail }} />
         <main id="top">{children}</main>
         <footer>
           <div className="wrap">

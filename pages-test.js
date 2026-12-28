@@ -755,6 +755,40 @@ async function signIn(page) {
       await page.locator("dialog select[name=status] option").first().innerText(),
       "Any",
     );
+    // Scrolling never puts page content over the navbar, and missing pages keep the site's look.
+    await page.setViewportSize({ width: 1366, height: 420 });
+    await page.goto(base + "/profile");
+    await page.waitForSelector(".profile-head .row");
+    assert.equal(
+      await page.evaluate(
+        () => getComputedStyle(document.querySelector(".profile-head")).position,
+      ),
+      "static",
+      "Profile card scrolls with the page",
+    );
+    await page.goto(base + "/nothing-here");
+    assert.equal(await page.locator("h1").innerText(), "Page not found");
+    // The sidebar is there before the page scripts run, and it shows no scroll bar.
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await page.goto(base + "/profile");
+    await page.waitForSelector("#sidebar .rail-user");
+    assert.equal(
+      await page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector("#sidebar")).scrollbarWidth,
+      ),
+      "none",
+    );
+    await page.route(/\/(app|account|pages|badges|discovery)\.js/, (r) => r.abort());
+    await page.goto(base + "/settings");
+    assert.equal(
+      await page
+        .locator('#sidebar .rail-link[aria-current="page"]')
+        .innerText(),
+      "Settings",
+      "Sidebar is restored without the app scripts",
+    );
+    await page.unroute(/\/(app|account|pages|badges|discovery)\.js/);
     console.log("pages-test passed");
   } finally {
     await b.close();

@@ -70,7 +70,7 @@ views.following = () => inPage(followingPanel);
 views.followers = () => inPage(followersPanel);
 function signInPrompt() {
   return (
-    "<article><h2>Sign in to continue</h2><p>Sign in to see this page.</p>" +
+    '<article class="gate"><h2>Sign in to continue</h2><p>Sign in to see this page.</p>' +
     btn("log-in", "Sign in", "login()", "primary") +
     "</article>"
   );

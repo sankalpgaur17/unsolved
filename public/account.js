@@ -80,6 +80,15 @@ function drawRail() {
   t.innerHTML = d.self ? avatar(d.self) : "";
   rail.innerHTML = d.self ? `<div id="rail-body">${railContent()}</div>` : "";
   syncRail();
+  // Remembered for this tab so the next page can show the sidebar at once (see app/layout.tsx).
+  try {
+    if (d.self)
+      sessionStorage.setItem(
+        "unsolved-rail-html",
+        JSON.stringify([t.innerHTML, rail.innerHTML]),
+      );
+    else sessionStorage.removeItem("unsolved-rail-html");
+  } catch {}
 }
 $("#rail-toggle").onclick = () => toggleRail();
 matchMedia("(min-width: 900px)").addEventListener("change", () => {

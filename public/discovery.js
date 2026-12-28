@@ -189,6 +189,9 @@ function route() {
   const hash = location.hash.slice(1);
   if ($("#public-reader")) {
     detail($("#public-reader").dataset.id);
+    // Arriving by link: do not leave the close button looking selected.
+    document.activeElement?.matches('dialog [aria-label="Close"]') &&
+      document.activeElement.blur();
     return;
   }
   if (hash === "how") {

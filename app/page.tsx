@@ -64,7 +64,7 @@ export default async function Home() {
                     id="q"
                     type="search"
                     autoComplete="off"
-                    placeholder="Search problems, people"
+                    placeholder="Search problems"
                     aria-label="Search problems and profiles"
                   />
                 </label>

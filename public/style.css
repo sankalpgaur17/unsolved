@@ -147,7 +147,7 @@ svg {
 }
 
 /* Header */
-header {
+body > header {
   border-bottom: 1px solid var(--edge);
   background: var(--bg);
   position: sticky;
@@ -2819,7 +2819,7 @@ a.rail-user{color:inherit;text-decoration:none}
 }
 
 /* Spacing fixes: room above dividers, breathing space in cards, nothing wrapping alone on phones */
-.profile-head{padding-bottom:16px}
+.profile-head{padding-bottom:16px;border-bottom:1px solid var(--edge)}
 .timeline article h2{margin:10px 0 6px}
 .timeline article p{margin:0 0 12px}
 :is(.timeline,#panel) article>.meta{flex-wrap:nowrap;gap:8px}
@@ -2833,3 +2833,40 @@ a.rail-user{color:inherit;text-decoration:none}
 @media (min-width:900px) and (max-width:1239.98px){body[data-rail-open] .hero-grid{gap:36px} body[data-rail-open] .hero .stack{justify-self:center;width:100%;max-width:460px;margin-inline:auto}}
 /* The comment button stays under its box instead of floating over it */
 #panel form:has(>label textarea[name=text]) > .form-foot,#panel form:has(>textarea[name=text]) > .form-foot{position:static;margin-bottom:0}
+/* Very long names and words wrap inside their box instead of pushing the page sideways */
+:is(main,dialog) :is(h1,h2,h3,p,li,small,b,.muted,a){overflow-wrap:anywhere}
+/* Name and time stay on one line; a long name is cut short */
+.timeline article>.meta,#panel article>.meta{white-space:nowrap}
+.timeline,.timeline article,#panel article{min-width:0;grid-template-columns:minmax(0,1fr)}
+.meta .person{flex:0 1 auto;min-width:0}
+@media (max-width:360px){:is(.timeline,#panel) article>.meta{gap:5px;font-size:13px}}
+.meta .person{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* Sign-in and page-not-found screens */
+.gate{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:72px 16px}
+.gate :is(h1,h2,p){margin:0}
+@media (max-width:480px){
+ .tabs{flex-wrap:wrap;justify-content:space-between;gap:0}
+ .tab{padding-inline:6px;font-size:14px}
+ .hero .quick{column-gap:10px}
+ .hero .quick button{font-size:13px;min-width:0;padding-inline:0}
+}
+/* Small phones keep the Unsolved name; signed out, the theme button makes room for it */
+@media (max-width:380px){
+ .nav .brand{font-size:17px;gap:4px}
+ .nav .brand svg{width:24px}
+ body:not(:has(#sidebar:not([hidden]))) #theme{display:none}
+}
+
+/* Sidebar sits above page content and scrolls without a visible bar */
+body[data-rail-open] #sidebar:not([hidden]){z-index:5;scrollbar-width:none}
+#sidebar::-webkit-scrollbar{display:none}
+@media (max-width:380px){.tabs .tab{padding-inline:3px;font-size:13px}}
+/* Moving between pages: a short cross-fade while the navbar and sidebar stay still */
+@view-transition{navigation:auto}
+body>header{view-transition-name:site-header}
+body[data-rail-open] #sidebar{view-transition-name:site-sidebar}
+::view-transition-group(*){animation-duration:.18s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+#account-body>*{animation:page-in .2s ease-out}
+@keyframes page-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}#account-body>*{animation:none}}
