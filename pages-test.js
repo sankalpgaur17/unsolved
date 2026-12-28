@@ -734,6 +734,27 @@ async function signIn(page) {
     );
     assert.equal(toolOrder[0], 1, "a tool problem is first");
     assert.deepEqual(toolOrder, [...toolOrder].sort((a, b) => b - a), "tools first");
+    // Layout: header buttons clear the divider, and empty filter choices are named.
+    await page.goto(base + "/profile");
+    await page.waitForSelector(".profile-head .row");
+    assert(
+      (await page.evaluate(
+        () =>
+          document.querySelector(".profile-head").getBoundingClientRect()
+            .bottom -
+          document
+            .querySelector(".profile-head button")
+            .getBoundingClientRect().bottom,
+      )) >= 16,
+      "Edit profile clears the line",
+    );
+    await page.goto(base + "/");
+    await page.waitForSelector("#list .pc-side");
+    await page.click("#filterBtn");
+    assert.equal(
+      await page.locator("dialog select[name=status] option").first().innerText(),
+      "Any",
+    );
     console.log("pages-test passed");
   } finally {
     await b.close();

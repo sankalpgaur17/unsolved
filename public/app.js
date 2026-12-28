@@ -22,7 +22,7 @@ const $ = (s) => document.querySelector(s),
   field = (k, t, v = "", extra = "") =>
     `<label>${t}<input name="${k}" value="${esc(v)}" ${extra}></label>`,
   select = (k, t, opts, v) =>
-    `<label>${t}<select name="${k}">${opts.map((o) => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`,
+    `<label>${t}<select name="${k}">${opts.map((o) => `<option value="${esc(o)}" ${v === o ? "selected" : ""}>${esc(o || (k === "category" ? "Select a topic" : "Any"))}</option>`).join("")}</select></label>`,
   check = (k, t, v) =>
     `<label><input name="${k}" type="checkbox" ${v ? "checked" : ""}> ${t}</label>`;
 const cats = [
