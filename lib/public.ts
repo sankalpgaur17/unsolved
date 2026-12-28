@@ -14,6 +14,7 @@ export type Post = {
   comments: { text: string; person: { name: string } | null }[];
 };
 type Row = Post & {
+  tool?: boolean;
   draft: boolean;
   anon: boolean;
   score: number;
@@ -40,7 +41,7 @@ export const published = cache(async (): Promise<Post[]> => {
       : await community({}, null, null);
   return (feed.posts as Row[])
     .filter((p) => !p.draft)
-    .sort((a, b) => rank(b) - rank(a))
+    .sort((a, b) => Number(b.tool) - Number(a.tool) || rank(b) - rank(a))
     .map((p) => ({
       id: p.id,
       starter: p.starter,

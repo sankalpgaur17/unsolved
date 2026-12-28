@@ -724,6 +724,16 @@ async function signIn(page) {
       ),
       "the poster is notified",
     );
+    // Problems a tool could solve lead the default list and the featured cards.
+    await page.goto(base + "/");
+    await page.waitForSelector("#list .pc-side");
+    const toolOrder = await page.evaluate(() =>
+      [...document.querySelectorAll("#list article[data-id]")].map((a) =>
+        Number(post(a.dataset.id).tool),
+      ),
+    );
+    assert.equal(toolOrder[0], 1, "a tool problem is first");
+    assert.deepEqual(toolOrder, [...toolOrder].sort((a, b) => b - a), "tools first");
     console.log("pages-test passed");
   } finally {
     await b.close();

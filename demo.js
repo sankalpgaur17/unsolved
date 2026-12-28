@@ -1,3 +1,4 @@
+const isTool = require("./lib/tool");
 const { DatabaseSync } = require("node:sqlite"),
   http = require("http"),
   { randomUUID: id } = require("crypto");
@@ -482,6 +483,7 @@ module.exports = async function demoApi(req, res) {
         .filter((p) => !p.draft || p.author === me)
         .map(({ author, actions, comments, solvedBy = [], ...q }) => ({
           ...q,
+          tool: isTool(q.id, q.category),
           solved: solvedBy.includes(me),
           solvers: solvedBy.map(profile),
           faced: actions.face

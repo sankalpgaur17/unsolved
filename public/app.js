@@ -502,7 +502,9 @@ function draw() {
         : mode === "Most faced"
           ? score(p)
           : trending(p);
-  rows.sort((a, b) => rank(b) - rank(a));
+  // Under Trending, problems a tool could solve come first.
+  const first = (p) => (mode === "Trending" && p.tool ? 1 : 0);
+  rows.sort((a, b) => first(b) - first(a) || rank(b) - rank(a));
   discovery(pub, rows);
   $("#active").innerHTML = Object.keys(filters).length
     ? '<div class="row">' +

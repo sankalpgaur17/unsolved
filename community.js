@@ -1,4 +1,5 @@
 const { notifyIndexNow } = require("./indexnow");
+const isTool = require("./lib/tool");
 const { url, apikey } = require("./auth").config;
 const kinds = {
   face: "face_this_too",
@@ -494,6 +495,7 @@ async function community(a, me, token) {
           tags: p.tags || [],
           location: p.location,
           category: categories.get(p.category_id) || "Other",
+          tool: isTool(p.id, categories.get(p.category_id)),
           score: 0,
           status: states[p.status] || "",
           time: Date.parse(p.created_at),

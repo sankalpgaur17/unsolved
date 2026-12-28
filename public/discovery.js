@@ -84,7 +84,7 @@ function discovery(pub, rows) {
     .map(([n, label]) => `<span><b>${n}</b> ${label}</span>`)
     .join("");
   const picks = [
-    ...pub.sort((a, b) => trending(b) - trending(a)),
+    ...pub.sort((a, b) => !!b.tool - !!a.tool || trending(b) - trending(a)),
     ...examples,
   ].slice(0, 3);
   const el = $("#stack");
