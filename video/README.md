@@ -11,6 +11,7 @@ Story: "Problem is the problem." → everything is scattered → `unsolved ?` be
 - `capture.js`: takes the site captures in `shots/`; name captures to refresh only those (`node video/capture.js home-full home-dark`).
 - `render.js`: steps `seek` through every frame in Chromium and pipes them into ffmpeg.
 - `music.py`: synthesizes the touch, toggle and scene-change sounds, and lays them over an instrumental passed with `--song`.
+- `carousel.html`, `carousel.js`: the launch carousel, rendered to `out/carousel/` as eight PNGs and one PDF.
 - `fonts/`: Geist, so the render needs no network.
 - `out/unsolved-launch.mp4`: the first cut (83 seconds, original synthesized score). The 112 second cut uses a commercial song, so neither the song nor that film is kept in this public repository.
 
