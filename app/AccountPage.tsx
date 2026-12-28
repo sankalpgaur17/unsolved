@@ -4,8 +4,6 @@ export type AccountView =
   | "discussions"
   | "badges"
   | "settings"
-  | "following"
-  | "followers"
   | "member"
   | "admin";
 const titles: Record<AccountView, string> = {
@@ -14,8 +12,6 @@ const titles: Record<AccountView, string> = {
   discussions: "Discussions",
   badges: "Badges",
   settings: "Settings",
-  following: "Following",
-  followers: "Followers",
   member: "Member",
   admin: "Admin",
 };

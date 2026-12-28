@@ -66,8 +66,6 @@ views.admin = async (body) => {
     "</section></div>";
 };
 views.settings = () => inPage(settings);
-views.following = () => inPage(followingPanel);
-views.followers = () => inPage(followersPanel);
 function signInPrompt() {
   return (
     '<article class="gate"><h2>Sign in to continue</h2><p>Sign in to see this page.</p>' +
@@ -262,8 +260,8 @@ views.profile = (body) => {
       u,
       '<div class="row">' +
         btn("pencil", "Edit profile", "editMyProfile()", "outline") +
-        `<a class="rail-stat" href="/following"><b>${count(d.network)}</b> Following</a>` +
-        `<a class="rail-stat" href="/followers"><b>${count(u.followers)}</b> Followers</a></div>`,
+        `<button type="button" class="rail-stat" aria-label="Following" onclick="openPeople('following')"><b>${count(d.network)}</b> Following</button>` +
+        `<button type="button" class="rail-stat" aria-label="Followers" onclick="openPeople('followers')"><b>${count(u.followers)}</b> Followers</button></div>`,
     ) +
     "<h2>Problems</h2>" +
     timeline(

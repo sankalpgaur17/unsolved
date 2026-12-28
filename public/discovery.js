@@ -275,9 +275,9 @@ if ($("#view-home")) {
     $("#query").value = $("#q").value;
     if (d) draw();
   };
-  $("#go").onclick = browse;
+  $("#go").onclick = () => openSearch($("#q").value);
   $("#q").onkeydown = (e) => {
-    if (e.key === "Enter") browse();
+    if (e.key === "Enter") openSearch($("#q").value);
   };
   document.addEventListener("keydown", (e) => {
     if (

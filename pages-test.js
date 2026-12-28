@@ -89,14 +89,6 @@ async function signIn(page) {
         1,
         href,
       );
-    assert.equal(
-      await page.getAttribute("#sidebar a[aria-label=Following]", "href"),
-      "/following",
-    );
-    assert.equal(
-      await page.getAttribute("#sidebar a[aria-label=Followers]", "href"),
-      "/followers",
-    );
     await page.goto(base + "/my-problems");
     await page.waitForSelector("#sidebar a.rail-link");
     assert.equal(
@@ -131,27 +123,26 @@ async function signIn(page) {
     await page.waitForSelector("#account-body h1");
     assert.equal(await page.locator("dialog[open]").count(), 0);
     assert.match(await page.innerText("#account-body"), /Badges/);
-    await page.goto(base + "/following");
-    await page.waitForFunction(() =>
-      document
-        .querySelector("#account-body")
-        ?.textContent.includes("Following"),
+    // Following and followers are pop-ups; there are no separate pages for them.
+    for (const name of ["Following", "Followers"]) {
+      await page.locator(`#sidebar button[aria-label=${name}]`).click();
+      await page.getByRole("heading", { name }).waitFor();
+      assert.equal(await page.locator("dialog[open] [name=handle]").count(), 0);
+      await page.keyboard.press("Escape");
+    }
+    assert.equal((await page.request.get(base + "/following")).status(), 404);
+    // One search finds similar problems and people together.
+    await page.locator("#account [aria-label=Search]").click();
+    await page.fill("#finder", "medicine pharmacy");
+    await page.waitForSelector("#finder-problems .member-hit");
+    assert.match(
+      await page.locator("#finder-problems .member-hit").first().innerText(),
+      /pharmacy/i,
     );
-    assert.equal(await page.locator("dialog[open]").count(), 0);
-    await page.goto(base + "/followers");
-    await page.waitForFunction(() =>
-      document
-        .querySelector("#account-body")
-        ?.textContent.includes("Followers"),
-    );
-    assert.equal(await page.locator("dialog[open]").count(), 0);
-    assert.equal(
-      await page
-        .locator("#account-body [aria-label=Close]")
-        .isVisible()
-        .catch(() => false),
-      false,
-    );
+    await page.fill("#finder", "maya");
+    await page.waitForSelector("#finder-people .member-hit");
+    assert.match(await page.innerText("#finder-people"), /Maya Chen/);
+    await page.click("dialog [aria-label=Close]");
 
     // Task 4: My problems is an X-style timeline with tabs.
     await page.goto(base + "/");
@@ -244,11 +235,12 @@ async function signIn(page) {
     );
     assert.doesNotMatch(profileText, /Anonymous pages check|undefined/);
     assert.match(
-      await page.innerText('#account-body a[href="/following"]'),
+      await page.innerText("#account-body [aria-label=Following]"),
       /^\S+\s*Following/,
     );
-    await page.click('#account-body a[href="/followers"]');
-    await page.waitForURL("**/followers");
+    await page.click("#account-body [aria-label=Followers]");
+    await page.getByRole("heading", { name: "Followers" }).waitFor();
+    await page.keyboard.press("Escape");
     await page.goto(base + "/my-problems");
     await page.waitForSelector("#account-body article");
     assert.match(
@@ -278,7 +270,7 @@ async function signIn(page) {
     assert(memberText.includes(other.name));
     assert.doesNotMatch(memberText, /Followers|undefined/);
     assert.equal(
-      await page.locator("#account-body a[href='/followers']").count(),
+      await page.locator("#account-body [aria-label=Followers]").count(),
       0,
     );
 
@@ -289,8 +281,6 @@ async function signIn(page) {
       "/discussions",
       "/badges",
       "/settings",
-      "/following",
-      "/followers",
     ])
       for (const w of [320, 375, 390, 768, 980, 1024, 1440]) {
         await page.setViewportSize({ width: w, height: 900 });
@@ -304,17 +294,16 @@ async function signIn(page) {
         );
       }
     await page.setViewportSize({ width: 1440, height: 960 });
-    await page.goto(base + "/followers");
+    await page.goto(base + "/settings");
     await page.waitForSelector("#account-body h2");
     await page.evaluate(() => {
       d.self.followers = undefined;
       draw();
     });
-    assert.match(
-      await page.innerText("#account-body"),
-      /Follower list unavailable\./,
-    );
-    assert.match(await page.innerText("#sidebar a[aria-label=Followers]"), /—/);
+    assert.match(await page.innerText("#sidebar [aria-label=Followers]"), /—/);
+    await page.click("#sidebar [aria-label=Followers]");
+    assert.match(await page.innerText("#panel"), /Follower list unavailable\./);
+    await page.keyboard.press("Escape");
     const anon = await (
       await b.newContext({ viewport: { width: 1440, height: 960 } })
     ).newPage();

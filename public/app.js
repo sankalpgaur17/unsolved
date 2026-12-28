@@ -407,10 +407,6 @@ const avatar = (x) =>
         )
       : `<span class="row">${avatar(null)}${label}</span>`;
 const byline = (p) => (p.starter ? "" : person(p.person) + " · ");
-let foundMember;
-async function findMember({ handle }) {
-  location.assign("/members/" + encodeURIComponent(handle));
-}
 async function membership(id, action, back) {
   const release = busy(clicked);
   try {
@@ -441,7 +437,6 @@ async function profile(i) {
     ...(d.self?.followers || []),
     ...memberMatches,
     d.self,
-    foundMember,
   ].find((x) => x?.i === i);
   if (!x) return toast("Profile unavailable");
   if (dlg.open) closeBox();
@@ -454,6 +449,7 @@ function draw() {
   if (typeof renderAccountPage === "function") renderAccountPage();
   if (typeof checkBadges === "function") checkBadges();
   $("#account").innerHTML =
+    btn("search", "", "openSearch()", "", "Search") +
     btn(
       "bell",
       d.self &&
@@ -930,29 +926,123 @@ function removePost(id) {
   };
   cancel.focus();
 }
-function peoplePanel() {
-  if (!d.network) return "<p>Member following is currently unavailable.</p>";
-  const following = d.network;
-  const posts = d.posts.filter(
-    (p) =>
-      !p.draft && p.person && following.some((l) => l.person.i === p.person.i),
-  );
-  return (
-    field(
-      "handle",
-      "Find a member by username",
-      "",
-      "autocomplete=off placeholder=@username",
-    ) +
-    '<button type="submit" class="primary">Find member</button>' +
-    "<h3>People you follow</h3>" +
-    (following.map((l) => person(l.person)).join("") ||
-      "<p>Follow people to see their public problems here.</p>") +
-    (following.length ? "<h3>Public problems</h3>" + links(posts) : "")
+// Following and followers open as a pop-up list; finding new people happens in the search.
+function openPeople(kind) {
+  const list =
+    kind === "following"
+      ? d.network?.map((l) => l.person)
+      : d.self.followers;
+  modal(
+    kind === "following" ? "Following" : "Followers",
+    !list
+      ? `<p>${kind === "following" ? "Following" : "Follower"} list unavailable.</p>`
+      : list.map((x) => person(x)).join("") ||
+          (kind === "following"
+            ? "<p>You are not following anyone yet. Use the search to find people.</p>"
+            : "<p>No followers yet.</p>"),
   );
 }
-function followingPanel() {
-  modal("Following", peoplePanel(), undefined, findMember);
+// Common search: people and similar problems, side by side, from any page.
+const smallWords = new Set(
+  "a an and are can do for from how i in is it my no not of on or the their to with".split(
+    " ",
+  ),
+);
+function similarProblems(text) {
+  const words = (s) =>
+    (s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+      .filter((w) => w.length > 1 && !smallWords.has(w))
+      .map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
+  const wanted = [...new Set(words(text))];
+  return d.posts
+    .filter((p) => !p.draft)
+    .map((p) => {
+      const fields = [
+        [words(p.title), 4],
+        [words(p.category + " " + p.tags.join(" ")), 2],
+        [words(p.body), 1],
+      ];
+      const score = wanted.reduce(
+        (sum, w) =>
+          sum +
+          Math.max(
+            0,
+            ...fields.map(([list, weight]) =>
+              list.some((x) => x.startsWith(w)) ? weight : 0,
+            ),
+          ),
+        0,
+      );
+      return { p, score };
+    })
+    .filter((x) => x.score)
+    .sort((a, b) => b.score - a.score || b.p.time - a.p.time)
+    .slice(0, 8)
+    .map((x) => x.p);
+}
+function openSearch(start = "") {
+  if (!d) return;
+  modal(
+    "Search",
+    `<label class="search"><input id="finder" type="search" autocomplete="off" placeholder="Search problems or people" aria-label="Search problems or people" value="${esc(start)}"></label><div id="finder-people"></div><div id="finder-problems"></div>`,
+  );
+  const input = $("#finder"),
+    people = $("#finder-people"),
+    problems = $("#finder-problems");
+  let timer;
+  const run = () => {
+    const q = input.value.trim();
+    clearTimeout(timer);
+    if (!q) {
+      people.innerHTML = "";
+      problems.innerHTML =
+        '<p class="muted">Type a problem, a topic or a name.</p>';
+      return;
+    }
+    const found = similarProblems(q);
+    problems.innerHTML =
+      "<h3>Problems</h3>" +
+      (found
+        .map((p) =>
+          btn(
+            "",
+            `<span><b>${esc(p.title)}</b><small>${esc(p.category)}</small></span>`,
+            `closeBox();detail('${p.id}')`,
+            "member-hit",
+          ),
+        )
+        .join("") || '<p class="muted">No similar problems yet.</p>');
+    people.innerHTML = '<h3>People</h3><p class="muted">Searching…</p>';
+    timer = setTimeout(async () => {
+      let html;
+      try {
+        const { members } = await request({ op: "searchMembers", q });
+        memberMatches = members;
+        html =
+          members
+            .map((x) =>
+              btn(
+                "",
+                avatar(x) +
+                  `<span><b>${esc(x.name)}</b><small>@${esc(x.handle)}</small></span>`,
+                `profile(${JSON.stringify(x.i)})`,
+                "member-hit",
+              ),
+            )
+            .join("") || '<p class="muted">No matching people.</p>';
+      } catch {
+        html = '<p class="muted">People search is unavailable.</p>';
+      }
+      if (input.isConnected && input.value.trim() === q)
+        people.innerHTML = "<h3>People</h3>" + html;
+    }, 300);
+  };
+  input.oninput = run;
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") e.preventDefault();
+  };
+  run();
+  input.focus();
 }
 function notes() {
   const unread = !d.demo && d.self.notes.some((n) => n.unread);

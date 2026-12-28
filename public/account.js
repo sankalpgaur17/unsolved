@@ -11,8 +11,8 @@ function navLink(symbol, title, href) {
 }
 function railContent() {
   const u = d.self;
-  const stat = (n, label, href) =>
-    `<a class="rail-stat" href="${href}" aria-label="${label}"${location.pathname === href ? ' aria-current="page"' : ""}><b>${n ?? "—"}</b> ${label}</a>`;
+  const stat = (n, label) =>
+    `<button type="button" class="rail-stat" aria-label="${label}" onclick="openPeople('${label.toLowerCase()}')"><b>${n ?? "—"}</b> ${label}</button>`;
   return (
     '<div class="rail-content"><a class="rail-user" href="/profile">' +
     avatar(u) +
@@ -21,8 +21,8 @@ function railContent() {
     "</strong><small>@" +
     esc(u.handle) +
     '</small></div></a><div class="rail-counts">' +
-    stat(d.network?.length, "Following", "/following") +
-    stat(u.followers?.length, "Followers", "/followers") +
+    stat(d.network?.length, "Following") +
+    stat(u.followers?.length, "Followers") +
     '</div><div class="rail-nav">' +
     navLink("user-round", "Profile", "/profile") +
     navLink("files", "My problems", "/my-problems") +
@@ -114,21 +114,11 @@ async function signOutAccount() {
   const release = busy(clicked);
   try {
     await api({ op: "logout" });
-    foundMember = null;
     if (dlg.open) closeBox();
     reset();
   } finally {
     release();
   }
-}
-function followersPanel() {
-  const people = d.self.followers;
-  modal(
-    "Followers",
-    !people
-      ? "<p>Follower list unavailable.</p>"
-      : people.map((x) => person(x)).join("") || "<p>No followers yet.</p>",
-  );
 }
 function myProblems() {
   const mine = d.posts.filter((p) => p.owner);

@@ -381,10 +381,12 @@ mock.listen(0, "127.0.0.1", async () => {
       ),
     );
     await sender.fill("#query", "");
-    await sender.locator("#sidebar a[aria-label=Following]").click();
-    await sender.waitForSelector("#account-body [name=handle]");
-    await sender.fill("[name=handle]", "@returning");
-    await action("Find member");
+    await sender.locator("#sidebar [aria-label=Following]").click();
+    await sender.getByRole("heading", { name: "Following" }).waitFor();
+    await sender.keyboard.press("Escape");
+    await sender.locator("#account [aria-label=Search]").click();
+    await sender.fill("#finder", "@returning");
+    await sender.locator("#finder-people .member-hit").first().click();
     await action("Follow");
     await sender.waitForSelector("text=Unfollow");
     assert.equal(tables.member_links[0].kind, "follow");
@@ -397,8 +399,8 @@ mock.listen(0, "127.0.0.1", async () => {
     assert.equal(await sender.locator("a[href^='mailto:']").count(), 0);
     await sender.reload();
     await sender.waitForSelector("#feedback:enabled");
-    await sender.locator("#sidebar a[aria-label=Following]").click();
-    await sender.locator("#account-body .person").first().click();
+    await sender.locator("#sidebar [aria-label=Following]").click();
+    await sender.locator("dialog[open] .person").first().click();
     await sender.waitForURL("**/members/returning");
     await page.reload();
     await page.waitForSelector("#sidebar [aria-label=Followers]");

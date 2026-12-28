@@ -2870,3 +2870,17 @@ body[data-rail-open] #sidebar{view-transition-name:site-sidebar}
 #account-body>*{animation:page-in .2s ease-out}
 @keyframes page-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}#account-body>*{animation:none}}
+
+/* Common search and the following / followers pop-ups */
+button.rail-stat{background:none;border:0;cursor:pointer;font:inherit}
+#finder-people,#finder-problems{display:grid;gap:4px}
+#finder-problems .member-hit,#finder-people .member-hit{width:100%;text-align:left}
+#finder-problems .member-hit span,#finder-people .member-hit span{display:grid;min-width:0}
+@media (max-width:380px){body:not(:has(#sidebar:not([hidden]))) #account [aria-label=Notifications]{display:none}}
+#finder-people .member-hit img,#finder-people .member-hit .avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+#finder-people .member-hit,#finder-problems .member-hit{display:flex;align-items:center;gap:12px;height:auto;min-height:0;padding:10px 12px}
+#finder-problems .member-hit :is(b,small){white-space:normal;overflow:visible}
+#panel label.search input#finder{border:0;background:none;box-shadow:none;outline:none;margin:0;padding:0;width:100%}
+#panel form > .person{justify-self:start;width:100%;justify-content:flex-start;padding:8px 0}
+#panel label.search{display:flex;flex-direction:row;align-items:center;min-height:50px;padding:0 14px}
+#panel label.search input#finder{height:46px;min-height:0}

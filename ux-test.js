@@ -42,6 +42,8 @@ const assert = require("node:assert/strict");
     await p.fill("#q", "pharmacy");
     assert.equal(await p.inputValue("#query"), "pharmacy");
     await p.click("#go");
+    await p.waitForSelector("#finder-problems .member-hit");
+    await p.click("dialog [aria-label=Close]");
     await p.click("#filterBtn");
     await p.selectOption("dialog select[name=category]", "Healthcare");
     await p.click("dialog button.primary");
