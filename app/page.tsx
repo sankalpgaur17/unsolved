@@ -87,6 +87,8 @@ export default async function Home() {
           </div>
         </section>
 
+        <Showcase />
+
         <section className="blk wrap" id="problems">
           <h2>Browse problems</h2>
           <div className="toolbar">
@@ -156,8 +158,6 @@ export default async function Home() {
             </button>
           </div>
         </section>
-
-        <Showcase />
       </div>
     </>
   );
