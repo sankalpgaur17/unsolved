@@ -5,6 +5,7 @@ export default async function sitemap() {
   return [
     { url: origin + "/" },
     { url: origin + "/about" },
+    { url: origin + "/list-your-product" },
     { url: origin + "/privacy" },
     { url: origin + "/terms" },
     { url: origin + "/how-it-works" },

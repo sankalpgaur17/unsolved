@@ -84,6 +84,14 @@ const schemas = (html) =>
     assert((await get("/")).text.includes(`href="${path}"`), "footer " + path);
     assert(sitemap.includes(path), "sitemap " + path);
   }
+  // Product scroller: ten open slots (shown twice for the loop) and a page explaining how to apply.
+  const scroller = (await get("/")).text;
+  assert.equal(scroller.match(/class="slot empty"/g).length, 20, "ten slots");
+  assert(/first 5 listings are free/i.test(scroller));
+  const apply = await get("/list-your-product");
+  assert.equal(apply.status, 200);
+  assert(apply.text.includes("mailto:sankalpgaur@unsolved.live?subject="));
+  assert(sitemap.includes("/list-your-product"));
   console.log("seo-test passed");
 })().catch((e) => {
   console.error(e.message);

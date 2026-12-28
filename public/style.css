@@ -2933,3 +2933,20 @@ main{flex:1 0 auto}
 .credits .credit{border:0;background:none;padding:4px 0;min-height:0;height:auto;color:var(--muted);font-size:13px;font-weight:600;text-align:left;white-space:normal}
 .credits .credit:hover{color:var(--accent)}
 .credits .credit svg{display:none}
+
+/* Product scroller: two identical lists slide left, then the loop restarts unseen */
+.showcase{margin-top:72px}
+.marquee{overflow:hidden;margin-top:18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marquee-track{display:flex;width:max-content;animation:marquee 40s linear infinite}
+.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+.marquee ul{display:flex;list-style:none;margin:0;padding:0}
+.marquee li{padding-right:16px}
+.slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:180px;height:132px;padding:14px;border:1px solid var(--edge);border-radius:14px;text-align:center;text-decoration:none;color:var(--muted);font-size:13px;line-height:1.4}
+.slot img{object-fit:contain}
+.slot span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.slot.empty{border:2px dashed var(--edge);font-size:32px;font-weight:300}
+.slot:hover{border-color:var(--accent);color:var(--accent)}
+.showcase-call{margin-top:20px;text-align:center;font-size:17px;color:var(--muted)}
+.showcase-call a{color:var(--accent);font-weight:600}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee{overflow-x:auto}.marquee-track{animation:none}.marquee ul[aria-hidden]{display:none}}

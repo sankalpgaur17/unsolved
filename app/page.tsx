@@ -1,4 +1,5 @@
 import { published, type Post } from "../lib/public";
+import Showcase from "./Showcase";
 import { Schema, metadataFor, origin, pathFor } from "../lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata = metadataFor(
@@ -155,6 +156,8 @@ export default async function Home() {
             </button>
           </div>
         </section>
+
+        <Showcase />
       </div>
     </>
   );
