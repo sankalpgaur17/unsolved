@@ -6,7 +6,8 @@ export default function Showcase() {
   );
   return (
     <section className="showcase wrap" aria-labelledby="showcase-title">
-      <h2 id="showcase-title">Built to solve</h2>
+      <h2 id="showcase-title">Just Shipped</h2>
+      <p className="showcase-sub">Solved for your unsolved</p>
       <div className="marquee">
         <div className="marquee-track">
           {/* The second copy makes the loop seamless; assistive tech reads only the first. */}
