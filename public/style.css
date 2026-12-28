@@ -1957,30 +1957,7 @@ button:focus-visible,
 #account button[aria-label="Account menu"] {
   padding: 3px;
 }
-@media (min-width: 1240px) {
-  body:has(#sidebar:not([hidden])) {
-    --rail: 254px;
-    --gutter: max(0px, (100vw - 1360px)/2);
-  }
-  body:has(#sidebar:not([hidden])) :is(main, footer) {
-    margin-left: var(--rail);
-  }
-  body:has(#sidebar:not([hidden])) .nav {
-    max-width: 1360px;
-  }
-  #sidebar:not([hidden]) {
-    display: block;
-    position: fixed;
-    left: var(--gutter);
-    top: 69px;
-    bottom: 0;
-    overflow-y: auto;
-    width: var(--rail);
-    padding: 38px 18px 28px 24px;
-    border-right: 1px solid var(--edge);
-    background: var(--bg);
-  }
-}
+
 .rail-content {
   font-size: 15px;
   line-height: 1.45;
@@ -2536,140 +2513,6 @@ dialog.rail-drawer {
   margin-top: 24px;
 }
 
-/* Collapsible sidebar */
-.rail-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 12px;
-  border: 0;
-  background: none;
-  border-radius: 12px;
-  color: var(--muted);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-.rail-toggle:hover {
-  background: var(--soft);
-  color: var(--ink);
-}
-.rail-toggle svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 1.75;
-}
-#account a.avatar-link {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 50%;
-}
-#account a.avatar-link :is(img, .avatar) {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-@media (max-width: 1239.98px) {
-  #sidebar:not([hidden]) {
-    display: block;
-    padding: 0 16px;
-    border-bottom: 1px solid var(--edge);
-    background: var(--bg);
-  }
-  #rail-body {
-    display: none;
-    padding-bottom: 16px;
-  }
-  body[data-rail-open] #rail-body {
-    display: block;
-  }
-}
-@media (min-width: 1240px) {
-  .lbl-menu {
-    display: none;
-  }
-  #sidebar:not([hidden]) {
-    padding-top: 14px;
-  }
-  #rail-body {
-    margin-top: 6px;
-  }
-  body[data-rail-min]:has(#sidebar:not([hidden])) {
-    --rail: 68px;
-  }
-  body[data-rail-min] #sidebar:not([hidden]) {
-    padding: 14px 10px;
-  }
-  body[data-rail-min] :is(.rail-user, .rail-counts, .lbl) {
-    display: none;
-  }
-  body[data-rail-min] .rail-nav {
-    padding: 10px 0;
-  }
-  body[data-rail-min] .rail-content .rail-link {
-    justify-content: center;
-    padding: 12px 0;
-  }
-}
-
-/* Sign out at the bottom; calmer mobile header */
-.rail-extra {
-  display: none;
-}
-@media (min-width: 1240px) {
-  #sidebar:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-  }
-  #rail-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  #rail-body > .rail-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  #rail-body .rail-content > .rail-link {
-    margin-top: auto;
-  }
-}
-@media (max-width: 860px) {
-  body:has(#sidebar:not([hidden])) :is(.nav .links, #theme) {
-    display: none;
-  }
-  .rail-extra {
-    display: grid;
-  }
-  #rail-body .rail-content > .rail-link {
-    margin-top: 4px;
-  }
-}
-@media (max-width: 680px) {
-  .account-page #account-body > .row > .primary {
-    display: none;
-  }
-  .timeline .actions button span {
-    display: none;
-  }
-}
-#sidebar .rail-toggle {
-  align-self: flex-start;
-}
-.rail-extra {
-  border-top: 0;
-  padding-top: 4px;
-}
-@media (max-width: 1239.98px) {
-  #sidebar .rail-toggle {
-    margin: 4px 0 8px -12px;
-  }
-}
 .nav .brand {
   min-height: 44px;
 }
@@ -2914,7 +2757,6 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 main{flex:1 0 auto}
 /* Account pages are centred in the space beside the sidebar */
 .account-page #account-body,#account-body.as-panel{margin-inline:auto}
-@media (min-width:1240px){body:has(#sidebar:not([hidden])) :is(main,footer){margin-left:calc(var(--rail) + var(--gutter));margin-right:var(--gutter)}}
 /* Dialog action buttons stay in view while a long form scrolls */
 #panel form > .form-foot{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;margin:6px 0 -26px;padding:12px 0 18px;background:var(--bg);border-top:1px solid var(--edge)}
 #panel .form-foot > .primary:last-child{margin-left:auto}
@@ -2951,3 +2793,27 @@ main{flex:1 0 auto}
 .showcase-call a{color:var(--accent);font-weight:600}
 @keyframes marquee{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.marquee{overflow-x:auto}.marquee-track{animation:none}.marquee ul[aria-hidden]{display:none}}
+
+/* Sidebar: a fixed column under the header. The page sits beside it and scrolls on its own. */
+.rail-toggle{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.rail-toggle[hidden]{display:none}
+.rail-toggle:hover,.rail-toggle[aria-expanded="true"]{background:var(--soft)}
+.rail-toggle :is(img,.avatar){width:34px;height:34px;border-radius:50%;object-fit:cover}
+body:has(#sidebar:not([hidden])) .nav{max-width:none;padding-inline:12px 24px;gap:12px}
+body[data-rail-open] #sidebar:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:4;left:0;top:var(--head,69px);bottom:0;width:var(--rail,254px);overflow-y:auto;overscroll-behavior:contain;padding:22px 16px 20px;border-right:1px solid var(--edge);background:var(--bg)}
+#rail-body,#rail-body>.rail-content{flex:1;display:flex;flex-direction:column}
+#rail-body .rail-content>*{flex-shrink:0}
+#rail-body .rail-content>.rail-link{margin-top:auto}
+a.rail-user{color:inherit;text-decoration:none}
+.rail-extra{display:none;border-top:0;padding-top:4px}
+@media (min-width:900px){body[data-rail-open] :is(main,footer){margin-left:var(--rail,254px)}}
+@media (max-width:899.98px){body[data-rail-open] #sidebar:not([hidden]){width:min(280px,82vw);box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}}
+@media (max-width:860px){
+ body:has(#sidebar:not([hidden])) :is(.nav .links,#theme){display:none}
+ .rail-extra{display:grid}
+ #rail-body .rail-content>.rail-link{margin-top:4px}
+}
+@media (max-width:680px){
+ .account-page #account-body>.row>.primary{display:none}
+ .timeline .actions button span{display:none}
+}

@@ -453,72 +453,66 @@ async function signIn(page) {
     assert(box.selectHeight >= 40, "select height " + box.selectHeight);
     assert(box.titleGap < 4, "title offset " + box.titleGap);
 
-    // Collapsible sidebar: avatar links to the profile; a toggle under the logo collapses the sidebar.
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(base + "/my-problems");
-    await page.waitForSelector("#rail-toggle");
-    assert.equal(
-      await page.getAttribute('#account a[aria-label="Your profile"]', "href"),
-      "/profile",
-    );
-    await page.click('#account a[aria-label="Your profile"]');
-    await page.waitForURL("**/profile");
-    assert.equal(await page.locator("dialog[open]").count(), 0);
-    const under = await page.evaluate(() => {
-      const t = document.querySelector("#rail-toggle").getBoundingClientRect(),
-        l = document.querySelector(".nav .brand").getBoundingClientRect();
-      return t.top >= l.bottom - 4 && Math.abs(t.left - l.left) < 40;
-    });
-    assert(under, "toggle sits under the logo");
-    assert.equal(
-      await page.getAttribute("#rail-toggle", "aria-expanded"),
-      "true",
-    );
-    const wide = await page.evaluate(
-      () => document.querySelector("#sidebar").getBoundingClientRect().width,
-    );
-    await page.click("#rail-toggle");
-    assert.equal(
-      await page.getAttribute("#rail-toggle", "aria-expanded"),
-      "false",
-    );
-    const slim = await page.evaluate(
-      () => document.querySelector("#sidebar").getBoundingClientRect().width,
-    );
-    assert(wide > 200 && slim < 100, wide + " -> " + slim);
-    assert.equal(
-      await page.locator('#sidebar a.rail-link[href="/badges"]').count(),
-      1,
-    );
-    assert.equal(await page.locator("#sidebar .rail-user").isVisible(), false);
-    await page.reload();
-    await page.waitForSelector("#rail-toggle");
-    assert.equal(
-      await page.getAttribute("#rail-toggle", "aria-expanded"),
-      "false",
-    );
-    await page.click("#rail-toggle");
-    assert.equal(
-      await page.getAttribute("#rail-toggle", "aria-expanded"),
-      "true",
-    );
+    // Sidebar: the profile button at the far left of the header opens it as a column beside the page.
+    const railState = () =>
+      page.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        return {
+          rail: r("#sidebar"),
+          main: r("main"),
+          button: r("#rail-toggle"),
+          brand: r(".nav .brand"),
+          expanded: document
+            .querySelector("#rail-toggle")
+            .getAttribute("aria-expanded"),
+          fits: document.documentElement.scrollWidth <= innerWidth,
+        };
+      });
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(base + "/");
+      await page.evaluate(() => localStorage.setItem("unsolved-rail", "min"));
+      await page.reload();
+      await page.waitForSelector("#rail-toggle");
+      const closed = await railState();
+      assert.equal(closed.expanded, "false");
+      assert.equal(closed.rail.width, 0, "closed sidebar takes no room");
+      assert(
+        closed.button.right <= closed.brand.left && closed.button.left < 30,
+        "profile button sits left of the logo, in the corner",
+      );
+      await page.click("#rail-toggle");
+      const open = await railState();
+      assert.equal(open.expanded, "true");
+      assert.equal(open.main.top, closed.main.top, "page does not move down");
+      assert(open.main.left >= open.rail.right - 1, "page sits beside it");
+      assert(open.fits, "no sideways scroll at " + width);
+      await page.mouse.wheel(0, 900);
+      await page.waitForFunction(() => scrollY > 500);
+      assert.equal(
+        (await railState()).rail.top,
+        open.rail.top,
+        "sidebar stays put while the page scrolls",
+      );
+      await page.goto(base + "/about");
+      await page.waitForSelector("#rail-toggle[aria-expanded=true]");
+    }
+    // On a phone there is no room beside it, so it slides over the page instead.
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(base + "/profile");
     await page.waitForSelector("#rail-toggle");
-    assert.equal(
-      await page.locator('#sidebar a.rail-link[href="/badges"]').isVisible(),
-      false,
-    );
+    const phone = await railState();
+    assert.equal(phone.expanded, "false");
     await page.click("#rail-toggle");
-    assert.equal(
-      await page.locator('#sidebar a.rail-link[href="/badges"]').isVisible(),
-      true,
-    );
-    assert(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    );
+    const over = await railState();
+    assert.equal(over.main.top, phone.main.top, "phone page does not move");
+    assert.equal(over.main.left, phone.main.left);
+    assert(over.rail.width > 200 && over.rail.width < 390 && over.fits);
+    await page.mouse.click(380, 400);
+    assert.equal((await railState()).expanded, "false", "tap outside closes");
+    await page.click("#rail-toggle");
+    await page.keyboard.press("Escape");
+    assert.equal((await railState()).expanded, "false", "Escape closes");
     await page.setViewportSize({ width: 1440, height: 960 });
 
     // Sign out sits at the very bottom; the mobile header is decluttered.

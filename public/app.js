@@ -465,9 +465,7 @@ function draw() {
       "",
       "Notifications",
     ) +
-    (d.self
-      ? `<a class="avatar-link" href="/profile" aria-label="Your profile">${avatar(d.self)}</a>`
-      : btn("", "Sign in", "login()", "outline"));
+    (d.self ? "" : btn("", "Sign in", "login()", "outline"));
   document.querySelectorAll("[data-post]").forEach((b) => (b.disabled = false));
   $("#feedback").disabled = false;
   if (!$("#query")) {

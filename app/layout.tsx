@@ -110,6 +110,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
         <header>
           <div className="wrap nav">
+            <button
+              id="rail-toggle"
+              className="rail-toggle"
+              type="button"
+              aria-controls="sidebar"
+              hidden
+            />
             <a className="brand" href="/#top" aria-label="Unsolved home">
               <svg aria-hidden="true">
                 <use href="#mark" />

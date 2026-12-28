@@ -14,13 +14,13 @@ function railContent() {
   const stat = (n, label, href) =>
     `<a class="rail-stat" href="${href}" aria-label="${label}"${location.pathname === href ? ' aria-current="page"' : ""}><b>${n ?? "—"}</b> ${label}</a>`;
   return (
-    '<div class="rail-content"><div class="rail-user">' +
+    '<div class="rail-content"><a class="rail-user" href="/profile">' +
     avatar(u) +
     "<div><strong>" +
     esc(u.name) +
     "</strong><small>@" +
     esc(u.handle) +
-    '</small></div></div><div class="rail-counts">' +
+    '</small></div></a><div class="rail-counts">' +
     stat(d.network?.length, "Following", "/following") +
     stat(u.followers?.length, "Followers", "/followers") +
     '</div><div class="rail-nav">' +
@@ -41,41 +41,66 @@ function railContent() {
     "</div>"
   );
 }
-// Sidebar: on wide screens it collapses to an icon strip (remembered); on narrow screens the toggle opens it inline under the header.
-const wideRail = () => matchMedia("(min-width: 1240px)").matches;
+// Sidebar: opened by the profile button. From 900px it is a column beside the page and stays as you left it;
+// on phones it slides over the page and closes again when you tap outside.
+const wideRail = () => matchMedia("(min-width: 900px)").matches;
+let railDrawer = false;
 function railIsOpen() {
-  if (!wideRail()) return document.body.hasAttribute("data-rail-open");
+  if (!wideRail()) return railDrawer;
+  let saved;
   try {
-    return localStorage.getItem("unsolved-rail") !== "min";
-  } catch {
-    return true;
-  }
+    saved = localStorage.getItem("unsolved-rail");
+  } catch {}
+  return saved ? saved === "open" : matchMedia("(min-width: 1240px)").matches;
 }
 function syncRail() {
-  const open = railIsOpen(),
+  const open = !!d?.self && railIsOpen(),
     t = $("#rail-toggle");
-  document.body.toggleAttribute("data-rail-min", wideRail() && !open);
-  if (!t) return;
+  document.body.toggleAttribute("data-rail-open", open);
+  document.body.style.setProperty(
+    "--head",
+    $("header").getBoundingClientRect().height + "px",
+  );
   t.setAttribute("aria-expanded", String(open));
-  t.setAttribute("aria-label", open ? "Collapse sidebar" : "Expand sidebar");
+  t.setAttribute("aria-label", open ? "Hide sidebar" : "Show sidebar");
   t.title = t.getAttribute("aria-label");
 }
-function toggleRail() {
+function toggleRail(open = !railIsOpen()) {
   if (wideRail()) {
     try {
-      localStorage.setItem("unsolved-rail", railIsOpen() ? "min" : "open");
+      localStorage.setItem("unsolved-rail", open ? "open" : "min");
     } catch {}
-  } else document.body.toggleAttribute("data-rail-open");
+  } else railDrawer = open;
   syncRail();
 }
 function drawRail() {
-  const rail = $("#sidebar");
-  rail.hidden = !d.self;
-  rail.innerHTML = d.self
-    ? `<button id="rail-toggle" class="rail-toggle" type="button" aria-controls="rail-body" onclick="toggleRail()">${icon("panel-left")}<span class="lbl-menu">Menu</span></button><div id="rail-body">${railContent()}</div>`
-    : "";
+  const rail = $("#sidebar"),
+    t = $("#rail-toggle");
+  rail.hidden = t.hidden = !d.self;
+  t.innerHTML = d.self ? avatar(d.self) : "";
+  rail.innerHTML = d.self ? `<div id="rail-body">${railContent()}</div>` : "";
   syncRail();
 }
+$("#rail-toggle").onclick = () => toggleRail();
+matchMedia("(min-width: 900px)").addEventListener("change", () => {
+  railDrawer = false;
+  if (d) syncRail();
+});
+const drawerOpen = () => !wideRail() && railDrawer;
+document.addEventListener(
+  "click",
+  (e) => {
+    if (!drawerOpen() || e.target.closest("#sidebar, #rail-toggle, dialog"))
+      return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleRail(false);
+  },
+  true,
+);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && drawerOpen()) toggleRail(false);
+});
 async function signOutAccount() {
   const release = busy(clicked);
   try {
