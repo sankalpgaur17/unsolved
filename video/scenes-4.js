@@ -11,8 +11,9 @@ const avatarPos = (i, t) => {
   return { p, x: CX + Math.cos(ang) * RX * k, y: CY + Math.sin(ang) * RY * k };
 };
 scene(
-  "close", 36.4 + SH, 39.7 + SH,
+  "close", T(36.4 + SH), T(39.7 + SH - 0.001),
   (u, t) => {
+    t -= T(42) - 42; // back to story time
     t = clamp(t, 36.4 + SH, 39.7 + SH) - SH; // off-stage state must not depend on seek history
     const all = $("#cl-all"), e = step(t, 39.0, 39.5, ease.inOut);
     all.style.opacity = 1 - e;

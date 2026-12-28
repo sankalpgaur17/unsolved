@@ -41,7 +41,9 @@ const ROWS = [
 // A real capture of the live site (video/capture.js): home page, hero then the Browse problems grid.
 const SHOT_W = 1200; // css px the capture was taken at
 const REPO_KF = [ // [u, scale, tx, ty] camera over the capture
-  [0.5, 0.85, 0, 0], [1.6, 0.85, 0, -140], [2.8, 0.85, 0, -655], [4.2, 0.85, 0, -655], [5.4, 1.15, -180, -1135],
+  [0.5, 0.85, 0, 0], [1.6, 0.85, 0, -330], [2.0, 0.85, 0, -330], [3.0, 0.85, 0, -830], [4.2, 0.85, 0, -830], [5.4, 1.15, -180, -1500],
+  // back to the top for the theme switch, then a look down the dark page and home again before switching back
+  [5.8, 1.15, -180, -1500], [7.2, 0.85, 0, 0], [9.0, 0.85, 0, 0], [10.1, 0.85, 0, -400], [10.6, 0.85, 0, -400], [11.4, 0.85, 0, 0],
 ];
 const camAt = (kf, u) => {
   if (u <= kf[0][0]) return kf[0].slice(1);
@@ -77,7 +79,7 @@ const miniBadge = (i, tier, num, unit) => {
 };
 const PF_BADGES = [["bronze", 1, "PROBLEMS"], ["silver", 10, "COMMENTS"], ["gold", 25, "FACED IT"], ["obs", 1, "SPECIAL"]];
 scene(
-  "profile", 42.0, 48.2 + OV,
+  "profile", T(42.0), T(48.2 + OV),
   (u) => {
     pushRoot("pf-all", u, 6.2);
     const p = step(u, 0.3, 1.1, ease.spring), card = $("#pf-card");
@@ -119,7 +121,7 @@ const SOLVERS = [
   ["Lena", "#1f7a55", "I know a payments network."],
 ];
 scene(
-  "connect", 48.2, 55.0 + OV,
+  "connect", T(48.2), T(55.0 + OV),
   (u) => {
     pushRoot("cn-all", u, 6.8);
     const sp = step(u, 0.3, 1.0, ease.spring), cp = step(u, 0.6, 1.3, ease.spring);
@@ -160,7 +162,7 @@ scene(
 const SV_STEPS = [["Post", "Share it"], ["Discuss", "Talk it through"], ["Build", "Build the fix"], ["Solved", "Problem closed"]];
 const SVX = [190, 423, 657, 890];
 scene(
-  "solved", 55.0, 58.8 + OV,
+  "solved", T(55.0), T(58.8 + OV),
   (u) => {
     pushRoot("sv-all", u, 3.8);
     fade($("#sv-head"), step(u, 0.3, 0.9), 30);
@@ -191,8 +193,9 @@ scene(
 const FCP = { a: [350, 150, 600, 190], b: [160, 560, 760, 250], c: [240, 375, 600, 190] };
 const mixPose = (p, q, k) => p.map((v, i) => lerp(v, q[i], k));
 scene(
-  "fcard", 48.2, 36.4 + SH + 3.3 + 0.5,
+  "fcard", T(48.2), T(42) - 42 + 36.4 + SH + 3.3 + 0.5,
   (u, t) => {
+    t -= T(42) - 42; // back to story time
     const tc = clamp(t, 36.4 + SH, 39.7 + SH) - SH; // the community clock, same clamp as scenes-4
     const p1 = step(t, 55.0, 55.7, ease.inOut), p2 = step(t, 58.8, 59.5, ease.inOut);
     const [l, tp, w, h] = mixPose(mixPose(FCP.a, FCP.b, p1), FCP.c, p2);
@@ -246,7 +249,7 @@ scene(
 // ---- the invitation: three short lines
 const CTA = [["Post it.", "#14181f"], ["Find one.", "#14181f"], ["Join the community.", "#1f4e79"]];
 scene(
-  "cta", 36.4 + SH + 3.3, END0,
+  "cta", T(62.1), T(END0),
   (u) => {
     const ex = step(u, 2.5, 2.9, ease.inOut);
     CTA.forEach((_, i) => {

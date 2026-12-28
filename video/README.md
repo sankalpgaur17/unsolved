@@ -1,22 +1,26 @@
 # Unsolved launch film
 
-An 83 second, 1080x1080, 30 fps square film for X and LinkedIn, with an original synthesized, driving electronic score. One continuous browser frame, real site captures, light palette, captions only (it plays muted).
+A 112 second, 1080x1080, 30 fps square film for X and LinkedIn. One continuous browser frame, real site captures in both themes, captions only (it plays muted too).
 
-Story: "Problem is the problem." → everything is scattered → `unsolved ?` becomes the logo → one stop place for students, innovators and people with real problems → a quick tour with colour-wipe transitions: post a problem, "I face this too", the discussion, search and categories, a badge → a repository of problems → a member profile with badges → a seeker posts a real problem and solvers connect → a community of hunters, solvers and seekers → a "solved" payoff with a how-it-works strip → the community → "Post it. Solve one. Join the community." → "What's your unsolved?" → `unsolved ?` becomes the logo and a "Join Unsolved" call holds to the end.
+Story: "Problem is the problem." → everything is scattered → `unsolved ?` becomes the logo → one stop place for students, innovators and people with real problems → a quick tour: post a problem, "I face this too", the discussion, search and categories, a badge → a repository of problems → light and dark mode → one search for people and problems → the member it finds, with badges → a seeker posts a real problem and solvers connect → how it works, ending in "solved" → the community → Just Shipped, with Unsolved as the product → "Post it. Find one. Join the community." → "What's your unsolved?" → the logo and a "Join Unsolved" call.
 
 ## Files
 
-- `index.html`, `scenes-1.js` to `scenes-5.js`: the film. One deterministic function, `seek(t)`, draws any frame, so it can be scrubbed and rendered frame by frame. Open `index.html` in a browser and run `seek(14.2)` in the console to look at a moment.
+- `index.html`, `scenes-1.js` to `scenes-6.js`: the film. One deterministic function, `seek(t)`, draws any frame, so it can be scrubbed and rendered frame by frame. Open `index.html` in a browser and run `seek(14.2)` in the console to look at a moment.
+- `timeline.js`: the clock shared by picture and sound. It pins every cut to a beat of the 170 bpm song and holds the room made for scenes added later.
+- `capture.js`: takes the site captures in `shots/`; name captures to refresh only those (`node video/capture.js home-full home-dark`).
 - `render.js`: steps `seek` through every frame in Chromium and pipes them into ffmpeg.
-- `music.py`: numpy synthesizer for the score (no samples, no licensed material).
+- `music.py`: synthesizes the touch, toggle and scene-change sounds, and lays them over an instrumental passed with `--song`.
 - `fonts/`: Geist, so the render needs no network.
-- `out/unsolved-launch.mp4` and `out/poster.jpg`: the delivered film and its poster (the frame at 14.2 s).
+- `out/unsolved-launch.mp4`: the first cut (83 seconds, original synthesized score). The 112 second cut uses a commercial song, so neither the song nor that film is kept in this public repository.
 
 ## Rebuild
 
 ```bash
-python3 video/music.py video/out/music.wav
-node video/render.js video/out/unsolved-launch.mp4 --audio video/out/music.wav
+python3 video/music.py video/out/sound.wav --song path/to/instrumental.wav
+node video/render.js video/out/unsolved-launch-song.mp4 --audio video/out/sound.wav
 ```
 
-`node video-test.js` checks every scene at its hold times, the seek rules and the music. Needs Playwright's Chromium, ffmpeg and Python 3 with numpy.
+The instrumental must be a 44.1 kHz stereo 16-bit WAV. Without `--song` you get the touch sounds alone.
+
+`node video-test.js` checks every scene at its hold times, the seek rules, the beats and the sound. Needs Playwright's Chromium, ffmpeg and Python 3 with numpy.

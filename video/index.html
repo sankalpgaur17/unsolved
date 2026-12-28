@@ -135,15 +135,27 @@
   </head>
   <body>
     <div id="stage"></div>
+    <script src="timeline.js"></script>
     <script>
-      window.DURATION = 72; // film time: scene times in the scene files are all in film time
-      // Pacing: the film plays 1.15x slower than film time so every line stays on screen long enough to read.
-      window.PACE = 1.15;
-      window.LENGTH = window.DURATION * window.PACE; // real seconds
+      window.DURATION = TIMELINE.duration; // film time, inserts included
+      // Real seconds for a film time: straight lines between the beats the cuts are pinned to, then the closing tail.
+      const BEAT = 60 / TIMELINE.bpm;
+      const PINS = [...TIMELINE.beats.map(([f, b]) => [f, b * BEAT]), [DURATION, TIMELINE.beats.at(-1)[1] * BEAT + TIMELINE.tail]];
+      window.LENGTH = PINS.at(-1)[1];
+      const between = (x, i, o) => {
+        let k = 1;
+        while (k < PINS.length - 1 && PINS[k][i] < x) k++;
+        const a = PINS[k - 1], b = PINS[k];
+        return a[o] + ((x - a[i]) * (b[o] - a[o])) / (b[i] - a[i]);
+      };
+      window.realOf = (film) => between(film, 0, 1);
+      window.filmOf = (real) => between(real, 1, 0);
+      // Film time of a story time: later by every insert that opens at or before it.
+      window.T = (story) => TIMELINE.inserts.reduce((t, [at, len]) => t + (story >= at ? len : 0), story);
       window.ready = Promise.all([
         ...["400", "500", "600", "700"].map((w) => document.fonts.load(w + " 40px Geist")),
         // real site captures, decoded up front so a frame never renders a half-loaded image
-        ...["home-full"].map((n) => {
+        ...["home-full", "home-dark"].map((n) => {
           const im = new Image();
           im.src = "shots/" + n + ".jpg";
           return im.decode();
@@ -203,13 +215,14 @@
         }
       }
       window.seek = seek;
-      window.seekReal = (t) => seek(t / window.PACE); // render and music clocks use real seconds
+      window.seekReal = (t) => seek(filmOf(t)); // render and music clocks use real seconds
     </script>
     <script src="scenes-1.js"></script>
     <script src="scenes-2.js"></script>
     <script src="scenes-3.js"></script>
     <script src="scenes-4.js"></script>
     <script src="scenes-5.js"></script>
+    <script src="scenes-6.js"></script>
     <script>
       seek(0);
     </script>

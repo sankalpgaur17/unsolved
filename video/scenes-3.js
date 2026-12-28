@@ -24,10 +24,10 @@ const logoMini = (s) => `<svg class="abs" style="width:${s}px;height:${s}px" vie
 
 // ---- aura: two slow, soft colour blooms behind the product scenes so the light background has depth
 scene(
-  "aura", 15, 62.1,
+  "aura", 15, T(62.1),
   (u, t) => {
-    t = clamp(t, 15, 62.1); // off-stage state must not depend on seek history
-    const a = $("#au-a"), b = $("#au-b"), k = step(t, 15, 16.5) * (1 - step(t, 61.2, 62.1));
+    t = clamp(t, 15, T(62.1)); // off-stage state must not depend on seek history
+    const a = $("#au-a"), b = $("#au-b"), k = step(t, 15, 16.5) * (1 - step(t, T(62.1) - 0.9, T(62.1)));
     a.style.opacity = 0.55 * k; b.style.opacity = 0.5 * k;
     a.style.transform = `translate(${Math.sin(t * 0.35) * 90}px, ${Math.cos(t * 0.3) * 70}px)`;
     b.style.transform = `translate(${Math.cos(t * 0.3) * 90}px, ${Math.sin(t * 0.4) * 70}px)`;
@@ -61,9 +61,19 @@ scene(
   </div>`,
 );
 
+// ---- dark mode, stage side: a dark disc grows out of the theme button under everything (times in scenes-6.js)
+const NIGHT = { on: 44.4, off: 48.0, end: 50.4, x: 758, y: 225 }; // film time of the two clicks, and the button on the stage
+const nightR = (t) => 1250 * (step(t, NIGHT.on, NIGHT.on + 0.75, ease.inOut) - step(t, NIGHT.off, NIGHT.off + 0.75, ease.inOut));
+const nightClip = (t, dx = 0, dy = 0) => `circle(${nightR(t)}px at ${NIGHT.x - dx}px ${NIGHT.y - dy}px)`;
+scene(
+  "night", 42, NIGHT.end + 0.45,
+  (u, t) => { $("#nt-bg").style.clipPath = nightClip(t); },
+  `<div id="nt-bg" class="abs" style="inset:0;background:radial-gradient(circle at 18% 12%,#1a2b40 0%,rgba(26,43,64,0) 45%),radial-gradient(circle at 85% 92%,#33240f 0%,rgba(51,36,15,0) 42%),#0b0f14;clip-path:circle(0px at 50% 50%)"></div>`,
+);
+
 // ---- one continuous frame: a single browser window enters at 15 s, steps back behind the feature beats, then becomes the
-// repository browser (36.4-42 s). It shows one real capture of the live site throughout.
-const FR_END = 42.0 + 0.45;
+// repository browser (36.4-42 s), then the page whose theme is switched (42-50.4 s). It shows real captures of the site.
+const FR_END = NIGHT.end + 0.45;
 scene(
   "frame", 15, FR_END,
   (u, t) => {
@@ -71,7 +81,7 @@ scene(
     const l = lerp(110, 30, pose), tp = lerp(200, 160, pose), w = lerp(860, 1020, pose), h = lerp(350, 740, pose);
     const win = $("#fr-win");
     win.style.left = l + "px"; win.style.top = tp + "px"; win.style.width = w + "px"; win.style.height = h + "px";
-    const out = step(t, 42.0, 42.45, ease.inOut);
+    const out = step(t, NIGHT.end, FR_END, ease.inOut);
     win.style.opacity = step(t, 15.1, 15.5) * (1 - out);
     const tilt = step(t, 15.1, 18.0, ease.out), push = 1 + 0.04 * step(t, 20.5, 36.0) * (1 - step(t, 36.0, 36.8, ease.inOut));
     win.style.transform = `perspective(1500px) rotateX(${lerp(16, 0, tilt)}deg) rotateY(${lerp(-18, 0, tilt)}deg) translateY(${lerp(140, 0, enter) - 110 * out}px) scale(${lerp(1, 0.94, out) * push})`;
@@ -82,13 +92,18 @@ scene(
     const cam = t >= 36.4 ? camAt(REPO_KF, t - 36.4) : [0.85, 0, 0];
     const k = (w / 1020) * cam[0];
     const drift = t < 36.4 ? -30 * clamp((t - 15) / 5) * (1 - pose) : 0;
-    $("#fr-img").style.transform = `translate(${cam[1]}px, ${cam[2] + drift}px) scale(${k})`;
+    for (const im of [$("#fr-img"), $("#fr-dark")]) im.style.transform = `translate(${cam[1]}px, ${cam[2] + drift}px) scale(${k})`;
+    // the theme switch: the dark page is revealed by the same disc as the stage; its header stays put like the real one
+    $("#fr-night").style.clipPath = nightClip(t, l, tp);
+    win.style.borderColor = lerpColor("#dfe3e8", "#2a323d", nightR(t) / 1250);
+    const stuck = t >= 43.7 ? 1 : 0;
+    for (const h of [$("#fr-head"), $("#fr-dhead")]) h.style.opacity = stuck;
     // behind the beats the page is veiled so the feature cards own the eye; the veil lifts as the repository arrives
     const veil = 0.88 * pose * (1 - step(t, 35.9, 36.8, ease.inOut));
     $("#fr-veil").style.opacity = veil;
     $("#fr-img").style.filter = veil > 0.01 ? `blur(${(veil / 0.88) * 5}px)` : "none";
   },
-  `<div id="fr-win" class="card" style="left:110px;top:200px;width:860px;height:350px;overflow:hidden;border-radius:18px;opacity:0"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:3"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="fr-img" src="shots/home-full.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-sheen" class="abs" style="left:0;top:0;width:45%;height:100%;z-index:4;background:linear-gradient(105deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 80%);opacity:0;pointer-events:none"></div><div id="fr-veil" class="abs" style="left:0;top:36px;right:0;bottom:0;background:#f5f6f8;opacity:0;z-index:2"></div></div>`,
+  `<div id="fr-win" class="card" style="left:110px;top:200px;width:860px;height:350px;overflow:hidden;border-radius:18px;opacity:0"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:3"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="fr-img" src="shots/home-full.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-head" class="abs" style="left:0;top:36px;width:1020px;height:59px;overflow:hidden;opacity:0;z-index:1"><img src="shots/home-full.jpg" style="width:1020px;display:block"></div><div id="fr-night" class="abs" style="left:0;top:0;width:1020px;height:740px;z-index:3;overflow:hidden;background:#0f1319;clip-path:circle(0px at 50% 50%)"><img id="fr-dark" src="shots/home-dark.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-dhead" class="abs" style="left:0;top:36px;width:1020px;height:59px;overflow:hidden;opacity:0"><img src="shots/home-dark.jpg" style="width:1020px;display:block"></div><div class="abs" style="left:0;top:0;right:0;height:36px;background:#171c24;border-bottom:1px solid #2a323d">${["#ff6159", "#ffbd2e", "#28c940"].map((c, i) => `<i class="abs" style="left:${14 + 20 * i}px;top:12px;width:12px;height:12px;border-radius:50%;background:${c}"></i>`).join("")}</div></div><div id="fr-sheen" class="abs" style="left:0;top:0;width:45%;height:100%;z-index:4;background:linear-gradient(105deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 80%);opacity:0;pointer-events:none"></div><div id="fr-veil" class="abs" style="left:0;top:36px;right:0;bottom:0;background:#f5f6f8;opacity:0;z-index:2"></div></div>`,
 );
 
 // ---- Scene 5: five features around one persistent problem card.

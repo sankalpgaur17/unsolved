@@ -12,12 +12,14 @@ const POSTS = [
   const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
   const page = await b.newPage({ viewport: { width: 1200, height: 760 }, deviceScaleFactor: 2 });
   page.setDefaultTimeout(8000);
-  const shot = async (name, opts = {}) => { await page.waitForTimeout(800); await page.screenshot({ path: path.join(out, name + ".jpg"), type: "jpeg", quality: 90, ...opts }); };
+  // name captures on the command line to refresh only those
+  const only = process.argv.slice(2);
+  const shot = async (name, opts = {}) => { if (only.length && !only.includes(name)) return; await page.waitForTimeout(800); await page.screenshot({ path: path.join(out, name + ".jpg"), type: "jpeg", quality: 90, ...opts }); };
   await page.goto(base + "/");
   await shot("home-out");
   await page.getByText("Post a problem", { exact: true }).filter({ visible: true }).first().click();
   await page.locator("dialog button.cat").first().click();
-  await page.waitForSelector("#sidebar:not([hidden])");
+  await page.waitForSelector("#rail-toggle:not([hidden])");
   await page.keyboard.press("Escape");
   await page.waitForSelector("dialog", { state: "hidden" });
   for (const [title, body, cat] of POSTS) {
@@ -35,7 +37,19 @@ const POSTS = [
   await page.evaluate(() => document.querySelector("#list").scrollIntoView({ block: "start" }));
   await shot("repo");
   await page.evaluate(() => scrollTo(0, 0));
+  // Unsolved is the first product in Just Shipped; the scroller is frozen so both themes line up exactly.
+  await page.addStyleTag({ content: ".marquee-track{animation:none!important}" });
+  await page.evaluate(() => {
+    const slot = document.querySelector(".marquee .slot");
+    slot.classList.remove("empty");
+    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>Unsolved</span>';
+  });
   await shot("home-full", { fullPage: true });
+  await page.locator("#theme").click();
+  await page.mouse.move(0, 400);
+  await shot("home-dark", { fullPage: true });
+  console.log(await page.evaluate(() => Object.fromEntries(["#theme", ".showcase", ".marquee .slot", "#list", ".hero"].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return [s, r && [r.x, r.y + scrollY, r.width, r.height].map(Math.round)]; }))));
+  await page.locator("#theme").click();
   await page.locator("#list article, #list > *").first().waitFor();
   // the discussion page of the pharmacy problem (real sample comments)
   await page.locator("#list h2 a", { hasText: "pharmacy" }).first().click();

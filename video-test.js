@@ -158,7 +158,7 @@ test("scene 6 close and end", async (page, at) => {
   const h1 = async (t) => { await at(t); return page.evaluate(() => document.querySelector("#stage").innerHTML); };
   assert.equal(await h1(72), await h1(71.99), "last frame is static");
 });
-test("music", async () => {
+test("sound", async (page) => {
   const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), cp = require("node:child_process");
   const out = path.join(os.tmpdir(), "unsolved-music-test.wav");
   cp.execFileSync("python3", [path.join(__dirname, "video/music.py"), out]);
@@ -167,17 +167,45 @@ test("music", async () => {
   assert.equal(buf.readUInt32LE(24), 44100, "sample rate");
   assert.equal(buf.readUInt16LE(34), 16, "16-bit");
   const dataSize = buf.readUInt32LE(40), dur = dataSize / (44100 * 4);
-  assert(Math.abs(dur - 72 * 1.15) < 0.01, "duration " + dur);
-  const pcm = new Int16Array(buf.buffer, buf.byteOffset + 44, dataSize / 2);
-  let peak = 0, el = 0, er = 0;
-  for (let i = 0; i < pcm.length; i += 2) { peak = Math.max(peak, Math.abs(pcm[i]), Math.abs(pcm[i + 1])); el += pcm[i] ** 2; er += pcm[i + 1] ** 2; }
-  assert(peak / 32768 < 0.71, "peak " + peak / 32768);
-  assert(peak / 32768 > 0.2, "not silent");
-  assert(Math.abs(10 * Math.log10(el / er)) < 1.5, "L/R balance " + 10 * Math.log10(el / er));
-  // the last 0.1 s is faded out and the riser section is louder than the opening
-  const rms = (a, b) => { let e = 0; for (let i = Math.round(a * 88200); i < Math.round(b * 88200); i++) e += pcm[i] ** 2; return Math.sqrt(e / Math.round((b - a) * 88200)); };
-  assert(rms(14.4, 15.6) > rms(1.2, 2.5), "riser louder than the opening");
-  assert(rms(82.7, 82.8) < rms(37.5, 38.75) * 0.1, "faded out at the end");
+  assert(Math.abs(dur - (304 * 60) / 170 - 4.5) < 0.01, "duration " + dur);
+  const pcm = new Int16Array(buf.buffer.slice(buf.byteOffset + 44, buf.byteOffset + 44 + dataSize));
+  let peak = 0;
+  for (const v of pcm) peak = Math.max(peak, Math.abs(v));
+  assert(peak / 32768 < 0.9 && peak / 32768 > 0.2, "peak " + peak / 32768);
+  // without a song this is the touch-sound layer: the presses are heard where the film shows them
+  const rms = (a, b) => { let e = 0, n = 0; for (let i = Math.round(a * 44100) * 2; i < Math.round(b * 44100) * 2; i++, n++) e += pcm[i] ** 2; return Math.sqrt(e / n); };
+  for (const [film, what] of [[22.1, "anonymous toggle"], [23.9, "I face this too"], [44.4, "dark"], [48.0, "light"], [56.8, "member picked"], [80.45, "listing lands"]]) {
+    const r = await page.evaluate((f) => realOf(f), film);
+    assert(rms(r, r + 0.06) > 300, what + " has its press sound: " + rms(r, r + 0.06));
+  }
+  assert(rms(dur - 0.1, dur) < 50, "faded out at the end");
+});
+test("theme switch, search and Just Shipped", async (page) => {
+  const film = async (t) => { await page.evaluate((t) => seek(t), t); return flat(await page.evaluate(vis)); };
+  const disc = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#fr-night")).clipPath.slice(7)));
+  assert((await film(43.9)).includes("Light or dark. Your call."));
+  assert.equal(await disc(), 0, "light before the press");
+  await film(46.4);
+  assert((await disc()) >= 1200, "the whole stage is dark");
+  await film(49.4);
+  assert.equal(await disc(), 0, "light again");
+  // the cursor and the disc sit on the real theme button of the capture (css 857,34 at 0.85 in a window at 30,196)
+  const c = await page.evaluate(() => { seek(44.38); const r = document.querySelector("#th-cur").getBoundingClientRect(); return [r.x + 7, r.y + 5]; });
+  assert(Math.abs(c[0] - (30 + 857 * 0.85)) < 6 && Math.abs(c[1] - (196 + 34 * 0.85)) < 6, "cursor on the button " + c);
+  const one = await film(53.6);
+  for (const n of ["campus", "People", "Campus Coders", "Problems", "Plastic waste at campus canteens"]) assert(one.includes(n), "search: " + n + " in " + one);
+  const two = await film(56.6);
+  for (const n of ["People", "Sankalp Gaur", "Problems", "Sanitation complaints"]) assert(two.includes(n), "search: " + n);
+  assert(!two.includes("Campus Coders"), "old results are gone");
+  const sh = await film(83.5);
+  for (const n of ["Just Shipped", "Solved for your unsolved", "Unsolved", "The first 5 listings are free."]) assert(sh.includes(n), "shipped: " + n);
+  const un = await page.evaluate(() => { const r = document.querySelector("#sh-un").getBoundingClientRect(); return [r.x + r.width / 2, r.bottom]; });
+  assert(Math.abs(un[0] - 540) < 1.5, "the listing stops in the middle " + un);
+  assert(un[1] < (await page.evaluate(() => document.querySelector("#sh-l1").getBoundingClientRect().y)), "clear of the line below");
+});
+test("every cut lands on a beat of the song", async (page) => {
+  const beats = await page.evaluate(() => [15, 36.4, 44.4, 63.8, 90.9].map((f) => (realOf(f) * 170) / 60));
+  assert.deepEqual(beats.map((b) => +b.toFixed(6)), [48, 116, 144, 208, 304]);
 });
 test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
@@ -246,17 +274,17 @@ test("payoff, steps and the closing call", async (page, at) => {
     await page.goto(url);
     await page.evaluate(() => window.ready);
     const at = async (t) => {
-      await page.evaluate((t) => seek(t), t);
+      await page.evaluate((t) => seek(T(t)), t); // the scene checks below use story times
       return page.evaluate(vis);
     };
     // Task 1: engine.
-    assert.equal(await page.evaluate(() => DURATION), 72);
-    // pacing: the film plays 1.15x slower than film time, giving an 82.8 s real length
-    assert(Math.abs((await page.evaluate(() => LENGTH)) - 82.8) < 1e-9);
-    await page.evaluate(() => seekReal(46));
+    assert.equal(await page.evaluate(() => DURATION), 94.8);
+    assert(Math.abs((await page.evaluate(() => LENGTH)) - 111.794) < 1e-3);
+    await page.evaluate(() => seekReal((136 * 60) / 170));
     const slow = await page.evaluate(() => document.querySelector("#stage").innerHTML);
-    await page.evaluate(() => seek(40));
-    assert.equal(slow, await page.evaluate(() => document.querySelector("#stage").innerHTML), "seekReal(t) is seek(t / 1.15)");
+    await page.evaluate(() => seek(filmOf((136 * 60) / 170)));
+    assert.equal(slow, await page.evaluate(() => document.querySelector("#stage").innerHTML), "seekReal(t) is seek(filmOf(t))");
+    assert(await page.evaluate(() => [3, 21, 42, 50.4, 70, 94].every((f) => Math.abs(filmOf(realOf(f)) - f) < 1e-9)), "the clock runs both ways");
     const box = await page.evaluate(() => {
       const r = document.querySelector("#stage").getBoundingClientRect();
       return [r.width, r.height];

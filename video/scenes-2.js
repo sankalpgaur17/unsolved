@@ -47,9 +47,9 @@ scene(
   logoHtml("l-", true),
 );
 // The film ends on a question and an invitation: "What's your unsolved ?" then the "?" becomes the logo and a join call lands.
-const END0 = 65.0;
+const END0 = 65.0; // story time, like every time in the older scene files; T() turns it into film time
 scene(
-  "end", END0, DURATION,
+  "end", T(END0), DURATION,
   (u) => {
     // morph clock: the lockup fades in at 0.5-1.0 (local), the "?" becomes the logo 1.5-3.1, wordmark settled by 3.5
     logoMorph("e-", u - 0.5);
