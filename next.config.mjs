@@ -6,8 +6,8 @@ const keep = [
   { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
 ];
 export default {
-  // Put the Microsoft Clarity project ID between the quotes to turn it on (see lib/clarity.ts).
-  env: { ASSET_V: process.env.ASSET_V, CLARITY_ID: process.env.CLARITY_ID || "" },
+  // The public Microsoft Clarity project ID. Leave it empty to turn Clarity off (see lib/clarity.ts).
+  env: { ASSET_V: process.env.ASSET_V, CLARITY_ID: process.env.CLARITY_ID || "100ko7qsvan" },
   poweredByHeader: false,
   devIndicators: false,
   experimental: { cpus: 2 },
