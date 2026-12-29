@@ -23,8 +23,8 @@ const FEAT_CSS = `
 `;
 document.head.insertAdjacentHTML("beforeend", "<style>" + FEAT_CSS + "</style>");
 
-const PHARM = "Finding a nearby pharmacy that has your medicine in stock";
-const FIN = "Small shops cannot take digital payments offline";
+const PHOTOS = "Duplicate photos keep filling up my phone storage";
+const GALLERY = "Finding one photo in a gallery of thousands";
 const logoMini = (s) => `<svg class="abs" style="width:${s}px;height:${s}px" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg>`;
 
 // ---- aura: two slow, soft colour blooms behind the product scenes so the light background has depth
@@ -67,7 +67,7 @@ scene(
 );
 
 // ---- the feed capture (video/capture.js, "feed-*"): css px of a 970 px wide page, and where things sit on it
-const FEED = { w: 970, k: 1020 / 970, theme: [645.4, 34], talk: [92, 2146.8], post: 1948.2, bar: 2168.8, browse: 904.7, box: 1334, open: 398, head: 69 };
+const FEED = { w: 970, k: 1020 / 970, theme: [645.4, 34], talk: [92, 2122], post: 1948.2, bar: 2144, browse: 904.7, box: 1334, open: 398.0, head: 69 };
 const atFeed = ([x, y], ty = 0) => [30 + x * FEED.k, 196 + y * FEED.k + ty]; // css px to the stage, window at 30,160
 // a passing tap on the theme button: a disc grows out of it inside the window (film time of the two presses)
 const NIGHT = { on: 44.4, off: 48.0, end: 50.4, x: atFeed(FEED.theme)[0], y: atFeed(FEED.theme)[1] };
@@ -121,14 +121,14 @@ scene(
 
 // ---- Scene 5: five features around one persistent problem card.
 const CATS = [
-  ["Healthcare", "#e4574c"], ["Education", "#1f4e79"], ["Environment", "#1f7a55"],
-  ["Technology", "#6b5bd6"], ["Transport", "#c8741a"], ["Fintech", "#0f8a8a"],
+  ["Technology", "#6b5bd6"], ["Education", "#1f4e79"], ["Environment", "#1f7a55"],
+  ["Healthcare", "#e4574c"], ["Transport", "#c8741a"], ["Fintech", "#0f8a8a"],
 ];
 const CAPS = ["Post a problem", "Say you face it too", "Join the discussion", "Find problems fast", "Earn badges"];
 const REPLIES = [
-  ["Maya", "#d6568f", "Same in my town. I walk to three shops."],
-  ["Arjun", "#1f4e79", "I can build a live stock checker."],
-  ["Lena", "#1f7a55", "Local chemists could share a feed."],
+  ["Maya", "#d6568f", "Same here. Half my photos are copies."],
+  ["Arjun", "#1f4e79", "I can build a finder for similar shots."],
+  ["Lena", "#1f7a55", "Keep the sharpest, clear the rest."],
 ];
 // Badge art ported from public/badges.js (badgeLaurel / badgeSvg), bronze tier, First Step.
 const vbLaurel = (side, fill) => {
@@ -148,7 +148,7 @@ const SPARKS = (() => {
 })();
 const POSE = { A: { x: 0, y: 0, s: 1 }, C: { x: 0, y: -224, s: 1 }, D: { x: -25, y: 79, s: 0.33 } };
 const PH = { form: 366, post: 366, open: 846 }; // heights of the post box, the post, and the post with its discussion
-const BODY = "I tried five shops today. ", BTAGS = "#pharmacy #medicine";
+const BODY = "I have 14,000 pictures. ", BTAGS = "#photos #storage";
 const ico = (d, s = 34) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const I_TALK = '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>', I_USER = '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   I_SAVE = '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>', I_SHARE = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
@@ -174,7 +174,7 @@ scene(
     const bump = 1 + 0.025 * Math.sin(Math.PI * step(u, 2.8, 3.5, (x) => x));
     pc.style.transform = `translate(${px}px, ${py + 60 * (1 - enter)}px) scale(${ps * bump})`;
     pc.style.opacity = Math.min(step(u, 0, 0.4), 1 - step(u, 11.0, 11.5));
-    typeInto("pc-t", PHARM, Math.floor(step(u, 0.5, 1.35, (x) => x) * PHARM.length));
+    typeInto("pc-t", PHOTOS, Math.floor(step(u, 0.5, 1.35, (x) => x) * PHOTOS.length));
     $("#pc-lab").style.opacity = u < 0.52 ? 1 : 0;
     const bn = Math.floor(step(u, 1.4, 1.9, (x) => x) * (BODY.length + BTAGS.length));
     $("#pc-hint").style.opacity = bn ? 0 : 1;
@@ -246,7 +246,7 @@ scene(
     wrap.style.opacity = sp;
     wrap.style.clipPath = `circle(${lerp(1200, 0, wipe)}px at 540px 470px)`;
     $("#srch").style.transform = `translateY(${lerp(-30, 0, sp)}px)`;
-    typeInto("search-text", "healthcare", Math.floor(step(u, 10.2, 11.4, (x) => x) * 10));
+    typeInto("search-text", "technology", Math.floor(step(u, 10.2, 11.4, (x) => x) * 10));
     const f = step(u, 11.5, 11.8);
     $("#flt-1").style.background = lerpColor("#ffffff", "#1f4e79", f);
     $("#flt-1").style.color = lerpColor("#14181f", "#ffffff", f);
@@ -281,12 +281,12 @@ scene(
       <i class="ava" style="left:36px;top:36px;width:72px;height:72px;font-size:34px;background:#1f4e79">S</i>
       <i id="pc-anon" class="ava" style="left:36px;top:36px;width:72px;height:72px;background:#eef1f5;color:#5d6877">${ico(I_USER, 36)}</i>
       <div id="pc-lab" class="t muted" style="left:132px;top:36px;font-size:37px;font-weight:600;letter-spacing:-.02em">What problem are you facing?</div>
-      <div id="pc-title" class="t" style="left:132px;top:36px;width:660px;white-space:normal;font-size:37px;font-weight:600;line-height:1.24;letter-spacing:-.02em">${seg("pc-t")}</div>
+      <div id="pc-title" class="t" style="text-wrap:balance;left:132px;top:36px;width:660px;white-space:normal;font-size:37px;font-weight:600;line-height:1.24;letter-spacing:-.02em">${seg("pc-t")}</div>
       <div id="pc-hint" class="t muted" style="left:132px;top:136px;font-size:29px">Describe it. Add #tags anywhere.</div>
       <div id="pc-body" class="t" style="left:132px;top:136px;font-size:29px"><span id="pc-bw">${seg("pc-b")}</span><span style="color:var(--accent)">${seg("pc-g")}</span></div>
       <div id="pc-form" class="abs" style="left:0;top:0;width:820px;height:${PH.form}px">
         <i class="abs" style="left:36px;right:36px;top:200px;height:1px;background:var(--edge)"></i>
-        <div class="pill" style="left:36px;top:228px;width:192px;height:62px;border:2px solid var(--edge);font-size:26px;font-weight:500">Healthcare<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5d6877" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:8px"><path d="m6 9 6 6 6-6"/></svg></div>
+        <div class="pill" style="left:36px;top:228px;width:192px;height:62px;border:2px solid var(--edge);font-size:26px;font-weight:500">Technology<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5d6877" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:8px"><path d="m6 9 6 6 6-6"/></svg></div>
         <div id="tg" class="abs" style="left:248px;top:238px;width:76px;height:42px;border-radius:21px;background:#cfd6de"><i id="tg-k" class="abs" style="left:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)"></i></div>
         <div class="t" style="left:336px;top:242px;font-size:27px;font-weight:500">Post anonymously</div>
         <div id="tg-sub" class="t muted" style="left:336px;top:297px;font-size:26px;opacity:0">Your name stays hidden</div>
@@ -295,7 +295,7 @@ scene(
       <div id="pc-meta" class="abs" style="left:0;top:0;width:820px;height:${PH.post}px;opacity:0">
         <div class="t" style="left:132px;top:32px;font-size:30px;font-weight:700;letter-spacing:-.01em"><span>Anonymous</span><span class="muted" style="font-weight:400;margin-left:10px;letter-spacing:0">· Just now</span></div>
         <div id="pc-q" class="t" style="right:36px;top:32px;color:#c8741a;font-size:28px;font-weight:600;opacity:0;display:flex;align-items:center"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke-linecap="round" style="margin-right:8px"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a" stroke="none"/></svg><span>unsolved</span></div>
-        <div class="t" style="left:132px;top:226px;font-size:28px;color:var(--accent);word-spacing:10px">#Healthcare #pharmacy #medicine</div>
+        <div class="t" style="left:132px;top:226px;font-size:28px;color:var(--accent);word-spacing:10px">#Technology #photos #storage</div>
         <div id="pc-talk" class="t" style="left:132px;top:288px;height:60px;display:flex;align-items:center;font-size:30px;font-weight:600;color:#5d6877">${ico(I_TALK, 36)}<span id="pc-tn" style="margin-left:12px"></span></div>
         ${[0, 1, 2].map((i) => `<i id="pc-r${i}" class="abs" style="left:240px;top:286px;width:304px;height:64px;border-radius:32px;border:3px solid #1f4e79;opacity:0"></i>`).join("")}
         <div id="pc-btn" class="pill" style="left:240px;top:286px;width:304px;height:64px;background:#fff;font-size:30px;font-weight:600"><span id="pc-hand" style="display:flex;margin-right:12px;transform-origin:60% 90%">${ico(I_HAND, 36)}</span><span><span>I face this · </span><span id="pc-count" style="min-width:52px;text-align:left">3</span></span></div>

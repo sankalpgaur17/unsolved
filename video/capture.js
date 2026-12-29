@@ -1,13 +1,8 @@
 // Captures real screens of the site (demo mode, sample members) for the launch film.
-// Usage: PORT=3001 DEMO_MODE=1 DB=:memory: SMTP_URL= node server.js &  then  node video/capture.js
+// Usage: PORT=3001 DEMO_MODE=1 DB=film.db SMTP_URL= node server.js &  then  node video/sample-problems.js film.db  and  node video/capture.js
 const { chromium } = require("playwright"),
   path = require("node:path");
 const base = "http://127.0.0.1:3001", out = path.join(__dirname, "shots");
-const POSTS = [
-  ["Small shops cannot take digital payments offline", "Many small shops lose sales because customers cannot pay when the network is down. A simple offline-first way to take digital payments would help them.", "Finance"],
-  ["Hostel Wi-Fi drops during exams", "Online exams and submissions fail when the hostel network drops. Students need a reliable fallback. #hostel #exams", "Technology"],
-  ["Students cannot find real project briefs", "Final-year students pick toy projects because there is no place to find real problems worth building for.", "Education"],
-];
 (async () => {
   const b = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
   const page = await b.newPage({ viewport: { width: 1200, height: 760 }, deviceScaleFactor: 2 });
@@ -22,14 +17,6 @@ const POSTS = [
   await page.waitForSelector("#rail-toggle:not([hidden])");
   await page.keyboard.press("Escape");
   await page.waitForSelector("dialog", { state: "hidden" });
-  for (const [title, body, cat] of POSTS) {
-    await page.fill("#composer [name=title]", title);
-    await page.fill("#composer [name=body]", body);
-    await page.selectOption("#composer [name=category]", cat);
-    await page.getByRole("button", { name: "Post problem" }).click();
-    await page.locator("#list h2", { hasText: title }).waitFor();
-    if (await page.locator("dialog[open]").count()) await page.keyboard.press("Escape");
-  }
   await page.goto(base + "/");
   await page.waitForSelector("#list h2 a");
   await shot("home-in");
@@ -62,7 +49,7 @@ const POSTS = [
     slot.classList.remove("empty");
     slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>unsolved</span>';
   });
-  const talk = feed.locator("#list .fp", { hasText: "Finding a nearby pharmacy" });
+  const talk = feed.locator("#list .fp", { hasText: "Duplicate photos" });
   const box = (el) => el.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map((v) => +v.toFixed(2)); });
   const snap = async (name) => { await feed.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); }); await feed.mouse.move(0, 700); await feed.waitForTimeout(500); await feed.screenshot({ path: path.join(out, name + ".jpg"), type: "jpeg", quality: 92, fullPage: true, clip: { x: 0, y: 0, width: 970, height: 3200 } }); };
   const geo = {};
@@ -81,8 +68,8 @@ const POSTS = [
     await talk.locator(".talk").click();
   }
   console.log("feed", JSON.stringify(geo));
-  // the discussion page of the pharmacy problem (real sample comments)
-  await page.goto(base + (await page.locator("#list h2 a", { hasText: "pharmacy" }).first().getAttribute("href")));
+  // the discussion page of the duplicate photos problem (real sample comments)
+  await page.goto(base + (await page.locator("#list h2 a", { hasText: "Duplicate photos" }).first().getAttribute("href")));
   await shot("problem");
   await page.goto(base + "/profile");
   await shot("profile");

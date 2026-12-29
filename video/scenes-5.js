@@ -128,7 +128,7 @@ scene(
 const SOLVERS = [
   ["Maya", "#d6568f", "I can help with this."],
   ["Arjun", "#1f4e79", "I will build a prototype."],
-  ["Lena", "#1f7a55", "I know a payments network."],
+  ["Lena", "#1f7a55", "I know image search well."],
 ];
 scene(
   "connect", T(48.2), T(55.0 + OV),
@@ -258,7 +258,7 @@ scene(
     <div id="fc-tag" class="t" style="left:32px;top:128px;font-size:29px;color:var(--accent)"></div>
     <div id="fc-face" class="t muted" style="right:32px;top:128px;font-size:29px;font-weight:600;display:flex;align-items:center">${ico(I_HAND, 32)}<span style="margin-left:10px"><span>I face this · </span><span id="fc-n"></span></span></div>
     <div id="sv-pill" class="pill" style="right:32px;top:22px;height:54px;padding:0;color:#c8741a;font-size:30px;opacity:0"><i id="sv-rip" class="abs" style="left:17px;top:27px;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#1f7a55;opacity:0"></i><span class="abs" style="left:0;top:10px;width:34px;height:34px"><svg id="sv-open" class="abs" style="left:0;top:0;width:34px;height:34px" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg><svg id="sv-check" class="abs" style="left:0;top:0;width:34px;height:34px;opacity:0" viewBox="0 0 40 40" fill="none" stroke="#1f7a55" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle id="sv-ring" cx="20" cy="20" r="15"/><path d="M12.5 20.5l5.5 5.5 10-11.5"/></svg></span><span id="sv-status" style="position:relative;margin-left:42px">unsolved</span></div>
-    <div id="fc-title" style="position:absolute;left:32px;top:80px;white-space:normal;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em"></div>
+    <div id="fc-title" style="text-wrap:balance;position:absolute;left:32px;top:80px;white-space:normal;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em"></div>
     <div id="fc-meta" class="t" style="left:32px;top:32px;font-size:29px;font-weight:700;opacity:0"><span>Sankalp Gaur</span><span class="muted" style="font-weight:400;margin-left:10px">· 2h ago</span></div>
   </div>`,
 );

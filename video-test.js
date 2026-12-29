@@ -107,22 +107,22 @@ test("scenes 4-5 site and features", async (page, at) => {
   cs.forEach((c, i) => { assert(c.o > 0.95); inStage(c, "chip " + i); });
   for (let i = 0; i < 2; i++) assert(cs[i].b <= cs[i + 1].y, "chips do not overlap");
   assert(flat(await at(22.5)).includes("Post a problem"));
-  assert(flat(await at(22.5)).includes("Finding a nearby pharmacy that has your medicine in stock"), "title fully typed");
+  assert(flat(await at(22.5)).includes("Duplicate photos keep filling up my phone storage"), "title fully typed");
   await at(25.8);
   assert.equal(await page.evaluate(() => document.querySelector("#pc-count").textContent), "248");
   await at(24.5);
   const mid = +(await page.evaluate(() => document.querySelector("#pc-count").textContent));
   assert(mid > 3 && mid < 248, "mid-count " + mid);
   // the post box takes a title, a description and #tags, and turns into a post without old-style pills
-  assert(flat(await at(22.0)).includes("#pharmacy"), "tags are typed in the description");
+  assert(flat(await at(22.0)).includes("#photos"), "tags are typed in the description");
   const posted = flat(await at(25.8));
-  for (const n of ["Anonymous", "unsolved", "#Healthcare", "#pharmacy", "I face this"]) assert(posted.includes(n), "post: " + n + " in " + posted);
+  for (const n of ["Anonymous", "unsolved", "#Technology", "#photos", "I face this"]) assert(posted.includes(n), "post: " + n + " in " + posted);
   const r = flat(await at(28.8));
   for (const n of ["Maya", "Arjun", "Lena", "Add to the discussion"]) assert(r.includes(n), n + " in the discussion");
   assert(await page.evaluate(() => { const c = document.querySelector("#pc").getBoundingClientRect(); return [...document.querySelectorAll("#pc .cmt, #pc-box")].every((e) => { const r = e.getBoundingClientRect(); return r.x >= c.x && r.right <= c.right && r.bottom <= c.bottom; }); }), "the discussion is inside the post");
   const g = flat(await at(31.8));
   for (const n of ["Healthcare", "Education", "Environment", "Technology", "Transport", "Fintech"]) assert(g.includes(n), n + " category");
-  assert.equal(await page.evaluate(() => document.querySelector("#search-text").textContent), "healthcare");
+  assert.equal(await page.evaluate(() => document.querySelector("#search-text").textContent), "technology");
   const bd = flat(await at(35.5));
   assert(bd.includes("PROBLEMS") && bd.includes("First Step"), "badge: " + bd);
   assert.equal(await page.evaluate(() => document.querySelector("#vb-num").textContent), "1");
@@ -216,12 +216,12 @@ test("browsing with a quick theme tap, search and Just Shipped", async (page) =>
     assert(Math.abs(c[0] - (30 + 645.4 * k)) < 6 && Math.abs(c[1] - (196 + 34 * k)) < 6, "cursor on the theme button " + c);
   }
   const talk = await tip(45.98), post = await page.evaluate(() => { const r = document.querySelector("#fr-dfeed").getBoundingClientRect(); return r.y; });
-  assert(Math.abs(talk[0] - (30 + 92 * k)) < 8 && Math.abs(talk[1] - (post + 2146.8 * k)) < 8, "cursor on the discussion button " + talk);
+  assert(Math.abs(talk[0] - (30 + 92 * k)) < 8 && Math.abs(talk[1] - (post + 2122 * k)) < 8, "cursor on the discussion button " + talk);
   const one = await film(53.6);
-  for (const n of ["campus", "People", "Campus Coders", "Problems", "Plastic waste at campus canteens"]) assert(one.includes(n), "search: " + n + " in " + one);
+  for (const n of ["photos", "People", "Campus Photos", "Problems", "Duplicate photos fill up phone storage"]) assert(one.includes(n), "search: " + n + " in " + one);
   const two = await film(56.6);
-  for (const n of ["People", "Sankalp Gaur", "Problems", "Sanitation complaints"]) assert(two.includes(n), "search: " + n);
-  assert(!two.includes("Campus Coders"), "old results are gone");
+  for (const n of ["People", "Sankalp Gaur", "Problems", "Thousands of screenshots"]) assert(two.includes(n), "search: " + n);
+  assert(!two.includes("Campus Photos"), "old results are gone");
   const sh = await film(83.5);
   for (const n of ["Just Shipped", "Solved for your unsolved", "unsolved", "The first 5 listings are free."]) assert(sh.includes(n), "shipped: " + n);
   const un = await page.evaluate(() => { const r = document.querySelector("#sh-un").getBoundingClientRect(); return [r.x + r.width / 2, r.bottom]; });

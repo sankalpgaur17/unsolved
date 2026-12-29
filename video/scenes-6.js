@@ -2,12 +2,12 @@
 
 // ---- one search for people and problems, drawn like the site's own pop-up
 const SEARCHES = [
-  { q: "campus", type: [0.9, 1.7], show: 1.9, out: 3.9,
-    people: [["C", "#6b5bd6", "Campus Coders", "@campuscoders"]],
-    problems: [["Plastic waste at campus canteens", "Environment"], ["Campus bus timings change with no notice", "Transportation"]] },
+  { q: "photos", type: [0.9, 1.7], show: 1.9, out: 3.9,
+    people: [["C", "#6b5bd6", "Campus Photos", "@campusphotos"]],
+    problems: [["Duplicate photos fill up phone storage", "Technology"], ["Old family photos are fading in albums", "Everyday Life"]] },
   { q: "san", type: [4.3, 4.65], show: 4.8, out: 99,
     people: [["S", "#1f4e79", "Sankalp Gaur", "@sankalp"]],
-    problems: [["Sanitation complaints in hostels go unanswered", "Healthcare"], ["Sand mining damages village roads", "Environment"]] },
+    problems: [["Thousands of screenshots, none easy to find", "Everyday Life"], ["Sandals and shoes never fit when bought online", "Everyday Life"]] },
 ];
 const PICK = 6.4; // the press on the member, which opens the profile scene
 scene(
