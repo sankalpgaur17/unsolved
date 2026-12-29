@@ -4,7 +4,8 @@ const LOGO = { size: 300, left: 390, top: 230 }; // final mark box on the stage
 const dotAt = (x, y, r) => ({ x, y, r });
 // The morph is shared by the reveal (scene 3) and the closing beat. `p` prefixes element ids,
 // `uu` is the scene-3 clock: morph 1.0-2.6, wordmark settles by 3.0.
-const logoHtml = (p, iris) => `<div id="${p}word" class="big" style="top:400px;font-size:150px;font-weight:600">onsolved</div>
+const U_W = 0.56, O_W = 0.567; // letter widths in em
+const logoHtml = (p, iris, first = "o") => `<div id="${p}word" class="big" style="top:400px;font-size:150px;font-weight:600">${first === "u" ? `<span id="${p}first" style="display:inline-block;text-align:center">u</span>` : "o"}nsolved</div>
    <svg id="${p}mark" class="abs" style="width:160px;height:160px;left:780px;top:398px;transform-origin:50% 50%" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
      <path id="${p}hook" d="${Q_HOOK}" stroke="#1f4e79" stroke-width="4.5" pathLength="100" stroke-dasharray="100"/>
      <path id="${p}ring" d="${RING}" stroke="#1f4e79" stroke-width="4.5"/>
@@ -33,6 +34,15 @@ function logoMorph(p, uu) {
   const w = step(uu, 1.0, 3.0, ease.inOut), word = $("#" + p + "word");
   word.style.transform = `translate(${lerp(-100, 0, w)}px, ${lerp(0, 235, w)}px) scale(${lerp(1, 0.72, w)})`;
   word.style.opacity = step(uu, 0, 0.5);
+  // In the closing beat the "u" rolls out and an "o" rolls in while the ring closes: unsolved becomes onsolved.
+  const first = $("#" + p + "first");
+  if (first) {
+    const out = step(uu, 1.5, 1.85, ease.inOut), into = step(uu, 1.85, 2.3, ease.out), turned = uu >= 1.85;
+    first.textContent = turned ? "o" : "u";
+    first.style.width = lerp(U_W, O_W, step(uu, 1.5, 2.3, ease.inOut)) + "em";
+    first.style.opacity = turned ? into : 1 - out;
+    first.style.transform = `translateY(${turned ? lerp(0.55, 0, into) : -0.55 * out}em)`;
+  }
   mark.style.opacity = step(uu, 0, 0.5);
   mark.style.transform = `scale(${lerp(0.94, 1, step(uu, 0, 0.5))})`;
 }
@@ -46,7 +56,7 @@ scene(
   },
   logoHtml("l-", true),
 );
-// The film ends on a question and an invitation: "What's your onsolved ?" then the "?" becomes the logo, the hook and a join call land.
+// The film ends on a question and an invitation: "What's your unsolved ?" then the "?" becomes the logo, the "u" an "o", and the hook and a join call land.
 const END0 = 65.0; // story time, like every time in the older scene files; T() turns it into film time
 scene(
   "end", T(END0), DURATION,
@@ -68,7 +78,7 @@ scene(
     pill.style.transform = `translateY(${lerp(40, 0, j)}px) scale(${lerp(0.9, 1, j)})`;
     pill.style.boxShadow = `0 ${10 + 6 * Math.sin(Math.min(u, 6) * 2.4)}px ${30 + 12 * Math.sin(Math.min(u, 6) * 2.4)}px rgba(31, 78, 121, 0.28)`;
   },
-  `<div id="e-all" class="abs" style="inset:0">` + logoHtml("e-", false) +
+  `<div id="e-all" class="abs" style="inset:0">` + logoHtml("e-", false, "u") +
     `<div id="e-ask" class="big" style="top:250px;font-size:76px;font-weight:600;opacity:0">What's your</div>
    <div id="e-h0" class="big" style="top:838px;font-size:56px;font-weight:600;letter-spacing:-.03em;opacity:0">Post your unsolved <span style="color:var(--accent)">onsolved.</span></div>
    <div id="e-h1" class="big" style="top:908px;font-size:56px;font-weight:600;letter-spacing:-.03em;opacity:0">Find a solved <span style="color:var(--accent)">onsolved.</span></div>

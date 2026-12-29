@@ -164,7 +164,7 @@ test("scene 6 close and end", async (page, at) => {
   const mark = await page.evaluate(() => { const r = document.querySelector("#e-mark").getBoundingClientRect(); const w = document.querySelector("#e-word").getBoundingClientRect(); return [r.bottom, w.y, w.bottom]; });
   assert(pill[1] >= mark[2] - 1, "join pill sits below the wordmark " + pill + " " + mark);
   await at(66.2);
-  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "onsolved", "onsolved ? still on screen before the morph ends");
+  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "unsolved", "unsolved ? still on screen before the morph ends");
   const h1 = async (t) => { await at(t); return page.evaluate(() => document.querySelector("#stage").innerHTML); };
   assert.equal(await h1(72), await h1(71.99), "last frame is static");
 });
@@ -228,7 +228,7 @@ test("browsing with a quick theme tap, search and Just Shipped", async (page) =>
   for (const n of ["People", "Sankalp Gaur", "Problems", "Thousands of screenshots"]) assert(two.includes(n), "search: " + n);
   assert(!two.includes("Campus Photos"), "old results are gone");
   const sh = await film(83.5);
-  for (const n of ["Just Shipped", "Solved for your onsolved", "onsolved", "Built something that solves a problem?"]) assert(sh.includes(n), "shipped: " + n);
+  for (const n of ["Just Shipped", "Solved for your unsolved", "onsolved", "Built something that solves a problem?"]) assert(sh.includes(n), "shipped: " + n);
   assert(!/free/i.test(sh), "the temporary offer is not in the film");
   const un = await page.evaluate(() => { const r = document.querySelector("#sh-un").getBoundingClientRect(); return [r.x + r.width / 2, r.bottom]; });
   assert(Math.abs(un[0] - 540) < 1.5, "the listing stops in the middle " + un);
