@@ -698,6 +698,89 @@ async function signIn(page) {
       ),
       "the poster is notified",
     );
+    // Notifications arrive while the page is open, and the bell keeps them.
+    const as = async (index, options) => {
+      const q = await (await b.newContext(options)).newPage();
+      q.setDefaultTimeout(6000);
+      await q.goto(base + "/");
+      await q.waitForSelector("#list .fp-bar");
+      await q.evaluate((i) => enter({ index: i }), index);
+      await q.waitForSelector("#sidebar", { state: "attached" });
+      return q;
+    };
+    const owner = await as(3),
+      fan = await as(4);
+    await owner.evaluate(() =>
+      api({ op: "post", title: "Notify check", body: "Body", category: "Technology" }),
+    );
+    await fan.evaluate(async () => {
+      await api({});
+      const p = d.posts.find((x) => x.title === "Notify check");
+      await api({ op: "member", id: 3, action: "follow" });
+      await api({ op: "react", id: p.id, kind: "face" });
+      await api({ op: "react", id: p.id, kind: "interest" });
+    });
+    await owner.evaluate(() => checkNotices());
+    await owner.waitForSelector(".note-pop");
+    const pops = await owner.innerText("#note-tray");
+    for (const t of ["Sarah Lee started following you", "Sarah Lee faces this too", "Sarah Lee wants to solve your problem", "Notify check"])
+      assert(pops.includes(t), "pop-up: " + t);
+    assert.match(await owner.innerText("#account .bell"), /•/);
+    await owner.evaluate(() => checkNotices());
+    assert.equal(await owner.locator(".note-pop").count(), 3, "each one pops up once");
+    await owner.locator(".note-go", { hasText: "started following" }).click();
+    await owner.waitForURL(/\/members\/sarahlee$/);
+    await owner.waitForSelector(".profile-head");
+    assert.equal(await owner.locator(".note-pop").count(), 0, "not repeated on the next page");
+    await fan.evaluate(() => {
+      const p = d.posts.find((x) => x.title === "Notify check");
+      return api({ op: "comment", id: p.id, text: "Fresh comment" });
+    });
+    await owner.goto(base + "/");
+    await owner.locator(".note-go", { hasText: "commented on your problem" }).click();
+    await owner.waitForFunction(() => document.querySelector("dialog[open]")?.textContent.includes("Fresh comment"));
+    await owner.evaluate(async () => {
+      const p = d.posts.find((x) => x.title === "Notify check");
+      await api({ op: "comment", id: p.id, text: "Reply", parent: p.comments[0].id });
+    });
+    await owner.keyboard.press("Escape");
+    await fan.evaluate(() => checkNotices());
+    assert.match(await fan.innerText("#note-tray"), /Daniel Park replied to your comment/);
+    await owner.locator("#account .bell").click();
+    await owner.waitForSelector("dialog .note");
+    assert.equal(await owner.locator("dialog .note").count(), 4);
+    await owner.waitForFunction(() => !document.querySelector("#account .bell").textContent.includes("•"));
+    await owner.keyboard.press("Escape");
+    // Pop-ups can be switched off; the bell still shows the dot.
+    await owner.evaluate(() => localStorage.setItem("account:" + d.me, '{"popups":false}'));
+    await fan.evaluate(() => {
+      const p = d.posts.find((x) => x.title === "Notify check");
+      return api({ op: "solve", id: p.id });
+    });
+    await owner.evaluate(() => checkNotices());
+    assert.equal(await owner.locator(".note-pop").count(), 0);
+    assert.match(await owner.innerText("#account .bell"), /•/);
+    // Social icons: the owner sees both, everyone else only what is visible to them.
+    await owner.evaluate(() =>
+      api({ op: "profile", name: d.self.name, handle: d.self.handle, X: "danpark", Xlevel: 0, LinkedIn: "daniel-park", LinkedInlevel: 1 }),
+    );
+    await owner.goto(base + "/profile");
+    await owner.waitForSelector(".name-row .soc");
+    assert.deepEqual(
+      await owner.locator(".name-row .soc").evaluateAll((l) => l.map((x) => [x.href, x.classList.contains("off"), x.target])),
+      [
+        ["https://www.linkedin.com/in/daniel-park", false, "_blank"],
+        ["https://x.com/danpark", true, "_blank"],
+      ],
+    );
+    await fan.goto(base + "/members/danielpark");
+    await fan.waitForSelector(".name-row .soc");
+    assert.deepEqual(
+      await fan.locator(".soc").evaluateAll((l) => l.map((x) => x.href)),
+      ["https://www.linkedin.com/in/daniel-park"],
+      "a hidden link is never shown to others",
+    );
+    assert(!(await fan.evaluate(() => JSON.stringify(d))).includes("danpark"), "nor sent to them");
     // Problems a tool could solve lead the default list and the featured cards.
     await page.goto(base + "/");
     await page.waitForSelector("#list .fp-bar");

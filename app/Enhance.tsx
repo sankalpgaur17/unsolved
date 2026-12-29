@@ -6,6 +6,7 @@ export default function Enhance() {
     if (document.querySelector("[data-community-script]")) return;
     for (const src of [
       "/icons.js",
+      "/notify.js",
       "/app.js",
       "/account.js",
       "/pages.js",

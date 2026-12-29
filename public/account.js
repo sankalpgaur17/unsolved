@@ -200,6 +200,11 @@ function settings() {
         pref.indicator !== false,
       ) +
       check(
+        "popups",
+        "Show a pop-up when something new arrives",
+        pref.popups !== false,
+      ) +
+      check(
         "autoRead",
         "Mark all as read when opening notifications",
         pref.autoRead !== false,
@@ -212,6 +217,7 @@ function settings() {
         JSON.stringify({
           stopSlides: !!a.stopSlides,
           indicator: !!a.indicator,
+          popups: !!a.popups,
           autoRead: !!a.autoRead,
         }),
       );

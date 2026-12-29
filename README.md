@@ -46,6 +46,10 @@ After the community setup, run account.sql once in Supabase SQL Editor. It adds 
 
 Appearance is per browser. Carousel and in-app notification preferences are stored per user in that browser. Profile photos are cropped to a square and compressed to a 160-pixel JPEG before upload.
 
+## Notifications
+
+After solutions.sql, run notifications.sql once in Supabase SQL Editor. Database triggers then add a notification when someone follows a member, faces, wants to solve or solved their problem, comments on it or replies to them. Open pages check for new ones every 30 seconds while visible and show a pop-up; the bell keeps the list. An anonymous author is never named.
+
 ## Account pages
 
 Signed-in areas are real pages instead of pop-ups: `/profile`, `/my-problems`, `/discussions`, `/badges`, `/settings`, `/following`, `/followers` and `/members/{handle}`. They are `noindex`, are not in the sitemap, and are drawn in the browser by `public/pages.js` after the account data loads; signed-out visitors see a sign-in prompt and return to the same page. Followers and following lists are visible only to their owner; other members' pages show photo, bio and problems without counts.

@@ -226,27 +226,47 @@ views.discussions = (body) => {
 function moreThreads(limit) {
   showMore("discussions", limit);
 }
+const socialIcons = {
+  LinkedIn:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0a66c2"/><g fill="#fff"><circle cx="6.6" cy="6.5" r="1.75"/><path d="M5.1 9.6h3v9.3h-3zM9.9 9.6h2.9v1.3c.5-.9 1.6-1.6 3-1.6 3 0 3.6 2 3.6 4.5v5.1h-3v-4.5c0-1.1 0-2.5-1.6-2.5s-1.9 1.2-1.9 2.4v4.6h-3z"/></g></svg>',
+  X: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#000"/><path transform="translate(5.1 5.1) scale(.575)" fill="#fff" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+};
+// Icons beside the name. Members see their own hidden links too, marked so it is clear nobody else does.
 function socialLinks(x) {
-  return Object.entries(x.contacts || {})
-    .filter(([k]) => ["X", "LinkedIn"].includes(k))
-    .map(([k, c]) =>
-      c.value
-        ? `<a class="outline" href="${"https://" + (k === "X" ? "x.com/" : "www.linkedin.com/in/") + encodeURIComponent(c.value)}" target="_blank" rel="noopener noreferrer">${esc(k + " · " + c.value)}</a>`
-        : "",
-    )
+  const own = x.i === undefined || x.i === d.me;
+  return Object.keys(socialIcons)
+    .filter((k) => x.contacts?.[k]?.value)
+    .map((k) => {
+      const c = x.contacts[k],
+        off = own && !c.level,
+        label = k + (off ? " (hidden, only you can see this)" : "");
+      return `<a class="soc${off ? " off" : ""}" href="${"https://" + (k === "X" ? "x.com/" : "www.linkedin.com/in/") + encodeURIComponent(c.value)}" target="_blank" rel="noopener noreferrer" title="${label}" aria-label="${label}">${socialIcons[k]}${off ? icon("eye-off") : ""}</a>`;
+    })
     .join("");
+}
+function hiddenNote(x) {
+  if (x.i !== undefined && x.i !== d.me) return "";
+  const off = Object.keys(socialIcons).filter(
+    (k) => x.contacts?.[k]?.value && !x.contacts[k].level,
+  );
+  return off.length
+    ? `<span class="soc-note">${icon("eye-off")}Only you can see ${off.join(" and ")}</span>`
+    : "";
 }
 function profileHeader(x, extra) {
   return (
     '<header class="profile-head">' +
     avatar(x) +
-    "<div><h1>" +
+    '<div><div class="name-row"><h1>' +
     esc(x.name) +
-    '</h1><p class="muted">@' +
+    "</h1>" +
+    socialLinks(x) +
+    '</div><p class="muted">@' +
     esc(x.handle) +
     (x.profession ? " · " + esc(x.profession) : "") +
     "</p>" +
     (x.bio ? "<p>" + esc(x.bio) + "</p>" : "") +
+    hiddenNote(x) +
     (extra || "") +
     "</div></header>"
   );
@@ -300,7 +320,7 @@ views.member = async (body, data) => {
   body.innerHTML =
     profileHeader(
       x,
-      networkButtons(x) + socialLinks(x) + badgeChips(x.badges || []),
+      networkButtons(x) + badgeChips(x.badges || []),
     ) +
     "<h2>Problems</h2>" +
     timeline(

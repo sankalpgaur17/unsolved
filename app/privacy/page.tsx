@@ -58,6 +58,12 @@ export default function Privacy() {
               members or hidden.
             </p>
             <p>
+              When you follow someone, comment, reply, or say you face, want to
+              solve or solved a problem, that member gets a notification with
+              your name. If you posted a problem anonymously, your replies on it
+              never name you.
+            </p>
+            <p>
               Anonymous posts hide your name from other members, but they are
               still linked to your account in our database. The site owner can
               access that data to run the service, handle abuse or meet a legal

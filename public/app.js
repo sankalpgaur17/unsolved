@@ -448,19 +448,10 @@ function draw() {
   drawRail();
   if (typeof renderAccountPage === "function") renderAccountPage();
   if (typeof checkBadges === "function") checkBadges();
+  showNotices();
   $("#account").innerHTML =
     btn("search", "", "openSearch()", "", "Search") +
-    btn(
-      "bell",
-      d.self &&
-        preferences().indicator !== false &&
-        d.self.notes.some((n) => n.unread)
-        ? "•"
-        : "",
-      "gate(notes)",
-      "",
-      "Notifications",
-    ) +
+    bellButton() +
     (d.self ? "" : btn("", "Sign in", "login()", "outline"));
   document.querySelectorAll("[data-post]").forEach((b) => (b.disabled = false));
   $("#feedback").disabled = false;
@@ -1080,32 +1071,6 @@ function openSearch(start = "") {
   };
   run();
   input.focus();
-}
-function notes() {
-  const unread = !d.demo && d.self.notes.some((n) => n.unread);
-  const manual = preferences().autoRead === false;
-  if (unread && !manual) api({ op: "read" });
-  modal(
-    "Notifications",
-    (unread && manual
-      ? btn(
-          "check-check",
-          "Mark all as read",
-          "api({op:'read'}).then(notes)",
-          "outline",
-        )
-      : "") +
-      d.self.notes
-        .map((n) =>
-          btn(
-            "bell",
-            esc(n.text + (n.title ? " · " + n.title : "")),
-            !n.id ? "dashboard()" : `detail('${n.id}')`,
-            "cat",
-          ),
-        )
-        .join("") || "<p>You’re all caught up.</p>",
-  );
 }
 function links(l) {
   return (

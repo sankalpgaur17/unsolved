@@ -147,9 +147,12 @@ const authenticate = require("./auth");
 function check(v) {
   if (!v) throw Error("Check the fields or sign in again.");
 }
-function notify(s, to, p, text) {
-  const u = s.users[to];
-  u.notes.unshift({ id: p.id, text, title: p.title });
+function notify(s, to, p, type, by, words) {
+  const { name, handle } = s.users[by],
+    text = (p?.anon && p.author === by ? "The person who posted this" : name) + " " + words,
+    notes = s.users[to].notes;
+  if (!type.includes("comment") && notes.some((n) => n.id === p?.id && n.text === text)) return;
+  notes.unshift({ nid: id(), id: p?.id, type, text, title: p?.title, handle: p?.anon && p.author === by ? undefined : handle, unread: true, time: Date.now() });
 }
 module.exports = async function demoApi(req, res) {
   try {
@@ -217,6 +220,7 @@ module.exports = async function demoApi(req, res) {
           .filter((x) => (x.name + " " + x.handle).toLowerCase().includes(q)),
       });
     }
+    if (a.op === "notes") return send({ notes: u ? u.notes.slice(0, 30) : null });
     if (a.op === "login" || auth) {
       if (demo) {
         check([0, 1, 2, 3, 4, 5].includes(a.index));
@@ -320,7 +324,10 @@ module.exports = async function demoApi(req, res) {
               ["follow", "remove"].includes(a.action),
           );
           u.following = (u.following || []).filter((n) => n !== i);
-          if (a.action === "follow") u.following.push(i);
+          if (a.action === "follow") {
+            u.following.push(i);
+            notify(s, i, null, "new_follower", me, "started following you");
+          }
           break;
         }
         case "profile":
@@ -373,7 +380,7 @@ module.exports = async function demoApi(req, res) {
               p[k] = q[k];
             p.actions.follow
               .filter((i) => i !== me)
-              .forEach((i) => notify(s, i, p, "Followed problem updated"));
+              .forEach((i) => notify(s, i, p, "problem_updated", me, "updated a problem you follow"));
           } else posts.unshift(q);
           break;
         }
@@ -388,7 +395,9 @@ module.exports = async function demoApi(req, res) {
           else {
             list.push(me);
             if (a.kind === "face" && p.author !== me)
-              notify(s, p.author, p, "Someone faces this too");
+              notify(s, p.author, p, "problem_faced", me, "faces this too");
+            if (a.kind === "interest" && p.author !== me)
+              notify(s, p.author, p, "want_to_solve", me, "wants to solve your problem");
           }
           break;
         }
@@ -398,7 +407,7 @@ module.exports = async function demoApi(req, res) {
           if (!a.remove) {
             p.solvedBy.push(me);
             if (p.author !== me)
-              notify(s, p.author, p, u.name + " solved your problem");
+              notify(s, p.author, p, "problem_solved", me, "solved your problem");
           }
           break;
         }
@@ -414,9 +423,15 @@ module.exports = async function demoApi(req, res) {
           });
           for (let i of new Set([p.author, parent?.by, ...p.actions.follow]))
             if (i != null && i !== me)
-              notify(s, i, p, "New discussion activity");
+              notify(
+                s, i, p, i === parent?.by ? "comment_reply" : "new_comment", me,
+                i === parent?.by ? "replied to your comment" : "commented on " + (i === p.author ? "your problem" : "a problem you follow"),
+              );
           break;
         }
+        case "read":
+          u.notes.forEach((n) => (!a.nid || n.nid === a.nid) && (n.unread = false));
+          break;
         case "report":
           check(!p.draft);
           s.reports.push({

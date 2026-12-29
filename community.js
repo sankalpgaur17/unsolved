@@ -97,6 +97,14 @@ function contacts(rows) {
   }
   return out;
 }
+const note = (n) => ({
+  nid: n.id,
+  id: n.problem_id,
+  type: n.notification_type,
+  text: n.message,
+  unread: !n.is_read,
+  time: Date.parse(n.created_at) || 0,
+});
 async function write(db, a, me) {
   if (!me) fail("Please sign in again to continue.");
   const user = { user_id: me };
@@ -225,7 +233,10 @@ async function write(db, a, me) {
       });
     case "read":
       return db(
-        "notifications?user_id=eq." + me + "&is_read=eq.false",
+        "notifications?user_id=eq." +
+          me +
+          "&is_read=eq.false" +
+          (a.nid ? "&id=eq." + uuid(a.nid) : ""),
         "PATCH",
         { is_read: true },
       );
@@ -314,6 +325,19 @@ async function community(a, me, token) {
     }
     return { received: true };
   }
+  // A light check that open pages repeat, so it reads only the latest notifications.
+  if (a.op === "notes")
+    return {
+      notes: me
+        ? (
+            await db(
+              "notifications?user_id=eq." +
+                me +
+                "&order=created_at.desc,id&limit=30",
+            )
+          ).map(note)
+        : null,
+    };
   const details = async (id) => {
     const [info] = await db(
       "profiles?select=profession,avatar_jpeg&id=eq." + uuid(id),
@@ -588,9 +612,9 @@ async function community(a, me, token) {
         .map((r) => catalog.get(r.badge_id)?.name)
         .filter(Boolean),
       notes: notes.map((n) => ({
-        id: n.problem_id,
-        text: n.message,
-        unread: !n.is_read,
+        ...note(n),
+        title: feed.get(n.problem_id)?.title,
+        handle: users.get(n.actor_id)?.handle,
       })),
     },
   };
