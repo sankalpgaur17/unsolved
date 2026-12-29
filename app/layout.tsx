@@ -124,11 +124,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               suppressHydrationWarning
               dangerouslySetInnerHTML={{ __html: "" }}
             />
-            <a className="brand" href="/#top" aria-label="unsolved home">
+            <a className="brand" href="/#top" aria-label="onsolved home">
               <svg aria-hidden="true">
                 <use href="#mark" />
               </svg>
-              unsolved
+              onsolved
             </a>
             <nav className="links" aria-label="Main">
               <a href="/#problems">Problems</a>
@@ -175,7 +175,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <svg aria-hidden="true" style={{ width: 24, height: 24 }}>
                 <use href="#mark" />
               </svg>
-              unsolved
+              onsolved
             </a>
             <span>A community repository of open problems.</span>
             <span className="footer-actions">

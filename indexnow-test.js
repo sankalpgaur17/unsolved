@@ -46,10 +46,10 @@ test("Only confirmed public production problem changes notify IndexNow", async (
     assert.deepEqual(call, [
       "https://api.indexnow.org/indexnow",
       {
-        host: "unsolved.live",
+        host: "onsolved.com",
         key,
-        keyLocation: "https://unsolved.live/" + key + ".txt",
-        urlList: ["https://unsolved.live/problems/" + id],
+        keyLocation: "https://onsolved.com/" + key + ".txt",
+        urlList: ["https://onsolved.com/problems/" + id],
       },
     ]);
   process.env.VERCEL_ENV = "production";

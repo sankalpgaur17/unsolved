@@ -1,4 +1,4 @@
-# unsolved
+# onsolved
 
 A browser community for sharing problems, discussing them and following named profiles.
 
@@ -36,7 +36,7 @@ Next.js App Router renders the homepage, About and individual discussions using 
 
 Each /problems/{id} page has a canonical URL, share metadata and DiscussionForumPosting JSON-LD. The About FAQ uses the same source for visible answers and structured data. Old fragment links open the corresponding page through the browser. The sitemap lists the homepage, About and all published problems. Example cards and drafts have no public URLs. Preview builds opt out of indexing.
 
-The default canonical origin is https://unsolved-silk.vercel.app. Set SITE_URL to the production origin before building if the domain changes. After production release, verify /robots.txt and /sitemap.xml. Submit the sitemap to Google Search Console and Bing Webmaster Tools in the verified property. Inspect a published problem after indexing. A crawlable page does not guarantee ranking or AI citations.
+The default canonical origin is https://onsolved.com. Set SITE_URL to the production origin before building if the domain changes. After production release, verify /robots.txt and /sitemap.xml. Submit the sitemap to Google Search Console and Bing Webmaster Tools in the verified property. Inspect a published problem after indexing. A crawlable page does not guarantee ranking or AI citations.
 
 The public reader currently loads the anonymous community snapshot. As the corpus grows, replace this with indexed per-problem queries and paginated listings. Do not cache personalized API responses.
 

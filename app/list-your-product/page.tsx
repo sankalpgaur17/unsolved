@@ -1,11 +1,11 @@
 import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/list-your-product",
-  "List your product | unsolved",
-  "Show the product you built on the unsolved home page. The first 5 listings are free.",
+  "List your product | onsolved",
+  "Show the product you built on the onsolved home page. The first 5 listings are free.",
 );
 const mail =
-  "mailto:sankalpgaur@unsolved.live?subject=" +
+  "mailto:sankalpgaur@onsolved.com?subject=" +
   encodeURIComponent("Product listing request") +
   "&body=" +
   encodeURIComponent(
@@ -19,7 +19,7 @@ export default function ListYourProduct() {
           <section className="about-hero">
             <h1>List your product</h1>
             <p className="ab-lead">
-              Built something that solves a real problem? Put it on the unsolved
+              Built something that solves a real problem? Put it on the onsolved
               home page. The first 5 listings are free.
             </p>
             <div className="ab-actions">
@@ -32,8 +32,8 @@ export default function ListYourProduct() {
             <h2>What to send</h2>
             <p>
               Email{" "}
-              <a href="mailto:sankalpgaur@unsolved.live">
-                sankalpgaur@unsolved.live
+              <a href="mailto:sankalpgaur@onsolved.com">
+                sankalpgaur@onsolved.com
               </a>{" "}
               with:
             </p>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Page not found | unsolved",
+  title: "Page not found | onsolved",
   robots: { index: false, follow: false },
 };
 

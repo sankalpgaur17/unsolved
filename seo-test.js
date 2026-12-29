@@ -17,8 +17,24 @@ const schemas = (html) =>
   const llms = await get("/llms.txt");
   assert.equal(llms.status, 200, "llms.txt exists");
   assert.match(llms.type, /^text\/plain/);
-  assert.match(llms.text, /^# unsolved\n\n> /);
-  assert.match(llms.text, /https:\/\/unsolved\.live\/how-it-works/);
+  // Links to the old address lead to the same page on the new one.
+  for (const [host, path, to] of [
+    ["unsolved.live", "/", "https://onsolved.com/"],
+    ["www.unsolved.live", "/problems/abc?x=1", "https://onsolved.com/problems/abc?x=1"],
+    ["unsolved.live", "/api", null],
+    ["onsolved.com", "/about", null],
+  ]) {
+    const r = await new Promise((done) =>
+      require("node:http").get(base + path, { headers: { host } }, (x) => {
+        x.resume();
+        done(x);
+      }),
+    );
+    assert.equal(r.headers.location ?? null, to, host + path);
+    if (to) assert.equal(r.statusCode, 308);
+  }
+  assert.match(llms.text, /^# onsolved\n\n> /);
+  assert.match(llms.text, /https:\/\/onsolved\.com\/how-it-works/);
   assert.match(llms.text, /\/problems\//, "lists problems");
   assert.doesNotMatch(llms.text, /Alex Morgan|Maya Chen/, "no member names");
   assert.equal((await get("/llm.txt")).text, llms.text, "llm.txt works too");
@@ -80,7 +96,7 @@ const schemas = (html) =>
   for (const path of ["/privacy", "/terms"]) {
     const legal = await get(path);
     assert.equal(legal.status, 200, path);
-    assert(legal.text.includes("sankalpgaur@unsolved.live"), path);
+    assert(legal.text.includes("sankalpgaur@onsolved.com"), path);
     assert((await get("/")).text.includes(`href="${path}"`), "footer " + path);
     assert(sitemap.includes(path), "sitemap " + path);
   }
@@ -90,7 +106,7 @@ const schemas = (html) =>
   assert(/first 5 listings are free/i.test(scroller));
   const apply = await get("/list-your-product");
   assert.equal(apply.status, 200);
-  assert(apply.text.includes("mailto:sankalpgaur@unsolved.live?subject="));
+  assert(apply.text.includes("mailto:sankalpgaur@onsolved.com?subject="));
   assert(sitemap.includes("/list-your-product"));
   console.log("seo-test passed");
 })().catch((e) => {

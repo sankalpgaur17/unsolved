@@ -17,7 +17,7 @@ const titles: Record<AccountView, string> = {
 };
 // Private pages: never indexed. Their content is filled in by /pages.js after sign-in data loads.
 export const accountMetadata = (view: AccountView) => ({
-  title: titles[view] + " | unsolved",
+  title: titles[view] + " | onsolved",
   robots: { index: false, follow: false },
 });
 export default function AccountPage({

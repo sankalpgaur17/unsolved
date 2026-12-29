@@ -11,6 +11,18 @@ export default {
   poweredByHeader: false,
   devIndicators: false,
   experimental: { cpus: 2 },
+  // The site was called unsolved until December 2026. Old links go to the same page here;
+  // /api stays, so a tab that is still open can finish what it was doing.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api$).*)",
+        has: [{ type: "host", value: "(?:www\\.)?unsolved\\.live" }],
+        destination: "https://onsolved.com/:path",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [{ source: "/llm.txt", destination: "/llms.txt" }];
   },

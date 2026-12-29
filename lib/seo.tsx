@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 export const origin = new URL(
-  process.env.SITE_URL || "https://unsolved.live",
+  process.env.SITE_URL || "https://onsolved.com",
 ).origin;
 export const pathFor = (id: string) => "/problems/" + encodeURIComponent(id);
 export const preview =
@@ -21,7 +21,7 @@ export function metadataFor(
       description,
       url,
       type: "website",
-      siteName: "unsolved",
+      siteName: "onsolved",
       images: [{ url: origin + "/share.png", width: 1200, height: 630 }],
     },
     twitter: {

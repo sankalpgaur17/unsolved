@@ -1,8 +1,8 @@
 import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/terms",
-  "Terms and Conditions | unsolved",
-  "The rules for using unsolved and posting problems and comments.",
+  "Terms and Conditions | onsolved",
+  "The rules for using onsolved and posting problems and comments.",
 );
 export default function Terms() {
   return (
@@ -12,14 +12,14 @@ export default function Terms() {
           <section className="about-hero">
             <h1>Terms and Conditions</h1>
             <p className="ab-lead">
-              The rules for using unsolved. By using it, you agree to them.
+              The rules for using onsolved. By using it, you agree to them.
             </p>
-            <p>Last updated: 23 December 2026</p>
+            <p>Last updated: 29 December 2026</p>
           </section>
           <section>
-            <h2>Using unsolved</h2>
+            <h2>Using onsolved</h2>
             <p>
-              unsolved is a free place to post, find and discuss real problems.
+              onsolved is a free place to post, find and discuss real problems.
               If you are under 18, you need a parent or guardian's permission.
               Keep your sign-in codes private. You are responsible for what
               happens under your account.
@@ -30,12 +30,12 @@ export default function Terms() {
             <p>
               You keep ownership of what you write. You give us a free,
               worldwide, non-exclusive licence to store, display and share it as
-              part of running and promoting unsolved.
+              part of running and promoting onsolved.
             </p>
             <p>
               Posts are public. Anyone may read a problem and build a solution
               to it. Do not post secrets, confidential information or an idea
-              you want to protect. unsolved does not own, verify or protect
+              you want to protect. onsolved does not own, verify or protect
               ideas or solutions.
             </p>
           </section>
@@ -75,14 +75,14 @@ export default function Terms() {
           <section>
             <h2>No guarantees</h2>
             <p>
-              unsolved is provided as it is. Posts come from members and starter
+              onsolved is provided as it is. Posts come from members and starter
               prompts, and may be wrong or out of date. Nothing here is
               professional, medical, legal or financial advice. The site may
               change or be unavailable.
             </p>
             <p>
               As far as the law allows, we are not liable for losses that come
-              from using unsolved or relying on what is posted on it.
+              from using onsolved or relying on what is posted on it.
             </p>
           </section>
           <section>
@@ -90,8 +90,8 @@ export default function Terms() {
             <p>
               These terms follow the laws of India. If they change, we will
               update this page and its date. Questions or complaints:{" "}
-              <a href="mailto:sankalpgaur@unsolved.live">
-                sankalpgaur@unsolved.live
+              <a href="mailto:sankalpgaur@onsolved.com">
+                sankalpgaur@onsolved.com
               </a>
               .
             </p>

@@ -282,7 +282,7 @@ async function request(a) {
     v = await r.json();
   } catch {
     const message =
-      "Couldn’t reach unsolved. Check your connection and try again.";
+      "Couldn’t reach onsolved. Check your connection and try again.";
     toast(message);
     throw Error(message);
   }

@@ -5,7 +5,7 @@ import { Schema, metadataFor, origin, pathFor } from "../lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata = metadataFor(
   "/",
-  "unsolved | Real problem statements for projects and startups",
+  "onsolved | Real problem statements for projects and startups",
   "Find real problem statements for final year, mini and hackathon projects and startup ideas. Or post your own problem and get ideas from others.",
 );
 function ProblemCard({ post: p }: { post: Post }) {
@@ -40,15 +40,16 @@ export default async function Home() {
   return (
     <>
       <Schema
-        value={{ "@type": "WebSite", name: "unsolved", url: origin + "/" }}
+        value={{ "@type": "WebSite", name: "onsolved", alternateName: "unsolved", url: origin + "/" }}
       />
       <Schema
         value={{
           "@type": "Organization",
-          name: "unsolved",
+          name: "onsolved",
+          alternateName: "unsolved",
           url: origin + "/",
           logo: origin + "/apple.png",
-          email: "sankalpgaur@unsolved.live",
+          email: "sankalpgaur@onsolved.com",
           description:
             "A public collection of real problem statements for student projects, hackathons and startups.",
           knowsAbout: [
@@ -66,7 +67,7 @@ export default async function Home() {
             <div>
               <h1>Post a problem. Find one worth solving.</h1>
               <p className="lead">
-                unsolved is a public repository of real problems. Post the one
+                onsolved is a public repository of real problems. Post the one
                 you face, or find one worth building on, then connect with the
                 people who want to solve it.
               </p>

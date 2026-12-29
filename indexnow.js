@@ -1,6 +1,6 @@
 // Public ownership proof served from /<key>.txt.
 const key = "897e7278593e032ded8f7af7f146557f";
-const host = "unsolved.live";
+const host = "onsolved.com";
 async function notifyIndexNow(op, rows) {
   if (
     process.env.VERCEL_ENV !== "production" ||
