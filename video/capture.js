@@ -24,8 +24,9 @@ const base = "http://127.0.0.1:3001", out = path.join(__dirname, "shots");
   await page.evaluate(() => document.querySelector("#list").scrollIntoView({ block: "start" }));
   await shot("repo");
   await page.evaluate(() => scrollTo(0, 0));
+  // The free listing offer is temporary, so it is left out of the shots.
   // unsolved is the first product in Just Shipped; the scroller is frozen so both themes line up exactly.
-  await page.addStyleTag({ content: ".marquee-track{animation:none!important}" });
+  await page.addStyleTag({ content: ".marquee-track{animation:none!important}.showcase strong{display:none}" });
   await page.evaluate(() => {
     const slot = document.querySelector(".marquee .slot");
     slot.classList.remove("empty");
@@ -43,7 +44,7 @@ const base = "http://127.0.0.1:3001", out = path.join(__dirname, "shots");
   await feed.context().addCookies(await page.context().cookies());
   await feed.goto(base + "/");
   await feed.waitForSelector("#composer .fp-pic img, #composer img");
-  await feed.addStyleTag({ content: ".marquee-track{animation:none!important}*{transition:none!important;caret-color:transparent!important}" });
+  await feed.addStyleTag({ content: ".marquee-track{animation:none!important}.showcase strong{display:none}*{transition:none!important;caret-color:transparent!important}" });
   await feed.evaluate(() => {
     const slot = document.querySelector(".marquee .slot");
     slot.classList.remove("empty");

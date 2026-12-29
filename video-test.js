@@ -223,7 +223,8 @@ test("browsing with a quick theme tap, search and Just Shipped", async (page) =>
   for (const n of ["People", "Sankalp Gaur", "Problems", "Thousands of screenshots"]) assert(two.includes(n), "search: " + n);
   assert(!two.includes("Campus Photos"), "old results are gone");
   const sh = await film(83.5);
-  for (const n of ["Just Shipped", "Solved for your unsolved", "unsolved", "The first 5 listings are free."]) assert(sh.includes(n), "shipped: " + n);
+  for (const n of ["Just Shipped", "Solved for your unsolved", "unsolved", "Built something that solves a problem?"]) assert(sh.includes(n), "shipped: " + n);
+  assert(!/free/i.test(sh), "the temporary offer is not in the film");
   const un = await page.evaluate(() => { const r = document.querySelector("#sh-un").getBoundingClientRect(); return [r.x + r.width / 2, r.bottom]; });
   assert(Math.abs(un[0] - 540) < 1.5, "the listing stops in the middle " + un);
   assert(un[1] < (await page.evaluate(() => document.querySelector("#sh-l1").getBoundingClientRect().y)), "clear of the line below");

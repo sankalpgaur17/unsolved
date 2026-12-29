@@ -89,7 +89,6 @@ scene(
     ring.style.strokeDashoffset = String(L * (1 - (u < 2.7 ? 1 : d)));
     $("#sh-dot").setAttribute("r", 4.2 * (1 + 0.35 * Math.sin(Math.PI * step(u, 3.4, 3.9, (q) => q))));
     fade($("#sh-l1"), step(u, 3.7, 4.3), 26);
-    fade($("#sh-l2"), step(u, 4.2, 4.8), 26);
     capDraw("sh-cap", u, 6.7);
   },
   `<div id="sh-all" class="abs" style="inset:0">
@@ -101,8 +100,7 @@ scene(
           ? `<div id="sh-un" class="sh-slot abs" style="left:${i * (SLOT + SGAP)}px;top:0;width:${SLOT}px;height:240px;border-radius:20px;background:#fff;border:2px solid var(--edge);z-index:2"><svg class="abs" style="left:77px;top:26px;width:116px;height:116px;overflow:visible" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path id="sh-ring" d="${RING}" stroke="#1f4e79" stroke-width="4.5"/><circle id="sh-dot" cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg><b class="abs" style="left:0;right:0;top:158px;text-align:center;font-size:36px;font-weight:700;letter-spacing:-.02em">unsolved</b></div>`
           : `<div class="sh-slot abs" style="left:${i * (SLOT + SGAP)}px;top:0;width:${SLOT}px;height:240px;border-radius:20px;border:4px dashed #cdd5de;color:#8a95a3;font-size:72px;font-weight:300;display:flex;align-items:center;justify-content:center">+</div>`).join("")}</div>
     </div>
-    <div id="sh-l1" class="big" style="top:720px;font-size:46px;letter-spacing:-.025em">Built something that solves a problem?</div>
-    <div id="sh-l2" class="big" style="top:792px;font-size:40px;font-weight:600;letter-spacing:-.02em;color:var(--accent)">The first 5 listings are free.</div>
+    <div id="sh-l1" class="big" style="top:752px;font-size:46px;letter-spacing:-.025em">Built something that solves a problem?</div>
     ${capBlock("sh-cap", "Show the world what you built")}
   </div>`,
 );
