@@ -37,7 +37,7 @@ Topics: find problems, problem statements, build something, mini project, final 
 ## Pages
 
 - [Browse problems](${origin}/): search by topic, and filter open or solved problems
-- [How it works](${origin}/how-it-works): posting a problem, getting ideas, following people
+- [How it works](${origin}/how-it-works): post, discuss, build, solved, and how to get the most out of it
 - [List your product](${origin}/list-your-product): what to send to list a SaaS, app or tool, and the guidelines
 - [About](${origin}/about): who it is for, principles, founder and common questions
 - [Sitemap](${origin}/sitemap.xml): every public page

@@ -66,7 +66,7 @@ const assert = require("node:assert/strict");
     await p.keyboard.press("Escape");
     await p.click('a[href="/how-it-works"]');
     await p.waitForSelector("#how h1");
-    assert.equal(await p.locator("#how .step").count(), 3);
+    assert.equal(await p.locator("#how .how-steps li").count(), 4);
     assert.equal(await p.locator(".hero, #problems").count(), 0);
     await p.click("#nav-about");
     await p.waitForSelector("#view-about h1");
