@@ -2,7 +2,7 @@ import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/how-it-works",
   "How it works | onsolved",
-  "Learn how to post a problem, get ideas from the community and follow public profiles.",
+  "Post a problem, find problems to solve, get ideas from the community and build something people need.",
 );
 export default function HowItWorks() {
   return (

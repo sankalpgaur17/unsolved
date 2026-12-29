@@ -1,8 +1,8 @@
 import { metadataFor, Schema } from "../../lib/seo";
 export const metadata = metadataFor(
   "/about",
-  "How onsolved works | Community questions and privacy",
-  "Learn how to share a problem, post anonymously, join discussions and follow members on onsolved.",
+  "About onsolved | Find problems, build something, list your product",
+  "Who onsolved is for and how to find problems, post one anonymously, join discussions and list the SaaS or product you built.",
 );
 const questions = [
   [
@@ -16,6 +16,10 @@ const questions = [
   [
     "Where can I post a problem to find a solution?",
     "Post it on onsolved. Describe what goes wrong and what you have tried, and others can reply with ideas or offer to help.",
+  ],
+  [
+    "How do I list my SaaS or product on onsolved?",
+    "Open List your product and email us its name, logo, website link and one line about the problem it solves. We review every application by hand. Approved products appear in Just Shipped on the home page, and the first 5 listings are free.",
   ],
   [
     "Who can see my post?",

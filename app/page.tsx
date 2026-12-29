@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = metadataFor(
   "/",
   "onsolved | Real problem statements for projects and startups",
-  "Find real problem statements for final year, mini and hackathon projects and startup ideas. Or post your own problem and get ideas from others.",
+  "Find real problem statements for mini, final year and hackathon projects and startup ideas. Post a problem, build something and list your SaaS.",
 );
 function ProblemCard({ post: p }: { post: Post }) {
   return (
@@ -51,12 +51,15 @@ export default async function Home() {
           logo: origin + "/apple.png",
           email: "sankalpgaur@onsolved.com",
           description:
-            "A public collection of real problem statements for student projects, hackathons and startups.",
+            "A public collection of real problem statements for student projects, hackathons and startups, where makers can list the products they build.",
           knowsAbout: [
             "problem statements for final year projects",
             "mini project problem statements",
             "hackathon problem statements",
             "startup ideas from real problems",
+            "SaaS ideas from real problems",
+            "finding problems worth solving",
+            "listing and marketing a SaaS product",
           ],
           founder: { "@type": "Person", name: "Sankalp Gaur" },
         }}

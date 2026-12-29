@@ -12,6 +12,10 @@ const assistants = [
   "Perplexity-User",
   "Google-Extended",
   "Applebot-Extended",
+  "DuckAssistBot",
+  "MistralAI-User",
+  "Amazonbot",
+  "meta-externalagent",
   "CCBot",
 ];
 

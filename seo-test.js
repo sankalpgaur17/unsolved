@@ -75,6 +75,12 @@ const schemas = (html) =>
     "final year project",
     "Hackathon problem statements",
     "startup",
+    "List your SaaS",
+    "Market your SaaS",
+    "Find problems",
+    "Build something",
+    "Mini project",
+    "/list-your-product",
   ])
     assert(llms.text.includes(phrase), "answers: " + phrase);
   assert.equal((await get("/questions")).status, 404, "no questions page");
@@ -87,7 +93,7 @@ const schemas = (html) =>
   const about = schemas((await get("/about")).text).find(
     (s) => s["@type"] === "FAQPage",
   );
-  for (const who of ["students", "innovators", "post a problem"])
+  for (const who of ["students", "innovators", "post a problem", "list my SaaS"])
     assert(
       about.mainEntity.some((x) => x.name.includes(who)),
       "About answers: " + who,
@@ -107,6 +113,7 @@ const schemas = (html) =>
   const apply = await get("/list-your-product");
   assert.equal(apply.status, 200);
   assert(apply.text.includes("mailto:sankalpgaur@onsolved.com?subject="));
+  assert.match(apply.text, /<title>List your SaaS or product/);
   assert(sitemap.includes("/list-your-product"));
   console.log("seo-test passed");
 })().catch((e) => {
