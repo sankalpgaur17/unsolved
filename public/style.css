@@ -2859,6 +2859,7 @@ article .fp-bar button.face.active,article .fp-bar button.face.active:hover:not(
 .growbox textarea{color:var(--ink);position:relative}
 /* The coloured copy behind the box is what shows; the box itself keeps only its cursor */
 .live .mirror{color:var(--ink)}
+.live .mirror.hint{color:transparent}
 .live .growbox textarea:not(:placeholder-shown){-webkit-text-fill-color:transparent;caret-color:var(--ink)}
 .composer-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;border-top:1px solid var(--edge);padding-top:12px;font-size:15px;font-weight:500}
 .composer-foot select{width:auto;max-width:190px;min-height:44px;margin:0;padding:0 34px 0 16px;border:1px solid var(--edge);border-radius:99px;color:var(--ink);font:inherit;cursor:pointer;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8493' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px var(--bg)}
@@ -2903,4 +2904,57 @@ article .fp-bar button.face.active,article .fp-bar button.face.active:hover:not(
  .fp-bar .face{padding-inline:8px}
  .fp-bar .spacer~button{width:40px}
  .cbox .primary{padding-inline:12px;font-size:14px}
+}
+
+/* Phones: one swipeable row each for sorting and topics, slightly smaller text, more air between posts */
+@media (max-width:680px){
+ #problems :is(.tabs,.chips:not(.all)){flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;overscroll-behavior-x:contain}
+ #problems :is(.tabs,.chips)::-webkit-scrollbar{display:none}
+ #problems :is(.tabs,.chips) button{flex:none;white-space:nowrap}
+ #problems .tabs{gap:6px;margin-top:14px}
+ #problems .tab{padding-inline:8px;font-size:14px}
+ #problems .chips.all{flex-wrap:wrap}
+ #problems .states{margin-top:18px}
+ #problems .states button{min-width:68px;font-size:14px}
+ #problems #chips{margin-top:14px}
+ #problems #chips button{font-size:13.5px}
+ #problems .toolbar .btn{font-size:14px}
+ #problems .count{margin:20px 0 12px;font-size:14px}
+ .fp{grid-template-columns:36px minmax(0,1fr);gap:0 12px;padding:24px 0 16px}
+ .fp-pic{width:36px;height:36px;font-size:15px}
+ .fp-who{font-size:13px;min-height:24px}
+ .fp-who .person,.fp-who .noname{font-size:14.5px;min-height:24px}
+ .fp>.fp-main>.fp-who .st{font-size:11.5px;padding:2px 8px 2px 5px;gap:4px}
+ .fp>.fp-main>.fp-who .st .qm{width:14px;height:14px}
+ .fp h2{font-size:17px;line-height:1.35;margin:4px 0 6px}
+ .fp-text{font-size:15px;line-height:1.55;color:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+ .fp-more{font-size:14px}
+ .fp-tags{gap:0 12px;margin-top:6px;font-size:13.5px}
+ .fp-tags .tag{font-size:13.5px;min-height:32px}
+ /* A closed post keeps its tags to one line */
+ .fp:not(:has(.thread)) .fp-tags{max-height:32px;overflow:hidden}
+ .fp-bar{margin-top:6px;gap:8px}
+ .fp-bar button{font-size:13.5px}
+ .fp-bar svg{width:18px;height:18px}
+ .thread{margin-left:-48px;padding-top:16px}
+ .thread-top{gap:6px 12px;margin-bottom:16px}
+ .thread-top>.outline{font-size:13.5px;min-height:40px}
+ .thread-head{margin:18px 0 12px;font-size:15px}
+ .thread-head button{font-size:14px}
+ .cm{padding-bottom:16px}
+ .cm p{font-size:15px}
+ .cm .fp-who .person{font-size:14px}
+ .cbox .primary{font-size:14px;padding-inline:14px;min-height:40px;margin-bottom:2px}
+ .composer{grid-template-columns:36px minmax(0,1fr);gap:0 12px;padding:12px 14px;margin-bottom:8px}
+ .growbox.title{font-size:17px;padding:7px 0 6px}
+ .composer-foot{margin-left:-48px;padding-top:10px;font-size:14px;gap:6px 14px}
+ .composer-foot select{max-width:132px;padding-left:14px}
+ .composer .error{margin-left:-48px}
+}
+@media (max-width:380px){
+ .fp-bar{gap:0}
+ .fp-bar button{font-size:13px}
+ .fp>.fp-main>.fp-who .st{font-size:0;gap:0;padding:4px}
+ .composer-foot{gap:4px 10px}
+ .composer-foot select{max-width:104px}
 }

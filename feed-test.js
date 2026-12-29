@@ -173,6 +173,16 @@ const base = "http://127.0.0.1:3001";
     assert.equal(await phone.locator("#composer [name=body]").isVisible(), false);
     await phone.click("#composer [name=title]");
     assert.equal(await phone.locator("#composer [name=body]").isVisible(), true);
+    // Sorting and topics stay on one line each and can be swiped.
+    for (const row of ["#tabs", "#chips"]) {
+      const r = await phone.locator(row).evaluate((e) => ({
+        lines: new Set([...e.children].map((x) => x.offsetTop)).size,
+        swipes: getComputedStyle(e).overflowX,
+      }));
+      assert.deepEqual(r, { lines: 1, swipes: "auto" }, row);
+    }
+    await phone.locator("#chips button", { hasText: "More" }).click();
+    assert(await phone.getByRole("button", { name: "Logistics" }).isVisible());
     assert.deepEqual(errors, []);
     console.log("feed-test passed");
   } finally {

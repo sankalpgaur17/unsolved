@@ -550,6 +550,7 @@ function draw() {
   [...$("#states").children].forEach((b, i) =>
     b.setAttribute("aria-pressed", openState === ["", "open", "solved"][i]),
   );
+  $("#chips").classList.toggle("all", expanded);
   $("#chips").innerHTML =
     btn(
       "",

@@ -234,8 +234,11 @@ function paintComposer() {
     html += esc(v.body.slice(from, m.index)) + "<b>" + esc(m[0]) + "</b>";
     from = m.index + m[0].length;
   }
-  f.body.previousElementSibling.innerHTML =
-    html + esc(v.body.slice(from)) + " ";
+  const copy = f.body.previousElementSibling;
+  copy.innerHTML = html + esc(v.body.slice(from)) + " ";
+  // While empty, make room for the whole hint, however many lines it takes.
+  if (!v.body) copy.textContent = f.body.placeholder;
+  copy.classList.toggle("hint", !v.body);
   composer.classList.toggle(
     "ready",
     !!(v.title && withoutLastTags(v.body) && v.category),
