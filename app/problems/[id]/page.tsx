@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props) {
   const p = await find(params);
   return metadataFor(
     pathFor(p.id),
-    p.title + " · " + p.category + " problem statement | Unsolved",
+    p.title + " · " + p.category + " problem statement | unsolved",
     p.body.replace(/\s+/g, " ").trim().slice(0, 160),
   );
 }
@@ -38,7 +38,7 @@ export default async function Problem({ params }: Props) {
           datePublished: date,
           // Starter problems were written by the site itself.
           author: p.starter
-            ? { "@type": "Organization", name: "Unsolved", url: origin }
+            ? { "@type": "Organization", name: "unsolved", url: origin }
             : { "@type": "Person", name: p.person?.name || "Anonymous" },
           articleSection: p.category,
           keywords: p.tags,

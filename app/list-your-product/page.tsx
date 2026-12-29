@@ -1,8 +1,8 @@
 import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/list-your-product",
-  "List your product | Unsolved",
-  "Show the product you built on the Unsolved home page. The first 5 listings are free.",
+  "List your product | unsolved",
+  "Show the product you built on the unsolved home page. The first 5 listings are free.",
 );
 const mail =
   "mailto:sankalpgaur@unsolved.live?subject=" +
@@ -19,7 +19,7 @@ export default function ListYourProduct() {
           <section className="about-hero">
             <h1>List your product</h1>
             <p className="ab-lead">
-              Built something that solves a real problem? Put it on the Unsolved
+              Built something that solves a real problem? Put it on the unsolved
               home page. The first 5 listings are free.
             </p>
             <div className="ab-actions">

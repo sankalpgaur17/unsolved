@@ -17,7 +17,7 @@ const schemas = (html) =>
   const llms = await get("/llms.txt");
   assert.equal(llms.status, 200, "llms.txt exists");
   assert.match(llms.type, /^text\/plain/);
-  assert.match(llms.text, /^# Unsolved\n\n> /);
+  assert.match(llms.text, /^# unsolved\n\n> /);
   assert.match(llms.text, /https:\/\/unsolved\.live\/how-it-works/);
   assert.match(llms.text, /\/problems\//, "lists problems");
   assert.doesNotMatch(llms.text, /Alex Morgan|Maya Chen/, "no member names");

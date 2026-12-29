@@ -1,8 +1,8 @@
 import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/terms",
-  "Terms and Conditions | Unsolved",
-  "The rules for using Unsolved and posting problems and comments.",
+  "Terms and Conditions | unsolved",
+  "The rules for using unsolved and posting problems and comments.",
 );
 export default function Terms() {
   return (
@@ -12,14 +12,14 @@ export default function Terms() {
           <section className="about-hero">
             <h1>Terms and Conditions</h1>
             <p className="ab-lead">
-              The rules for using Unsolved. By using it, you agree to them.
+              The rules for using unsolved. By using it, you agree to them.
             </p>
             <p>Last updated: 23 December 2026</p>
           </section>
           <section>
-            <h2>Using Unsolved</h2>
+            <h2>Using unsolved</h2>
             <p>
-              Unsolved is a free place to post, find and discuss real problems.
+              unsolved is a free place to post, find and discuss real problems.
               If you are under 18, you need a parent or guardian's permission.
               Keep your sign-in codes private. You are responsible for what
               happens under your account.
@@ -30,12 +30,12 @@ export default function Terms() {
             <p>
               You keep ownership of what you write. You give us a free,
               worldwide, non-exclusive licence to store, display and share it as
-              part of running and promoting Unsolved.
+              part of running and promoting unsolved.
             </p>
             <p>
               Posts are public. Anyone may read a problem and build a solution
               to it. Do not post secrets, confidential information or an idea
-              you want to protect. Unsolved does not own, verify or protect
+              you want to protect. unsolved does not own, verify or protect
               ideas or solutions.
             </p>
           </section>
@@ -75,14 +75,14 @@ export default function Terms() {
           <section>
             <h2>No guarantees</h2>
             <p>
-              Unsolved is provided as it is. Posts come from members and starter
+              unsolved is provided as it is. Posts come from members and starter
               prompts, and may be wrong or out of date. Nothing here is
               professional, medical, legal or financial advice. The site may
               change or be unavailable.
             </p>
             <p>
               As far as the law allows, we are not liable for losses that come
-              from using Unsolved or relying on what is posted on it.
+              from using unsolved or relying on what is posted on it.
             </p>
           </section>
           <section>

@@ -217,7 +217,7 @@ def song_bed(path):
         src = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, 2) / 32768
     out = np.zeros((N, 2))
     x = int(0.012 * SR)  # short equal-power join, just ahead of the downbeat
-    for start_bar, at in ((6, 0.0), (40, real(44.4))):
+    for start_bar, at in ((6.5, 0.0), (40, real(44.4))):
         a, i = int((SONG0 + start_bar * BAR) * SR), int(at * SR)
         if i:
             r = np.linspace(0, np.pi / 2, x)[:, None]

@@ -1,8 +1,8 @@
 import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/privacy",
-  "Privacy Policy | Unsolved",
-  "What Unsolved collects, who can see it and how it is used.",
+  "Privacy Policy | unsolved",
+  "What unsolved collects, who can see it and how it is used.",
 );
 export default function Privacy() {
   return (
@@ -17,9 +17,9 @@ export default function Privacy() {
             <p>Last updated: 29 December 2026</p>
           </section>
           <section>
-            <h2>Who runs Unsolved</h2>
+            <h2>Who runs unsolved</h2>
             <p>
-              Unsolved (unsolved.live) is run by Sankalp Gaur in India. Contact:{" "}
+              unsolved (unsolved.live) is run by Sankalp Gaur in India. Contact:{" "}
               <a href="mailto:sankalpgaur@unsolved.live">
                 sankalpgaur@unsolved.live
               </a>
@@ -75,7 +75,7 @@ export default function Privacy() {
           <section>
             <h2>Services we use</h2>
             <p>
-              We share only what is needed with the providers that run Unsolved:
+              We share only what is needed with the providers that run unsolved:
             </p>
             <ul>
               <li>Supabase: database and sign-in (servers in South Korea).</li>
@@ -113,7 +113,7 @@ export default function Privacy() {
           <section>
             <h2>Children</h2>
             <p>
-              If you are under 18, use Unsolved only with a parent or guardian's
+              If you are under 18, use unsolved only with a parent or guardian's
               permission.
             </p>
           </section>

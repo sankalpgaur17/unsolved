@@ -294,7 +294,7 @@ scene(
       </div>
       <div id="pc-meta" class="abs" style="left:0;top:0;width:820px;height:${PH.post}px;opacity:0">
         <div class="t" style="left:132px;top:32px;font-size:30px;font-weight:700;letter-spacing:-.01em"><span>Anonymous</span><span class="muted" style="font-weight:400;margin-left:10px;letter-spacing:0">· Just now</span></div>
-        <div id="pc-q" class="t" style="right:36px;top:32px;color:#c8741a;font-size:28px;font-weight:600;opacity:0;display:flex;align-items:center"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke-linecap="round" style="margin-right:8px"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a" stroke="none"/></svg><span>Unsolved</span></div>
+        <div id="pc-q" class="t" style="right:36px;top:32px;color:#c8741a;font-size:28px;font-weight:600;opacity:0;display:flex;align-items:center"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke-linecap="round" style="margin-right:8px"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a" stroke="none"/></svg><span>unsolved</span></div>
         <div class="t" style="left:132px;top:226px;font-size:28px;color:var(--accent);word-spacing:10px">#Healthcare #pharmacy #medicine</div>
         <div id="pc-talk" class="t" style="left:132px;top:288px;height:60px;display:flex;align-items:center;font-size:30px;font-weight:600;color:#5d6877">${ico(I_TALK, 36)}<span id="pc-tn" style="margin-left:12px"></span></div>
         ${[0, 1, 2].map((i) => `<i id="pc-r${i}" class="abs" style="left:240px;top:286px;width:304px;height:64px;border-radius:32px;border:3px solid #1f4e79;opacity:0"></i>`).join("")}

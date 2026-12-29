@@ -63,5 +63,5 @@ scene(
   },
   logoHtml("e-", false) +
     `<div id="e-ask" class="big" style="top:250px;font-size:76px;font-weight:600;opacity:0">What's your</div>
-   <div id="e-join" class="pill" style="left:350px;top:800px;width:380px;height:92px;background:var(--accent);color:#fff;font-size:40px;opacity:0"><span>Join Unsolved</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="margin-left:12px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>`,
+   <div id="e-join" class="pill" style="left:350px;top:800px;width:380px;height:92px;background:var(--accent);color:#fff;font-size:40px;opacity:0"><span>Join unsolved</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="margin-left:12px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>`,
 );

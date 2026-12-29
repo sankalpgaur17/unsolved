@@ -29,7 +29,7 @@ function tile(p) {
     face = p.score + p.counts.face,
     topic = p.category.replace(/[^\p{L}\p{N}]/gu, "");
   return `<article class="fp" data-id="${esc(p.id)}">${facePic(p.person, p.starter)}<div class="fp-main">
-<div class="fp-who">${nameLine(p.person, p.starter ? "Unsolved team" : "Anonymous")}<span class="ago">· ${age(p)}</span>${stateTag(p)}${btn("ellipsis", "", `options('${p.id}')`, "dotmenu", "More actions")}</div>
+<div class="fp-who">${nameLine(p.person, p.starter ? "unsolved team" : "Anonymous")}<span class="ago">· ${age(p)}</span>${stateTag(p)}${btn("ellipsis", "", `options('${p.id}')`, "dotmenu", "More actions")}</div>
 <h2><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey){event.preventDefault();${toggle}}">${esc(p.title)}</a></h2>
 <p class="fp-text${open || feed.full.has(p.id) ? "" : " short"}">${esc(p.body)}</p>${btn("", "Show more", `showAll('${p.id}')`, "fp-more")}
 <div class="fp-tags">${btn("", "#" + esc(topic), `category(${js(p.category)})`, "tag", "Topic: " + p.category)}${p.tags

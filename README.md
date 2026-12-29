@@ -1,4 +1,4 @@
-# Unsolved
+# unsolved
 
 A browser community for sharing problems, discussing them and following named profiles.
 

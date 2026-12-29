@@ -37,12 +37,12 @@ const POSTS = [
   await page.evaluate(() => document.querySelector("#list").scrollIntoView({ block: "start" }));
   await shot("repo");
   await page.evaluate(() => scrollTo(0, 0));
-  // Unsolved is the first product in Just Shipped; the scroller is frozen so both themes line up exactly.
+  // unsolved is the first product in Just Shipped; the scroller is frozen so both themes line up exactly.
   await page.addStyleTag({ content: ".marquee-track{animation:none!important}" });
   await page.evaluate(() => {
     const slot = document.querySelector(".marquee .slot");
     slot.classList.remove("empty");
-    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>Unsolved</span>';
+    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>unsolved</span>';
   });
   await shot("home-full", { fullPage: true });
   await page.locator("#theme").click();
@@ -60,7 +60,7 @@ const POSTS = [
   await feed.evaluate(() => {
     const slot = document.querySelector(".marquee .slot");
     slot.classList.remove("empty");
-    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>Unsolved</span>';
+    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>unsolved</span>';
   });
   const talk = feed.locator("#list .fp", { hasText: "Finding a nearby pharmacy" });
   const box = (el) => el.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map((v) => +v.toFixed(2)); });

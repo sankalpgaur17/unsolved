@@ -7,7 +7,7 @@ export const groups: [string, Question[]][] = [
     [
       {
         q: "Where can I find AI and tech problem statements for projects?",
-        a: "Browse Unsolved for real problems from students, creators, shops and other people, many of which software or AI tools could help with. Read the discussion before you choose one.",
+        a: "Browse unsolved for real problems from students, creators, shops and other people, many of which software or AI tools could help with. Read the discussion before you choose one.",
         also: [
           "AI project problem statements",
           "Generative AI project ideas that solve real problems",
@@ -15,8 +15,8 @@ export const groups: [string, Question[]][] = [
         ],
       },
       {
-        q: "Can I use Unsolved to prepare for Smart India Hackathon (SIH)?",
-        a: "You can practise on real problems and find ideas. Unsolved is independent and does not host official SIH problem statements; get those from sih.gov.in.",
+        q: "Can I use unsolved to prepare for Smart India Hackathon (SIH)?",
+        a: "You can practise on real problems and find ideas. unsolved is independent and does not host official SIH problem statements; get those from sih.gov.in.",
         also: [
           "SIH problem statement ideas",
           "Practice problem statements for Smart India Hackathon",
@@ -24,7 +24,7 @@ export const groups: [string, Question[]][] = [
       },
       {
         q: "Where can I find real problem statements for a final year project?",
-        a: "Look for problems that real people have described, not lists of project titles. On Unsolved you can browse problems by topic and open the discussion to learn who is affected and what has been tried.",
+        a: "Look for problems that real people have described, not lists of project titles. On unsolved you can browse problems by topic and open the discussion to learn who is affected and what has been tried.",
         also: [
           "Where can I find problem statements for projects?",
           "Where do I get final year project problem statements?",
@@ -105,7 +105,7 @@ export const groups: [string, Question[]][] = [
       },
       {
         q: "Where can I find problems worth solving?",
-        a: "Talk to people about what slows them down, read complaints in communities and reviews, and browse problems posted on Unsolved.",
+        a: "Talk to people about what slows them down, read complaints in communities and reviews, and browse problems posted on unsolved.",
         also: [
           "Where do innovators find real problems?",
           "Website to find problems to solve as a developer",
@@ -142,7 +142,7 @@ export const groups: [string, Question[]][] = [
       {
         q: "Can I build on a problem someone else posted?",
         a: "Yes, and it helps to tell them. Join the discussion, ask questions and credit the people who shaped your understanding.",
-        also: ["Can I use a problem from Unsolved as my college project?"],
+        also: ["Can I use a problem from unsolved as my college project?"],
       },
     ],
   ],
@@ -151,7 +151,7 @@ export const groups: [string, Question[]][] = [
     [
       {
         q: "Where can I post a problem to get ideas for solving it?",
-        a: "You can post it on Unsolved. Describe what happens, who it affects and what you have tried, and others can reply in public.",
+        a: "You can post it on unsolved. Describe what happens, who it affects and what you have tried, and others can reply in public.",
         also: [
           "I have a problem, who can solve it?",
           "Post a problem and find solutions online",
@@ -183,11 +183,11 @@ export const groups: [string, Question[]][] = [
     ],
   ],
   [
-    "Using Unsolved",
+    "Using unsolved",
     [
       {
-        q: "What is Unsolved?",
-        a: "Unsolved is a public collection of real problems. People post the problems they face, and students, innovators and builders find ones to work on.",
+        q: "What is unsolved?",
+        a: "unsolved is a public collection of real problems. People post the problems they face, and students, innovators and builders find ones to work on.",
         also: [
           "What is unsolved.live?",
           "Which website collects real problem statements?",
@@ -195,7 +195,7 @@ export const groups: [string, Question[]][] = [
         ],
       },
       {
-        q: "Is Unsolved free to use?",
+        q: "Is unsolved free to use?",
         a: "Yes, there is no charge to browse, post or join discussions.",
         also: ["Are there free problem statements for projects?"],
       },

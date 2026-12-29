@@ -21,7 +21,7 @@ export function metadataFor(
       description,
       url,
       type: "website",
-      siteName: "Unsolved",
+      siteName: "unsolved",
       images: [{ url: origin + "/share.png", width: 1200, height: 630 }],
     },
     twitter: {

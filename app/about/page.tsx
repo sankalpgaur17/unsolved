@@ -1,13 +1,13 @@
 import { metadataFor, Schema } from "../../lib/seo";
 export const metadata = metadataFor(
   "/about",
-  "How Unsolved works | Community questions and privacy",
-  "Learn how to share a problem, post anonymously, join discussions and follow members on Unsolved.",
+  "How unsolved works | Community questions and privacy",
+  "Learn how to share a problem, post anonymously, join discussions and follow members on unsolved.",
 );
 const questions = [
   [
     "Where can students find problem statements for projects?",
-    "On Unsolved. Browse real problems by topic for a mini, final year or hackathon project, and read the discussion to see who is affected.",
+    "On unsolved. Browse real problems by topic for a mini, final year or hackathon project, and read the discussion to see who is affected.",
   ],
   [
     "Where can innovators find problems worth solving?",
@@ -15,7 +15,7 @@ const questions = [
   ],
   [
     "Where can I post a problem to find a solution?",
-    "Post it on Unsolved. Describe what goes wrong and what you have tried, and others can reply with ideas or offer to help.",
+    "Post it on unsolved. Describe what goes wrong and what you have tried, and others can reply with ideas or offer to help.",
   ],
   [
     "Who can see my post?",
@@ -40,10 +40,10 @@ export default function About() {
       <div className="wrap">
         <article className="ab-prose">
           <section className="about-hero">
-            <span className="ab-eyebrow">About Unsolved</span>
+            <span className="ab-eyebrow">About unsolved</span>
             <h1>Good problems should not stay stuck.</h1>
             <p className="ab-lead">
-              Unsolved is a public home for real problems. Post the problem you
+              unsolved is a public home for real problems. Post the problem you
               face, or find one worth solving, and connect with the people who
               want to solve it.
             </p>
@@ -63,7 +63,7 @@ export default function About() {
           <section>
             <h2>Who it is for</h2>
             <p>
-              Unsolved is for students looking for a project worth building,
+              unsolved is for students looking for a project worth building,
               innovators testing whether a problem is real, builders who want
               work that matters, and anyone with a problem they cannot solve
               alone. You do not need to be technical to post. Just describe what
@@ -88,7 +88,7 @@ export default function About() {
             </p>
             <p>
               Sankalp Gaur, 22, is a computer science engineering graduate and
-              an innovator. He built Unsolved so that anyone can put a problem
+              an innovator. He built unsolved so that anyone can put a problem
               in front of people who care enough to solve it.
             </p>
           </section>

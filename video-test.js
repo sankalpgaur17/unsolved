@@ -116,7 +116,7 @@ test("scenes 4-5 site and features", async (page, at) => {
   // the post box takes a title, a description and #tags, and turns into a post without old-style pills
   assert(flat(await at(22.0)).includes("#pharmacy"), "tags are typed in the description");
   const posted = flat(await at(25.8));
-  for (const n of ["Anonymous", "Unsolved", "#Healthcare", "#pharmacy", "I face this"]) assert(posted.includes(n), "post: " + n + " in " + posted);
+  for (const n of ["Anonymous", "unsolved", "#Healthcare", "#pharmacy", "I face this"]) assert(posted.includes(n), "post: " + n + " in " + posted);
   const r = flat(await at(28.8));
   for (const n of ["Maya", "Arjun", "Lena", "Add to the discussion"]) assert(r.includes(n), n + " in the discussion");
   assert(await page.evaluate(() => { const c = document.querySelector("#pc").getBoundingClientRect(); return [...document.querySelectorAll("#pc .cmt, #pc-box")].every((e) => { const r = e.getBoundingClientRect(); return r.x >= c.x && r.right <= c.right && r.bottom <= c.bottom; }); }), "the discussion is inside the post");
@@ -153,7 +153,7 @@ test("scene 6 close and end", async (page, at) => {
   const ring = await page.evaluate(() => { const e = document.querySelector("#e-ring"); return parseFloat(getComputedStyle(e).strokeDashoffset) / e.getTotalLength(); });
   assert(Math.abs(ring) < 0.01, "end logo ring complete");
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#e-dot")).fill), "rgb(200, 116, 26)");
-  assert(end.includes("Join Unsolved"), "end card carries the join call: " + end);
+  assert(end.includes("Join unsolved"), "end card carries the join call: " + end);
   const pill = await page.evaluate(() => { const r = document.querySelector("#e-join").getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; });
   assert(pill[0] >= 0 && pill[2] <= 1080 && pill[3] <= 1080, "join pill inside the stage " + pill);
   const mark = await page.evaluate(() => { const r = document.querySelector("#e-mark").getBoundingClientRect(); const w = document.querySelector("#e-word").getBoundingClientRect(); return [r.bottom, w.y, w.bottom]; });
@@ -172,7 +172,7 @@ test("sound", async (page) => {
   assert.equal(buf.readUInt32LE(24), 44100, "sample rate");
   assert.equal(buf.readUInt16LE(34), 16, "16-bit");
   const dataSize = buf.readUInt32LE(40), dur = dataSize / (44100 * 4);
-  assert(Math.abs(dur - (304 * 60) / 170 - 4.5) < 0.01, "duration " + dur);
+  assert(Math.abs(dur - (300 * 60) / 170 - 4.5) < 0.01, "duration " + dur);
   const pcm = new Int16Array(buf.buffer.slice(buf.byteOffset + 44, buf.byteOffset + 44 + dataSize));
   let peak = 0;
   for (const v of pcm) peak = Math.max(peak, Math.abs(v));
@@ -223,14 +223,19 @@ test("browsing with a quick theme tap, search and Just Shipped", async (page) =>
   for (const n of ["People", "Sankalp Gaur", "Problems", "Sanitation complaints"]) assert(two.includes(n), "search: " + n);
   assert(!two.includes("Campus Coders"), "old results are gone");
   const sh = await film(83.5);
-  for (const n of ["Just Shipped", "Solved for your unsolved", "Unsolved", "The first 5 listings are free."]) assert(sh.includes(n), "shipped: " + n);
+  for (const n of ["Just Shipped", "Solved for your unsolved", "unsolved", "The first 5 listings are free."]) assert(sh.includes(n), "shipped: " + n);
   const un = await page.evaluate(() => { const r = document.querySelector("#sh-un").getBoundingClientRect(); return [r.x + r.width / 2, r.bottom]; });
   assert(Math.abs(un[0] - 540) < 1.5, "the listing stops in the middle " + un);
   assert(un[1] < (await page.evaluate(() => document.querySelector("#sh-l1").getBoundingClientRect().y)), "clear of the line below");
 });
+test("the opening moves on sooner, and the name is always lowercase", async (page) => {
+  const s = await page.evaluate(() => realOf(10) - realOf(4));
+  assert(s > 5 && s < 5.5, "the scattered part lasts " + s);
+  assert.equal(await page.evaluate(() => /Unsolved/.test(document.querySelector("#stage").textContent)), false);
+});
 test("every cut lands on a beat of the song", async (page) => {
   const beats = await page.evaluate(() => [15, 36.4, 44.4, 63.8, 90.9].map((f) => (realOf(f) * 170) / 60));
-  assert.deepEqual(beats.map((b) => +b.toFixed(6)), [48, 116, 144, 208, 304]);
+  assert.deepEqual(beats.map((b) => +b.toFixed(6)), [44, 112, 140, 204, 300]);
 });
 test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   const inside = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].every((e) => { const r = e.getBoundingClientRect(); return r.x >= 0 && r.y >= 0 && r.right <= 1080 && r.bottom <= 1080; }), sel);
@@ -270,10 +275,10 @@ test("payoff, steps and the closing call", async (page, at) => {
   // how it works + the payoff
   const sv = flat(await at(57.9));
   for (const n of ["How it works", "Post", "Discuss", "Build", "Solved"]) assert(sv.includes(n), "steps: " + n + " in " + sv);
-  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Solved");
+  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "solved");
   assert(await inside(".sv-node") && (await inside("#fcard")), "steps and card inside the stage");
   await at(55.9);
-  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "Unsolved", "problem is unsolved before the payoff");
+  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "unsolved", "problem is unsolved before the payoff");
   // the invitation, then the question, then the logo and the join call
   const cta = flat(await at(64.2));
   for (const n of ["Post it.", "Find one.", "Join the community."]) assert(cta.includes(n), "cta line: " + n);
@@ -304,7 +309,7 @@ test("payoff, steps and the closing call", async (page, at) => {
     };
     // Task 1: engine.
     assert.equal(await page.evaluate(() => DURATION), 94.8);
-    assert(Math.abs((await page.evaluate(() => LENGTH)) - 111.794) < 1e-3);
+    assert(Math.abs((await page.evaluate(() => LENGTH)) - 110.382) < 1e-3);
     await page.evaluate(() => seekReal((136 * 60) / 170));
     const slow = await page.evaluate(() => document.querySelector("#stage").innerHTML);
     await page.evaluate(() => seek(filmOf((136 * 60) / 170)));
