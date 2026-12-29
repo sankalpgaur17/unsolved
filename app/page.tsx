@@ -115,7 +115,7 @@ export default async function Home() {
                 id="query"
                 type="search"
                 autoComplete="off"
-                placeholder="Search problems, profiles or #tags"
+                placeholder="Search problems or people"
                 aria-label="Search problems and profiles"
               />
               <button
@@ -127,14 +127,19 @@ export default async function Home() {
                 ×
               </button>
             </label>
-            <button className="btn" id="filterBtn" aria-haspopup="dialog">
+            <button
+              className="btn"
+              id="filterBtn"
+              aria-haspopup="dialog"
+              title="Filters"
+            >
               <svg>
                 <use href="#sliders" />
               </svg>
               Filters
               <span className="badge" id="fcount" hidden></span>
             </button>
-            <button className="btn" id="randomBtn">
+            <button className="btn" id="randomBtn" title="Surprise me">
               <svg>
                 <use href="#shuffle" />
               </svg>
