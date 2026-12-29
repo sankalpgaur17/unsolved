@@ -93,7 +93,7 @@ scene(
   },
   `<div id="sh-all" class="abs" style="inset:0">
     <div id="sh-head" class="big" style="top:84px;font-size:104px">Just Shipped</div>
-    <div id="sh-sub" class="big" style="top:206px;font-size:44px;font-weight:500;letter-spacing:-.02em;color:var(--muted)">Solved for your unsolved</div>
+    <div id="sh-sub" class="big" style="top:206px;font-size:44px;font-weight:500;letter-spacing:-.02em;color:var(--muted)">Solved for your onsolved</div>
     <div class="abs" style="left:0;top:270px;width:1080px;height:470px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)">
       <div id="sh-row" class="abs" style="left:0;top:85px;width:4000px;height:240px">${Array.from({ length: 10 }, (_, i) =>
         i === UN

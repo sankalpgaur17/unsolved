@@ -109,7 +109,7 @@ export const groups: [string, Question[]][] = [
         also: [
           "Where do innovators find real problems?",
           "Website to find problems to solve as a developer",
-          "List of unsolved problems to work on",
+          "List of open problems to work on",
           "Real-world problems that need solutions",
           "Problems that need to be solved in daily life",
           "Problems in healthcare, education, environment, transportation, finance and technology that need solutions",

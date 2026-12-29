@@ -71,7 +71,7 @@ test("scene 3 logo morph", async (page, at) => {
     });
   const word = (id) => page.evaluate((id) => document.querySelector(id).textContent, id);
   await at(10.3);
-  assert.equal(await word("#l-word"), "unsolved");
+  assert.equal(await word("#l-word"), "onsolved");
   let i = await info();
   assert(i.frac > 0.9, "ring barely drawn at 10.3: " + i.frac);
   await at(11.8);
@@ -79,7 +79,7 @@ test("scene 3 logo morph", async (page, at) => {
   assert(i.frac > 0.05 && i.frac < 0.95, "mid-morph ring: " + i.frac);
   assert.equal(i.fill, "rgb(200, 116, 26)", "the ? dot is the amber logo dot throughout");
   await at(13.9);
-  assert.equal(await word("#l-word"), "onsolved", "the name turns into the brand with the logo");
+  assert.equal(await word("#l-word"), "onsolved", "the name under the logo");
   i = await info();
   assert(Math.abs(i.frac) < 0.01, "ring complete: " + i.frac);
   assert.equal(i.fill, "rgb(200, 116, 26)");
@@ -157,13 +157,14 @@ test("scene 6 close and end", async (page, at) => {
   const ring = await page.evaluate(() => { const e = document.querySelector("#e-ring"); return parseFloat(getComputedStyle(e).strokeDashoffset) / e.getTotalLength(); });
   assert(Math.abs(ring) < 0.01, "end logo ring complete");
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#e-dot")).fill), "rgb(200, 116, 26)");
+  assert.deepEqual(await page.evaluate(() => ["#e-h0", "#e-h1"].map((q) => document.querySelector(q).textContent + getComputedStyle(document.querySelector(q)).opacity)), ["Post your unsolved onsolved.1", "Find a solved onsolved.1"], "the hook");
   assert(end.includes("Join onsolved"), "end card carries the join call: " + end);
   const pill = await page.evaluate(() => { const r = document.querySelector("#e-join").getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; });
   assert(pill[0] >= 0 && pill[2] <= 1080 && pill[3] <= 1080, "join pill inside the stage " + pill);
   const mark = await page.evaluate(() => { const r = document.querySelector("#e-mark").getBoundingClientRect(); const w = document.querySelector("#e-word").getBoundingClientRect(); return [r.bottom, w.y, w.bottom]; });
   assert(pill[1] >= mark[2] - 1, "join pill sits below the wordmark " + pill + " " + mark);
   await at(66.2);
-  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "unsolved", "unsolved ? still on screen before the morph ends");
+  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "onsolved", "onsolved ? still on screen before the morph ends");
   const h1 = async (t) => { await at(t); return page.evaluate(() => document.querySelector("#stage").innerHTML); };
   assert.equal(await h1(72), await h1(71.99), "last frame is static");
 });
@@ -227,7 +228,7 @@ test("browsing with a quick theme tap, search and Just Shipped", async (page) =>
   for (const n of ["People", "Sankalp Gaur", "Problems", "Thousands of screenshots"]) assert(two.includes(n), "search: " + n);
   assert(!two.includes("Campus Photos"), "old results are gone");
   const sh = await film(83.5);
-  for (const n of ["Just Shipped", "Solved for your unsolved", "onsolved", "Built something that solves a problem?"]) assert(sh.includes(n), "shipped: " + n);
+  for (const n of ["Just Shipped", "Solved for your onsolved", "onsolved", "Built something that solves a problem?"]) assert(sh.includes(n), "shipped: " + n);
   assert(!/free/i.test(sh), "the temporary offer is not in the film");
   const un = await page.evaluate(() => { const r = document.querySelector("#sh-un").getBoundingClientRect(); return [r.x + r.width / 2, r.bottom]; });
   assert(Math.abs(un[0] - 540) < 1.5, "the listing stops in the middle " + un);
@@ -236,7 +237,7 @@ test("browsing with a quick theme tap, search and Just Shipped", async (page) =>
 test("the opening moves on sooner, and the name is always lowercase", async (page) => {
   const s = await page.evaluate(() => realOf(10) - realOf(4));
   assert(s > 5 && s < 5.5, "the scattered part lasts " + s);
-  assert.equal(await page.evaluate(() => /Unsolved/.test(document.querySelector("#stage").textContent)), false);
+  assert.equal(await page.evaluate(() => /Unsolved|Onsolved/.test(document.querySelector("#stage").textContent)), false);
 });
 test("every cut lands on a beat of the song", async (page) => {
   const beats = await page.evaluate(() => [15, 36.4, 44.4, 63.8, 90.9].map((f) => (realOf(f) * 170) / 60));
