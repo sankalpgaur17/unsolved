@@ -1,3 +1,4 @@
+import { clarityId } from "../../lib/clarity";
 import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/privacy",
@@ -88,6 +89,18 @@ export default function Privacy() {
               <li>Vercel: website hosting.</li>
               <li>Resend: sign-in emails.</li>
               <li>ImprovMX: forwarding email you send to us.</li>
+              {clarityId && (
+                <li>
+                  Microsoft Clarity: how visitors use the site, such as pages
+                  viewed, clicks and scrolling, including recordings of visits.
+                  What you type, your account pages and pop-up windows are
+                  hidden in them. See the{" "}
+                  <a href="https://privacy.microsoft.com/privacystatement">
+                    Microsoft Privacy Statement
+                  </a>
+                  .
+                </li>
+              )}
             </ul>
             <p>
               Because of this, your data may be processed outside India. We may
@@ -99,7 +112,10 @@ export default function Privacy() {
             <p>
               We use cookies to keep you signed in on this browser until you
               sign out or clear them, and your browser's storage to remember
-              your theme, layout and unsaved drafts. We do not use advertising cookies.
+              your theme, layout and unsaved drafts.{" "}
+              {clarityId &&
+                "Microsoft Clarity uses cookies to tell visits apart. "}
+              We do not use advertising cookies.
             </p>
           </section>
           <section>

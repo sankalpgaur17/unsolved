@@ -31,6 +31,7 @@ export default function AccountPage({
     <section
       className="wrap account-page"
       id="account-page"
+      data-clarity-mask="true"
       data-view={view}
       data-handle={handle}
     >

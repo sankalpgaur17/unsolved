@@ -77,6 +77,7 @@ function popNote(html, open) {
   if (!tray) {
     tray = document.createElement("div");
     tray.id = "note-tray";
+    tray.dataset.clarityMask = "true";
     tray.setAttribute("role", "status");
     dlg.addEventListener("close", () => document.body.append(tray));
   }

@@ -1,4 +1,5 @@
 import Enhance from "./Enhance";
+import { clarityId, clarityScript } from "../lib/clarity";
 // Draws the remembered sidebar before the first paint, so it does not blink on every page.
 const restoreRail = `try{var c=JSON.parse(sessionStorage.getItem("unsolved-rail-html")),t=document.getElementById("rail-toggle"),r=document.getElementById("sidebar");if(c){t.innerHTML=c[0];r.innerHTML=c[1];t.hidden=r.hidden=false;var s=localStorage.getItem("unsolved-rail"),o=matchMedia("(min-width: 900px)").matches&&(s?s==="open":matchMedia("(min-width: 1240px)").matches);document.body.toggleAttribute("data-rail-open",o);t.setAttribute("aria-expanded",String(o));t.setAttribute("aria-label",o?"Hide sidebar":"Show sidebar");document.body.style.setProperty("--head",document.querySelector("body>header").getBoundingClientRect().height+"px");r.querySelectorAll("a").forEach(function(a){a.getAttribute("href")===location.pathname?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")})}}catch(e){}`;
 
@@ -119,7 +120,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               type="button"
               aria-controls="sidebar"
               hidden
-            suppressHydrationWarning
+              data-clarity-mask="true"
+              suppressHydrationWarning
               dangerouslySetInnerHTML={{ __html: "" }}
             />
             <a className="brand" href="/#top" aria-label="unsolved home">
@@ -160,6 +162,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <aside
           hidden
           id="sidebar"
+          data-clarity-mask="true"
           aria-label="Your account"
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: "" }}
@@ -185,11 +188,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </div>
         </footer>
-        <dialog aria-labelledby="dialog-title">
+        <dialog aria-labelledby="dialog-title" data-clarity-mask="true">
           <div id="panel"></div>
         </dialog>
         <output hidden></output>
         <Enhance />
+        {clarityId && (
+          <script dangerouslySetInnerHTML={{ __html: clarityScript }} />
+        )}
       </body>
     </html>
   );
