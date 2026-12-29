@@ -2,7 +2,7 @@
 
 A 110 second, 1080x1080, 30 fps square film for X and LinkedIn. One continuous browser frame, real site captures in both themes, captions only (it plays muted too).
 
-Story: "Problem is the problem." → everything is scattered → `onsolved ?` becomes the logo → one stop place for students, innovators and people with real problems → a quick tour: the post box, "I face this", the discussion inside the post, search and categories, a badge → a repository of problems: the feed, a passing tap on dark mode and a discussion opening in its post → one search for people and problems → the member it finds, with badges → a seeker posts a real problem and solvers connect → how it works, ending in "solved" → the community → Just Shipped, with onsolved as the product → "Post it. Find one. Join the community." → "What's your unsolved?" → the logo, the "u" rolling into an "o", "Post your unsolved onsolved. Find a solved onsolved." and a "Join onsolved" call.
+Story: "Problem is the problem." → everything is scattered → `onsolved ?` becomes the logo → one stop place for students, innovators and people with real problems → a quick tour: the post box, "I face this", the discussion inside the post, search and categories, a badge → a repository of problems: the feed, a passing tap on dark mode and a discussion opening in its post → one search for people and problems → the member it finds, with badges → a seeker posts a real problem and solvers connect → how it works, ending in a finished fix → the community → Just Shipped, with onsolved as the product → "Post it. Find one. Join the community." → "Got a problem?" → the "?" becomes the logo → "Get it onsolved." and a "Join onsolved" call.
 
 ## Files
 

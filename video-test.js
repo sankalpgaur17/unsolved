@@ -119,7 +119,7 @@ test("scenes 4-5 site and features", async (page, at) => {
   // the post box takes a title, a description and #tags, and turns into a post without old-style pills
   assert(flat(await at(22.0)).includes("#photos"), "tags are typed in the description");
   const posted = flat(await at(25.8));
-  for (const n of ["Anonymous", "unsolved", "#Technology", "#photos", "I face this"]) assert(posted.includes(n), "post: " + n + " in " + posted);
+  for (const n of ["Anonymous", "#Technology", "#photos", "I face this"]) assert(posted.includes(n), "post: " + n + " in " + posted);
   const r = flat(await at(28.8));
   for (const n of ["Maya", "Arjun", "Lena", "Add to the discussion"]) assert(r.includes(n), n + " in the discussion");
   assert(await page.evaluate(() => { const c = document.querySelector("#pc").getBoundingClientRect(); return [...document.querySelectorAll("#pc .cmt, #pc-box")].every((e) => { const r = e.getBoundingClientRect(); return r.x >= c.x && r.right <= c.right && r.bottom <= c.bottom; }); }), "the discussion is inside the post");
@@ -151,20 +151,19 @@ test("scene 6 close and end", async (page, at) => {
   assert(hb[0] >= 0 && hb[2] <= 1080 && hb[3] <= 1080, "headline inside stage " + hb);
   const none = async () => page.evaluate(() => [...document.querySelectorAll("[id^=av-]")].every((e) => parseFloat(getComputedStyle(e).opacity) * parseFloat(getComputedStyle(e.parentElement).opacity) < 0.3 || getComputedStyle(e.closest(".scene")).display === "none"));
   const end = flat(await at(71));
-  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "onsolved");
   assert(!end.includes("community"), "end card: " + end);
   assert(await none(), "no avatars on the end card");
   const ring = await page.evaluate(() => { const e = document.querySelector("#e-ring"); return parseFloat(getComputedStyle(e).strokeDashoffset) / e.getTotalLength(); });
   assert(Math.abs(ring) < 0.01, "end logo ring complete");
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#e-dot")).fill), "rgb(200, 116, 26)");
-  assert.deepEqual(await page.evaluate(() => ["#e-h0", "#e-h1"].map((q) => document.querySelector(q).textContent + getComputedStyle(document.querySelector(q)).opacity)), ["Post your unsolved onsolved.1", "Find a solved onsolved.1"], "the hook");
+  assert.equal(await page.evaluate(() => { const e = document.querySelector("#e-line"); return e.textContent + getComputedStyle(e).opacity; }), "Get it onsolved.1");
   assert(end.includes("Join onsolved"), "end card carries the join call: " + end);
   const pill = await page.evaluate(() => { const r = document.querySelector("#e-join").getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; });
   assert(pill[0] >= 0 && pill[2] <= 1080 && pill[3] <= 1080, "join pill inside the stage " + pill);
-  const mark = await page.evaluate(() => { const r = document.querySelector("#e-mark").getBoundingClientRect(); const w = document.querySelector("#e-word").getBoundingClientRect(); return [r.bottom, w.y, w.bottom]; });
+  const mark = await page.evaluate(() => { const r = document.querySelector("#e-mark").getBoundingClientRect(); const w = document.querySelector("#e-line").getBoundingClientRect(); return [r.bottom, w.y, w.bottom]; });
   assert(pill[1] >= mark[2] - 1, "join pill sits below the wordmark " + pill + " " + mark);
   await at(66.2);
-  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "unsolved", "unsolved ? still on screen before the morph ends");
+  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "Got a problem");
   const h1 = async (t) => { await at(t); return page.evaluate(() => document.querySelector("#stage").innerHTML); };
   assert.equal(await h1(72), await h1(71.99), "last frame is static");
 });
@@ -281,16 +280,14 @@ test("payoff, steps and the closing call", async (page, at) => {
   // how it works + the payoff
   const sv = flat(await at(57.9));
   for (const n of ["How it works", "Post", "Discuss", "Build", "Solved"]) assert(sv.includes(n), "steps: " + n + " in " + sv);
-  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "solved");
   assert(await inside(".sv-node") && (await inside("#fcard")), "steps and card inside the stage");
-  await at(55.9);
-  assert.equal(await page.evaluate(() => document.querySelector("#sv-status").textContent), "unsolved", "problem is unsolved before the payoff");
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#pc-q, #sv-pill").length), 0, "problems carry no status label");
   // the invitation, then the question, then the logo and the join call
   const cta = flat(await at(64.2));
   for (const n of ["Post it.", "Find one.", "Join the community."]) assert(cta.includes(n), "cta line: " + n);
   assert(await inside(".cta-line"), "cta inside the stage");
   const ask = flat(await at(66.0));
-  assert(ask.includes("What's your"), "the question: " + ask);
+  assert(ask.includes("Got a problem"), "the question: " + ask);
   // captions share one style
   const caps = await page.evaluate(() => ["#cap-0", "#rp-cap", "#pf-cap", "#cn-cap"].map((s) => getComputedStyle(document.querySelector(s)).textTransform + getComputedStyle(document.querySelector(s)).letterSpacing));
   assert.equal(new Set(caps).size, 1, "all captions share one style: " + caps);

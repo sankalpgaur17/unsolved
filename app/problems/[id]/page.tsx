@@ -65,9 +65,7 @@ export default async function Problem({ params }: Props) {
         }}
       />
       <article>
-        <p>
-          {p.category} {p.status && " · " + p.status}
-        </p>
+        <p>{p.category}</p>
         <h1>{p.title}</h1>
         <p>
           {!p.starter && (p.person?.name || "Anonymous") + " · "}

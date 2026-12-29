@@ -7,7 +7,6 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const face = (p) => p.score + p.counts.face;
 const trending = (p) =>
   face(p) + 2 * p.comments.length + p.counts.urgent + p.counts.interest;
-const state = (p) => stateTag(p);
 // Examples belong to the carousel only. They never become community posts.
 const examples = [
   {
@@ -32,7 +31,7 @@ function slide(p, i) {
  <div class="meta">${esc(p.category)}<span class="state open">Example</span></div>
  <h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
  <div class="meta">${btn("plus", "Share your problem", "startPost()", "outline")}</div></article>`;
-  return `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} ${state(p)}</div><h3><a href="/problems/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`;
+  return `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} </div><h3><a href="/problems/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`;
 }
 function discovery(pub, rows) {
   const key = JSON.stringify([filters, openState, mode, $("#query").value]);

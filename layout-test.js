@@ -93,9 +93,16 @@ const base = "http://127.0.0.1:3001";
     const count = async () => ({
       all: parseInt(await list.locator("#count").textContent()),
       shown: await list.locator("#list article.fp").count(),
-      solved: await list.locator("#list article.fp .st.solved").count(),
+      solved: await list.evaluate(
+        () =>
+          [...document.querySelectorAll("#list article.fp")].filter(
+            (e) => d.posts.find((p) => p.id === e.dataset.id).status === "Solved",
+          ).length,
+      ),
     });
     const before = await count();
+    // Problems carry no solved or unsolved label.
+    assert.doesNotMatch(await list.locator("#list").innerText(), /^(un)?solved$/im);
     await list.locator("#states button", { hasText: "Solved" }).click();
     const solved = await count();
     assert(solved.shown > 0 && solved.shown === solved.solved, "only solved shown");
