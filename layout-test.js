@@ -16,7 +16,9 @@ const base = "http://127.0.0.1:3001";
       const page = await b.newPage({ viewport: { width, height } });
       page.setDefaultTimeout(6000);
       await page.goto(base + "/");
-      await page.locator("[data-post]:visible").first().click();
+      await page.waitForSelector("#list .fp-bar");
+      await page.click("#composer [name=title]");
+      await page.click("#composer-more");
       await page.locator("dialog button.cat").first().click();
       // Signing in resumes the post form: its buttons must be visible without scrolling.
       await page.waitForSelector("dialog[open] textarea");
@@ -90,8 +92,8 @@ const base = "http://127.0.0.1:3001";
     await list.waitForSelector("#states button");
     const count = async () => ({
       all: parseInt(await list.locator("#count").textContent()),
-      shown: await list.locator("#list article.pc").count(),
-      solved: await list.locator("#list article.pc .st.solved").count(),
+      shown: await list.locator("#list article.fp").count(),
+      solved: await list.locator("#list article.fp .st.solved").count(),
     });
     const before = await count();
     await list.locator("#states button", { hasText: "Solved" }).click();

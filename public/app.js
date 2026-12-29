@@ -517,17 +517,22 @@ function draw() {
       btn("", "Clear all", "filters={};draw()") +
       "</div>"
     : "";
-  $("#list").innerHTML =
+  const listHtml =
     !pub.length && mode !== "Saved" && !q && !Object.keys(filters).length
       ? '<article class="welcome">' +
         icon("lightbulb") +
         "<h2>What problem keeps coming up?</h2><p>Describe what happened, who it affects and what you’ve tried. You can share it anonymously.</p>" +
-        btn("plus", "Share the first problem", "gate(()=>edit())", "primary") +
+        btn("plus", "Share the first problem", "startPost()", "primary") +
         "</article>"
       : rows.slice(0, limit).map(tile).join("") ||
         "<article><h3>No problems here yet</h3>" +
           btn("compass", "Explore all problems", "reset()") +
           "</article>";
+  drawComposer();
+  keepPlace(() => {
+    $("#list").innerHTML = listHtml;
+    icons();
+  });
   $("#states").innerHTML = [
     ["", "All"],
     ["open", "Open"],
@@ -673,10 +678,10 @@ function people(id, kind) {
   );
   icons();
 }
-async function solve(id) {
+async function solve(id, full = true) {
   const adding = !post(id).solved;
   await api({ op: "solve", id, remove: !adding });
-  detail(id);
+  if (full) detail(id);
   if (adding) toast("Added to your Solved tab. Your name shows on this problem.");
 }
 function card(p, full = false) {
@@ -717,10 +722,40 @@ function burst(id) {
   });
 }
 function options(id) {
-  let p = post(id);
+  const p = post(id),
+    inFeed = !!$("#view-home"),
+    act = (i, t, f, on) => btn(i, t, "closeBox();" + f, "cat " + active(on));
   modal(
     "Problem actions",
-    btn("book-open", "Open discussion", `detail('${id}')`, "cat") +
+    (inFeed
+      ? btn("book-open", "Open full page", `expandProblem('${id}')`, "cat")
+      : btn("book-open", "Open discussion", `detail('${id}')`, "cat")) +
+      (inFeed
+        ? act(
+            "flame",
+            "Needs attention · " + p.counts.urgent,
+            `gate(()=>react('${id}','urgent',false))`,
+            p.active.includes("urgent"),
+          ) +
+          (d.solving && !(p.owner && p.anon)
+            ? act(
+                "circle-check",
+                p.solved ? "You solved this" : "I solved this",
+                `gate(()=>solve('${id}',false))`,
+                p.solved,
+              )
+            : "") +
+          (p.anon
+            ? ""
+            : act(
+                "bell",
+                p.active.includes("follow")
+                  ? "Following problem"
+                  : "Follow problem",
+                `gate(()=>react('${id}','follow',false))`,
+                p.active.includes("follow"),
+              ))
+        : "") +
       (p.owner
         ? btn("pencil", "Edit problem", `edit('${id}')`, "cat") +
           btn(
@@ -825,7 +860,7 @@ function detail(id, parent) {
         "</section>",
     );
   icons();
-  if (parent) $("textarea").focus();
+  if (parent) dlg.querySelector("textarea").focus();
 }
 function edit(id) {
   let p = post(id) || {};
@@ -867,12 +902,13 @@ function edit(id) {
       if (!id || p.draft) maybeAskFeedback("problem");
     },
   );
-  $("[name=category]").required = true;
+  const form = dlg.querySelector("form");
+  form.elements.category.required = true;
   wireEditor(draftKey, p.anon);
   window.saveDraft = async () => {
-    if (!$("form").reportValidity()) return;
+    if (!form.reportValidity()) return;
     await api({
-      ...Object.fromEntries(new FormData($("form"))),
+      ...Object.fromEntries(new FormData(form)),
       id,
       op: "post",
       draft: true,
@@ -900,7 +936,7 @@ function removePost(id) {
       btn("", "Cancel", "", "outline"),
     "Delete " + item,
     async () => {
-      const form = $("form"),
+      const form = panel.querySelector("form"),
         submit = form.querySelector("button.primary");
       const controls = panel.querySelectorAll("button");
       controls.forEach((b) => (b.disabled = true));

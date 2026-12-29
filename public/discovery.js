@@ -8,20 +8,6 @@ const face = (p) => p.score + p.counts.face;
 const trending = (p) =>
   face(p) + 2 * p.comments.length + p.counts.urgent + p.counts.interest;
 const state = (p) => stateTag(p);
-function tile(p, index) {
-  const go = `detail('${p.id}')`;
-  const reactTo = (k) => `gate(()=>react('${p.id}','${k}',false))`;
-  const help = p.owner
-    ? btn("pencil", "Edit", `edit('${p.id}')`, "outline")
-    : btn("", "Discuss", go, "primary");
-  return `<article class="pc" data-id="${esc(p.id)}" style="animation-delay:${Math.min(index, 5) * 35}ms" onclick="if(!event.composedPath().some(el=>el.matches?.('a,button'))&&!getSelection().toString())${go}">
- <div><div class="meta">${btn("", esc(p.category), `category(${JSON.stringify(p.category)})`, "linkbtn")}${state(p)}${space}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div>
- <h2><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey){event.preventDefault();${go}}">${esc(p.title)}</a></h2>
- <p class="ex">${esc(p.body)}</p><div class="tags">${p.tags.map(tag).join("")}</div>
- <div class="meta stats">${btn("hand", "<b>" + face(p) + "</b> face this", reactTo("face"), active(p.active.includes("face")), "I face this too")}${btn("message-circle", p.comments.length + " comments", go, "", "Discussion")}</div>
- <div class="meta sub2">${byline(p)}${age(p)} ${esc(p.location)}</div></div>
- <div class="pc-side">${help}${btn("share-2", "", `share('${p.id}')`, "outline", "Share link")}${btn("bookmark", "", reactTo("save"), "outline " + active(p.active.includes("save")), "Save problem")}</div></article>`;
-}
 // Examples belong to the carousel only. They never become community posts.
 const examples = [
   {
@@ -45,7 +31,7 @@ function slide(p, i) {
     return `<article class="sc example" data-pos="${i}">
  <div class="meta">${esc(p.category)}<span class="state open">Example</span></div>
  <h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
- <div class="meta">${btn("plus", "Share your problem", "gate(()=>edit())", "outline")}</div></article>`;
+ <div class="meta">${btn("plus", "Share your problem", "startPost()", "outline")}</div></article>`;
   return `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} ${state(p)}</div><h3><a href="/problems/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`;
 }
 function discovery(pub, rows) {
@@ -177,6 +163,7 @@ function expandProblem(id) {
         openState,
         mode,
         limit,
+        open: [...feed.open],
         y: scrollY,
       },
     },
@@ -216,7 +203,7 @@ window.addEventListener("pageshow", (e) => {
   if (e.persisted && d) route();
 });
 function wireEditor(key, anonymous) {
-  const form = $("form");
+  const form = dlg.querySelector("form");
   const status = $("#autosave");
   const preview = () => {
     const f = form.elements;
@@ -252,7 +239,7 @@ $("#theme").onclick = theme;
 $("#feedback").onclick = () => gate(feedbackForm);
 document
   .querySelectorAll("[data-post]")
-  .forEach((b) => (b.onclick = () => d && gate(() => edit())));
+  .forEach((b) => (b.onclick = () => d && startPost()));
 document
   .querySelectorAll("[data-topic]")
   .forEach((b) => (b.onclick = () => d && category(b.dataset.topic)));
@@ -297,6 +284,7 @@ if (returnedFeed) {
   mode = returnedFeed.mode;
   filters = returnedFeed.filters;
   openState = returnedFeed.openState || "";
+  returnedFeed.open?.forEach((id) => feed.open.add(id));
 }
 // A page prepared in the background (see the rules in layout.tsx) refreshes its data when it is shown.
 if (document.prerendering)

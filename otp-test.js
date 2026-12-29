@@ -184,7 +184,7 @@ mock.listen(0, "127.0.0.1", async () => {
       page.getByRole("button", { name: t, exact: true }).click();
     await page.goto("http://127.0.0.1:3019");
     await page.waitForSelector("#feedback:enabled");
-    await click("Post a problem");
+    await click("More options");
     await page.fill("[name=email]", "test@example.org");
     await click("Send code");
     const verify = async (code) => {
@@ -228,7 +228,7 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.waitForSelector('.error:text("taken")');
     await page.fill("[name=handle]", "example");
     await click("Save profile");
-    await page.waitForSelector("[name=title]");
+    await page.waitForSelector("dialog [name=title]");
     await page.context().clearCookies();
     assert.equal(
       await page.evaluate(() => !!sessionStorage.getItem("unsolved-session")),
@@ -256,12 +256,11 @@ mock.listen(0, "127.0.0.1", async () => {
       null,
     );
     await page.keyboard.press("Escape");
-    await click("Post a problem");
-    await page.fill("[name=title]", "Community test");
-    await page.fill("textarea", "Sample description");
-    await page.selectOption("[name=category]", "Education");
-    await page.check("[name=anon]");
-    await click("Publish");
+    await page.fill("#composer [name=title]", "Community test");
+    await page.fill("#composer [name=body]", "Sample description #sample");
+    await page.selectOption("#composer [name=category]", "Education");
+    await page.getByText("Post anonymously").click();
+    await click("Post problem");
     await page.waitForSelector("h2 a:text('Community test')");
     assert.equal(
       tables.problems[0].author_id,
@@ -289,7 +288,7 @@ mock.listen(0, "127.0.0.1", async () => {
       sessionStorage.setItem("unsolved-session", "private-test-token"),
     );
     await sender.goto("http://127.0.0.1:3019");
-    await sender.waitForSelector("#list .pc-side");
+    await sender.waitForSelector("#list .fp-bar");
     const postId = tables.problems[0].id;
     const path = "/problems/" + postId;
     const html = await (await page.request.get(path)).text();
@@ -303,7 +302,7 @@ mock.listen(0, "127.0.0.1", async () => {
     const sitemap = await (await page.request.get("/sitemap.xml")).text();
     assert(sitemap.includes(path));
     assert(html.includes('rel="canonical"') && html.includes(path));
-    await sender.click("#list h2 a");
+    await sender.evaluate(() => detail(d.posts[0].id));
     await sender.waitForSelector("dialog.drawer");
     assert.equal(await sender.locator("dialog button.person").count(), 0);
     assert.doesNotMatch(
@@ -420,9 +419,9 @@ mock.listen(0, "127.0.0.1", async () => {
       created_at: new Date().toISOString(),
     });
     await sender.goto("http://127.0.0.1:3019");
-    await sender.waitForSelector("#list .pc-side");
+    await sender.waitForSelector("#list .fp-bar");
     assert.doesNotMatch(await sender.innerText("#list"), /Anonymous|Updated/);
-    await sender.click("#list h2 a");
+    await sender.evaluate(() => detail(d.posts[0].id));
     await sender.waitForSelector("dialog.drawer");
     assert.doesNotMatch(await sender.innerText("dialog"), /I have a solution/);
     console.log(

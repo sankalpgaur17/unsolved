@@ -1,4 +1,5 @@
 import { published, type Post } from "../lib/public";
+import Composer from "./Composer";
 import Showcase from "./Showcase";
 import { Schema, metadataFor, origin, pathFor } from "../lib/seo";
 export const dynamic = "force-dynamic";
@@ -16,6 +17,20 @@ function ProblemCard({ post: p }: { post: Post }) {
           <a href={pathFor(p.id)}>{p.title}</a>
         </h2>
         <p className="ex">{p.body.slice(0, 240)}</p>
+      </div>
+    </article>
+  );
+}
+function FeedPost({ post: p }: { post: Post }) {
+  return (
+    <article className="fp">
+      <span className="fp-pic" aria-hidden="true"></span>
+      <div className="fp-main">
+        <div className="fp-who">{p.category}</div>
+        <h2>
+          <a href={pathFor(p.id)}>{p.title}</a>
+        </h2>
+        <p className="fp-text short">{p.body.slice(0, 400)}</p>
       </div>
     </article>
   );
@@ -147,9 +162,10 @@ export default async function Home() {
           <div className="chips" id="active" aria-label="Active filters"></div>
           <div id="profile-results" aria-live="polite"></div>
           <p className="count" id="count" aria-live="polite"></p>
+          <Composer />
           <div className="list" id="list">
             {posts.slice(0, 9).map((p) => (
-              <ProblemCard key={p.id} post={p} />
+              <FeedPost key={p.id} post={p} />
             ))}
           </div>
           <div className="more">

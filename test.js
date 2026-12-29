@@ -12,7 +12,7 @@ const { chromium } = require("playwright"),
       p.setDefaultTimeout(6000);
       p.on("pageerror", console.log);
       await p.goto("http://127.0.0.1:3001");
-      await p.waitForSelector("#list .pc-side");
+      await p.waitForSelector("#list .fp-bar");
       await p.screenshot({ path: p === a ? "/tmp/a.png" : "/tmp/c.png" });
     }
     const click = (p, name) =>
@@ -22,12 +22,12 @@ const { chromium } = require("playwright"),
         .first()
         .click();
     await click(a, "Post a problem");
+    await a.keyboard.type("Private test");
+    await a.fill("#composer [name=body]", "Example");
+    await a.selectOption("#composer [name=category]", "Education");
+    await click(a, "Post anonymously");
+    await click(a, "Post problem");
     await a.locator("dialog button.cat").first().click();
-    await a.fill("[name=title]", "Private test");
-    await a.fill("textarea", "Example");
-    await a.selectOption("select[name=category]", "Education");
-    await a.check("[name=anon]");
-    await click(a, "Publish");
     await a.waitForSelector('h2 a:text("Private test")');
     // first problem: a one-time feedback card appears and can be answered
     await a.waitForSelector("#fb-ask");
@@ -39,13 +39,13 @@ const { chromium } = require("playwright"),
     await c.reload();
     await c.fill("#query", "Private test");
     await c.locator("#list h2 a").first().click();
-    await c.waitForSelector("dialog.drawer");
-    assert.equal(await c.locator("dialog button.person").count(), 0);
+    await c.waitForSelector("#list .thread");
+    assert.equal(await c.locator("#list button.person").count(), 0);
     assert.doesNotMatch(
-      await c.innerText("dialog"),
+      await c.innerText("#list"),
       /Connect|Follow|solution request/,
     );
-    await c.fill("textarea", "Great post");
+    await c.fill("#list .thread textarea", "Great post");
     await click(c, "Comment");
     await c.locator("dialog button.cat").nth(1).click();
 

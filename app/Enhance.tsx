@@ -10,6 +10,7 @@ export default function Enhance() {
       "/account.js",
       "/pages.js",
       "/badges.js",
+      "/feed.js",
       "/discovery.js",
     ]) {
       const script = document.createElement("script");

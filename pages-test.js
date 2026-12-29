@@ -1,17 +1,14 @@
 const { chromium } = require("playwright"),
   assert = require("node:assert/strict");
 const base = "http://127.0.0.1:3001";
-// Demo sign-in: "Post a problem" opens the sample-member chooser; pick the first member.
+// Demo sign-in: "Sign in" opens the sample-member chooser; pick the first member.
 async function signIn(page) {
   await page
-    .getByText("Post a problem", { exact: true })
-    .filter({ visible: true })
-    .first()
+    .locator("#account")
+    .getByRole("button", { name: "Sign in" })
     .click();
   await page.locator("dialog button.cat").first().click();
   await page.waitForSelector("#sidebar:not([hidden])");
-  // Signing in resumes the "Post a problem" form; close it.
-  await page.keyboard.press("Escape");
   await page.waitForSelector("dialog", { state: "hidden" });
 }
 (async () => {
@@ -45,8 +42,8 @@ async function signIn(page) {
     await page.context().clearCookies();
     await page.goto(base + "/");
     // a regular member never sees the Admin link, and /admin tells them it is not available
-    await page.waitForSelector("#list .pc-side");
-    await page.getByText("Post a problem", { exact: true }).filter({ visible: true }).first().click();
+    await page.waitForSelector("#list .fp-bar");
+    await page.locator("#account").getByRole("button", { name: "Sign in" }).click();
     await page.locator("dialog button.cat").nth(1).click();
     await page.waitForSelector("#sidebar:not([hidden])");
     await page.keyboard.press("Escape");
@@ -75,7 +72,7 @@ async function signIn(page) {
 
     // Task 2: the sidebar entries are real links, and the current page is marked.
     await page.goto(base + "/");
-    await page.waitForSelector("#list .pc-side");
+    await page.waitForSelector("#list .fp-bar");
     await signIn(page);
     for (const href of [
       "/profile",
@@ -146,12 +143,8 @@ async function signIn(page) {
 
     // Task 4: My problems is an X-style timeline with tabs.
     await page.goto(base + "/");
-    await page.waitForSelector("#list .pc-side");
-    await page
-      .getByText("Post a problem", { exact: true })
-      .filter({ visible: true })
-      .first()
-      .click();
+    await page.waitForSelector("#list .fp-bar");
+    await page.click("#composer-more");
     await page.fill("dialog [name=title]", "Pages timeline check");
     await page.fill(
       "dialog [name=body]",
@@ -184,16 +177,13 @@ async function signIn(page) {
     await page.waitForSelector("#account-body");
     assert.doesNotMatch(await page.innerText("#account-body"), /undefined/);
     await page.goto(base + "/");
-    await page.waitForSelector("#list .pc-side");
+    await page.waitForSelector("#list .fp-bar");
     await page.locator("#list h2 a").first().click();
-    await page.waitForSelector("dialog[open] textarea[name=text]");
-    await page.fill("dialog textarea[name=text]", "Pages test comment");
-    await page.click("dialog button.primary");
-    await page.waitForFunction(() =>
-      document
-        .querySelector("dialog")
-        ?.textContent.includes("Pages test comment"),
-    );
+    await page.fill("#list .thread textarea", "Pages test comment");
+    await page.click("#list .thread button.primary");
+    await page
+      .locator("#list .cm", { hasText: "Pages test comment" })
+      .waitFor();
     await page.goto(base + "/discussions");
     await page.waitForSelector("#account-body article");
     assert.match(await page.innerText("#account-body"), /Pages test comment/);
@@ -208,12 +198,8 @@ async function signIn(page) {
 
     // Task 6: profile and member pages.
     await page.goto(base + "/");
-    await page.waitForSelector("#list .pc-side");
-    await page
-      .getByText("Post a problem", { exact: true })
-      .filter({ visible: true })
-      .first()
-      .click();
+    await page.waitForSelector("#list .fp-bar");
+    await page.click("#composer-more");
     await page.fill("dialog [name=title]", "Anonymous pages check");
     await page.fill(
       "dialog [name=body]",
@@ -256,7 +242,7 @@ async function signIn(page) {
         ?.textContent.includes("Member not found."),
     );
     await page.goto(base + "/");
-    await page.waitForSelector("#list .pc-side");
+    await page.waitForSelector("#list .fp-bar");
     const other = await page.evaluate(
       () => d.posts.find((p) => p.person && p.person.i !== d.me).person,
     );
@@ -594,7 +580,7 @@ async function signIn(page) {
       "Show more kept after redraw",
     );
     await page.goto(base + "/");
-    await page.waitForSelector("#list .pc-side");
+    await page.waitForSelector("#list .fp-bar");
     const threadOrder = await page.evaluate(async () => {
       const [a, b] = d.posts
         .filter((p) => !p.draft)
@@ -646,12 +632,11 @@ async function signIn(page) {
       ).newPage();
       p.setDefaultTimeout(6000);
       await p.goto(base + "/");
-      await p.waitForSelector("#list .pc-side");
+      await p.waitForSelector("#list .fp-bar");
       if (member !== undefined) {
         await p
-          .getByText("Post a problem", { exact: true })
-          .filter({ visible: true })
-          .first()
+          .locator("#account")
+          .getByRole("button", { name: "Sign in" })
           .click();
         await p.locator("dialog button.cat").nth(member).click();
         await p.waitForSelector("#sidebar:not([hidden])");
@@ -715,7 +700,7 @@ async function signIn(page) {
     );
     // Problems a tool could solve lead the default list and the featured cards.
     await page.goto(base + "/");
-    await page.waitForSelector("#list .pc-side");
+    await page.waitForSelector("#list .fp-bar");
     const toolOrder = await page.evaluate(() =>
       [...document.querySelectorAll("#list article[data-id]")].map((a) =>
         Number(post(a.dataset.id).tool),
@@ -738,7 +723,7 @@ async function signIn(page) {
       "Edit profile clears the line",
     );
     await page.goto(base + "/");
-    await page.waitForSelector("#list .pc-side");
+    await page.waitForSelector("#list .fp-bar");
     await page.click("#filterBtn");
     assert.equal(
       await page.locator("dialog select[name=status] option").first().innerText(),
@@ -768,7 +753,7 @@ async function signIn(page) {
       ),
       "none",
     );
-    await page.route(/\/(app|account|pages|badges|discovery)\.js/, (r) => r.abort());
+    await page.route(/\/(app|account|pages|badges|feed|discovery)\.js/, (r) => r.abort());
     await page.goto(base + "/settings");
     assert.equal(
       await page
@@ -777,7 +762,7 @@ async function signIn(page) {
       "Settings",
       "Sidebar is restored without the app scripts",
     );
-    await page.unroute(/\/(app|account|pages|badges|discovery)\.js/);
+    await page.unroute(/\/(app|account|pages|badges|feed|discovery)\.js/);
     console.log("pages-test passed");
   } finally {
     await b.close();
