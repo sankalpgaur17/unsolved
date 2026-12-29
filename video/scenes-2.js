@@ -1,10 +1,11 @@
-// ---- Scene 3: "unsolved ?" morphs into the logo (10-15s), then an iris opens the next scene.
+// ---- Scene 3: "unsolved ?" morphs into the logo and the name onsolved (10-15s), then an iris opens the next scene.
 const RING = "M20 5a15 15 0 1 0 14.2 10";
+const U_W = 0.56, O_W = 0.567; // letter widths in em
 const LOGO = { size: 300, left: 390, top: 230 }; // final mark box on the stage
 const dotAt = (x, y, r) => ({ x, y, r });
 // The morph is shared by the reveal (scene 3) and the closing beat. `p` prefixes element ids,
 // `uu` is the scene-3 clock: morph 1.0-2.6, wordmark settles by 3.0.
-const logoHtml = (p, iris) => `<div id="${p}word" class="big" style="top:400px;font-size:150px;font-weight:600">unsolved</div>
+const logoHtml = (p, iris) => `<div id="${p}word" class="big" style="top:400px;font-size:150px;font-weight:600"><span id="${p}first" style="display:inline-block;text-align:center">u</span>nsolved</div>
    <svg id="${p}mark" class="abs" style="width:160px;height:160px;left:780px;top:398px;transform-origin:50% 50%" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
      <path id="${p}hook" d="${Q_HOOK}" stroke="#1f4e79" stroke-width="4.5" pathLength="100" stroke-dasharray="100"/>
      <path id="${p}ring" d="${RING}" stroke="#1f4e79" stroke-width="4.5"/>
@@ -33,6 +34,12 @@ function logoMorph(p, uu) {
   const w = step(uu, 1.0, 3.0, ease.inOut), word = $("#" + p + "word");
   word.style.transform = `translate(${lerp(-100, 0, w)}px, ${lerp(0, 235, w)}px) scale(${lerp(1, 0.72, w)})`;
   word.style.opacity = step(uu, 0, 0.5);
+  // While the ring closes, the "u" rolls out and an "o" rolls in: unsolved becomes onsolved.
+  const first = $("#" + p + "first"), out = step(uu, 1.5, 1.85, ease.inOut), into = step(uu, 1.85, 2.3, ease.out), turned = uu >= 1.85;
+  first.textContent = turned ? "o" : "u";
+  first.style.width = lerp(U_W, O_W, step(uu, 1.5, 2.3, ease.inOut)) + "em";
+  first.style.opacity = turned ? into : 1 - out;
+  first.style.transform = `translateY(${turned ? lerp(0.55, 0, into) : -0.55 * out}em)`;
   mark.style.opacity = step(uu, 0, 0.5);
   mark.style.transform = `scale(${lerp(0.94, 1, step(uu, 0, 0.5))})`;
 }
@@ -63,5 +70,5 @@ scene(
   },
   logoHtml("e-", false) +
     `<div id="e-ask" class="big" style="top:250px;font-size:76px;font-weight:600;opacity:0">What's your</div>
-   <div id="e-join" class="pill" style="left:350px;top:800px;width:380px;height:92px;background:var(--accent);color:#fff;font-size:40px;opacity:0"><span>Join unsolved</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="margin-left:12px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>`,
+   <div id="e-join" class="pill" style="left:350px;top:800px;width:380px;height:92px;background:var(--accent);color:#fff;font-size:40px;opacity:0"><span>Join onsolved</span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="margin-left:12px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>`,
 );

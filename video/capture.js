@@ -25,12 +25,12 @@ const base = "http://127.0.0.1:3001", out = path.join(__dirname, "shots");
   await shot("repo");
   await page.evaluate(() => scrollTo(0, 0));
   // The free listing offer is temporary, so it is left out of the shots.
-  // unsolved is the first product in Just Shipped; the scroller is frozen so both themes line up exactly.
+  // onsolved is the first product in Just Shipped; the scroller is frozen so both themes line up exactly.
   await page.addStyleTag({ content: ".marquee-track{animation:none!important}.showcase strong{display:none}" });
   await page.evaluate(() => {
     const slot = document.querySelector(".marquee .slot");
     slot.classList.remove("empty");
-    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>unsolved</span>';
+    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>onsolved</span>';
   });
   await shot("home-full", { fullPage: true });
   await page.locator("#theme").click();
@@ -48,7 +48,7 @@ const base = "http://127.0.0.1:3001", out = path.join(__dirname, "shots");
   await feed.evaluate(() => {
     const slot = document.querySelector(".marquee .slot");
     slot.classList.remove("empty");
-    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>unsolved</span>';
+    slot.innerHTML = '<img src="/logo.svg" width="48" height="48"><span>onsolved</span>';
   });
   const talk = feed.locator("#list .fp", { hasText: "Duplicate photos" });
   const box = (el) => el.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map((v) => +v.toFixed(2)); });

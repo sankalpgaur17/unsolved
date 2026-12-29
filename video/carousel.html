@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>unsolved launch carousel</title>
+<html lang="en"><head><meta charset="utf-8"><title>onsolved launch carousel</title>
 <style>
 @font-face{font-family:Geist;font-weight:400;src:url(fonts/geist-latin-400-normal.woff2)}
 @font-face{font-family:Geist;font-weight:500;src:url(fonts/geist-latin-500-normal.woff2)}
@@ -76,13 +76,13 @@ const SLIDES = [
   `<h2>Built the fix?<br><b>Ship it here.</b></h2>
    <p class="sub" style="top:450px">Just Shipped puts products that solve a problem on the home page.</p>
    ${[-190, 850].map((x) => `<div style="left:${x}px;top:750px;width:360px;height:330px;border-radius:26px;border:5px dashed #c3ccd6;color:#8a95a3;font-size:110px;font-weight:400;display:flex;align-items:center;justify-content:center">+</div>`).join("")}
-   <div class="card" style="left:330px;top:700px;width:420px;height:430px;border:3px solid var(--accent);border-radius:30px;box-shadow:0 30px 70px rgba(31,78,121,.24)"><div style="left:100px;top:52px;width:214px;height:214px">${ring()}</div><div style="left:0;right:0;top:304px;text-align:center;font-size:58px;font-weight:700;letter-spacing:-.035em">unsolved</div></div>`,
+   <div class="card" style="left:330px;top:700px;width:420px;height:430px;border:3px solid var(--accent);border-radius:30px;box-shadow:0 30px 70px rgba(31,78,121,.24)"><div style="left:100px;top:52px;width:214px;height:214px">${ring()}</div><div style="left:0;right:0;top:304px;text-align:center;font-size:58px;font-weight:700;letter-spacing:-.035em">onsolved</div></div>`,
   `<h2 style="top:330px;font-size:150px;color:#fff">What’s your<br>unsolved<span style="display:inline-block;width:150px;height:150px;vertical-align:-22px;margin-left:-6px">${q("#fff", "#f0a24e")}</span></h2>
    <p class="sub" style="top:710px;color:#d5e3f1;right:180px">Post one problem you face this week. Someone may already want to solve it.</p>
-   <div class="pill" style="left:80px;top:930px;height:128px;padding:0 54px;background:#fff;color:var(--accent);font-size:56px;letter-spacing:-.02em;border-radius:26px">unsolved.live ${arrow("#1f4e79", 54)}</div>`,
+   <div class="pill" style="left:80px;top:930px;height:128px;padding:0 54px;background:#fff;color:var(--accent);font-size:56px;letter-spacing:-.02em;border-radius:26px">onsolved.com ${arrow("#1f4e79", 54)}</div>`,
 ];
 document.body.insertAdjacentHTML("beforeend", SLIDES.map((h, i) => {
   const end = i === SLIDES.length - 1;
-  return `<section class="s"${end ? ' style="background:radial-gradient(circle 900px at 1000px 1300px,#2f6ca3,rgba(47,108,163,0)),var(--accent)"' : ""}><div class="top"${end ? ' style="color:#fff"' : ""}><span>${end ? ring("#fff", "#f0a24e") : ring()}unsolved</span><em${end ? ' style="color:#d5e3f1"' : ""}>${i + 1} / ${SLIDES.length}</em></div>${h}</section>`;
+  return `<section class="s"${end ? ' style="background:radial-gradient(circle 900px at 1000px 1300px,#2f6ca3,rgba(47,108,163,0)),var(--accent)"' : ""}><div class="top"${end ? ' style="color:#fff"' : ""}><span>${end ? ring("#fff", "#f0a24e") : ring()}onsolved</span><em${end ? ' style="color:#d5e3f1"' : ""}>${i + 1} / ${SLIDES.length}</em></div>${h}</section>`;
 }).join(""));
 </script></body></html>

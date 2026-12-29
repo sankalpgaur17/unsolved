@@ -20,6 +20,6 @@ const fs = require("fs"), path = require("path");
   const d = await b.newPage();
   await d.setContent(`<style>@page{size:1080px 1350px;margin:0}body{margin:0}img{display:block;width:1080px;height:1350px;break-after:page}img:last-child{break-after:auto}</style>` + files.map((f) => `<img src="data:image/png;base64,${fs.readFileSync(f, "base64")}">`).join(""));
   await d.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
-  await d.pdf({ path: path.join(out, "unsolved-carousel.pdf"), width: "1080px", height: "1350px", printBackground: true });
+  await d.pdf({ path: path.join(out, "onsolved-carousel.pdf"), width: "1080px", height: "1350px", printBackground: true });
   await b.close();
 })();

@@ -69,7 +69,9 @@ test("scene 3 logo morph", async (page, at) => {
         m: [m.x, m.y, m.right, m.bottom], w: [w.x, w.y, w.right, w.bottom],
         wop: parseFloat(getComputedStyle(document.querySelector("#l-word")).opacity) };
     });
-  assert(flat(await at(10.3)).includes("unsolved"));
+  const word = (id) => page.evaluate((id) => document.querySelector(id).textContent, id);
+  await at(10.3);
+  assert.equal(await word("#l-word"), "unsolved");
   let i = await info();
   assert(i.frac > 0.9, "ring barely drawn at 10.3: " + i.frac);
   await at(11.8);
@@ -77,6 +79,7 @@ test("scene 3 logo morph", async (page, at) => {
   assert(i.frac > 0.05 && i.frac < 0.95, "mid-morph ring: " + i.frac);
   assert.equal(i.fill, "rgb(200, 116, 26)", "the ? dot is the amber logo dot throughout");
   await at(13.9);
+  assert.equal(await word("#l-word"), "onsolved", "the name turns into the brand with the logo");
   i = await info();
   assert(Math.abs(i.frac) < 0.01, "ring complete: " + i.frac);
   assert.equal(i.fill, "rgb(200, 116, 26)");
@@ -148,18 +151,19 @@ test("scene 6 close and end", async (page, at) => {
   assert(hb[0] >= 0 && hb[2] <= 1080 && hb[3] <= 1080, "headline inside stage " + hb);
   const none = async () => page.evaluate(() => [...document.querySelectorAll("[id^=av-]")].every((e) => parseFloat(getComputedStyle(e).opacity) * parseFloat(getComputedStyle(e.parentElement).opacity) < 0.3 || getComputedStyle(e.closest(".scene")).display === "none"));
   const end = flat(await at(71));
-  assert(end.includes("unsolved") && !end.includes("community"), "end card: " + end);
+  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "onsolved");
+  assert(!end.includes("community"), "end card: " + end);
   assert(await none(), "no avatars on the end card");
   const ring = await page.evaluate(() => { const e = document.querySelector("#e-ring"); return parseFloat(getComputedStyle(e).strokeDashoffset) / e.getTotalLength(); });
   assert(Math.abs(ring) < 0.01, "end logo ring complete");
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#e-dot")).fill), "rgb(200, 116, 26)");
-  assert(end.includes("Join unsolved"), "end card carries the join call: " + end);
+  assert(end.includes("Join onsolved"), "end card carries the join call: " + end);
   const pill = await page.evaluate(() => { const r = document.querySelector("#e-join").getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom]; });
   assert(pill[0] >= 0 && pill[2] <= 1080 && pill[3] <= 1080, "join pill inside the stage " + pill);
   const mark = await page.evaluate(() => { const r = document.querySelector("#e-mark").getBoundingClientRect(); const w = document.querySelector("#e-word").getBoundingClientRect(); return [r.bottom, w.y, w.bottom]; });
   assert(pill[1] >= mark[2] - 1, "join pill sits below the wordmark " + pill + " " + mark);
-  const mid = await at(66.2);
-  assert(mid.includes("unsolved"), "unsolved ? still on screen before the morph ends");
+  await at(66.2);
+  assert.equal(await page.evaluate(() => document.querySelector("#e-word").textContent), "unsolved", "unsolved ? still on screen before the morph ends");
   const h1 = async (t) => { await at(t); return page.evaluate(() => document.querySelector("#stage").innerHTML); };
   assert.equal(await h1(72), await h1(71.99), "last frame is static");
 });
@@ -223,7 +227,7 @@ test("browsing with a quick theme tap, search and Just Shipped", async (page) =>
   for (const n of ["People", "Sankalp Gaur", "Problems", "Thousands of screenshots"]) assert(two.includes(n), "search: " + n);
   assert(!two.includes("Campus Photos"), "old results are gone");
   const sh = await film(83.5);
-  for (const n of ["Just Shipped", "Solved for your unsolved", "unsolved", "Built something that solves a problem?"]) assert(sh.includes(n), "shipped: " + n);
+  for (const n of ["Just Shipped", "Solved for your unsolved", "onsolved", "Built something that solves a problem?"]) assert(sh.includes(n), "shipped: " + n);
   assert(!/free/i.test(sh), "the temporary offer is not in the film");
   const un = await page.evaluate(() => { const r = document.querySelector("#sh-un").getBoundingClientRect(); return [r.x + r.width / 2, r.bottom]; });
   assert(Math.abs(un[0] - 540) < 1.5, "the listing stops in the middle " + un);

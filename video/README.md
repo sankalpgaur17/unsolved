@@ -1,8 +1,8 @@
-# Unsolved launch film
+# onsolved launch film
 
 A 110 second, 1080x1080, 30 fps square film for X and LinkedIn. One continuous browser frame, real site captures in both themes, captions only (it plays muted too).
 
-Story: "Problem is the problem." → everything is scattered → `unsolved ?` becomes the logo → one stop place for students, innovators and people with real problems → a quick tour: the post box, "I face this", the discussion inside the post, search and categories, a badge → a repository of problems: the feed, a passing tap on dark mode and a discussion opening in its post → one search for people and problems → the member it finds, with badges → a seeker posts a real problem and solvers connect → how it works, ending in "solved" → the community → Just Shipped, with Unsolved as the product → "Post it. Find one. Join the community." → "What's your unsolved?" → the logo and a "Join Unsolved" call.
+Story: "Problem is the problem." → everything is scattered → `unsolved ?` becomes the logo and the name onsolved → one stop place for students, innovators and people with real problems → a quick tour: the post box, "I face this", the discussion inside the post, search and categories, a badge → a repository of problems: the feed, a passing tap on dark mode and a discussion opening in its post → one search for people and problems → the member it finds, with badges → a seeker posts a real problem and solvers connect → how it works, ending in "solved" → the community → Just Shipped, with onsolved as the product → "Post it. Find one. Join the community." → "What's your unsolved?" → the logo and a "Join onsolved" call.
 
 ## Files
 
@@ -13,13 +13,13 @@ Story: "Problem is the problem." → everything is scattered → `unsolved ?` be
 - `music.py`: synthesizes the touch, toggle and scene-change sounds, and lays them over an instrumental passed with `--song`.
 - `carousel.html`, `carousel.js`: the launch carousel, rendered to `out/carousel/` as eight PNGs and one PDF.
 - `fonts/`: Geist, so the render needs no network.
-- `out/unsolved-launch.mp4`: the first cut (83 seconds, original synthesized score). The 110 second cut uses a commercial song, so neither the song nor that film is kept in this public repository.
+- `out/unsolved-launch.mp4`: the first cut, from when the site was called unsolved (83 seconds, original synthesized score). The 110 second cut uses a commercial song, so neither the song nor that film is kept in this public repository.
 
 ## Rebuild
 
 ```bash
 python3 video/music.py video/out/sound.wav --song path/to/instrumental.wav
-node video/render.js video/out/unsolved-launch-song.mp4 --audio video/out/sound.wav
+node video/render.js video/out/onsolved-launch-song.mp4 --audio video/out/sound.wav
 ```
 
 The instrumental must be a 44.1 kHz stereo 16-bit WAV. Without `--song` you get the touch sounds alone.

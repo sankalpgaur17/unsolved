@@ -60,7 +60,7 @@ scene(
   </div>`,
 );
 
-// ---- Just Shipped: the scroller glides in and stops on its first product, unsolved itself
+// ---- Just Shipped: the scroller glides in and stops on its first product, onsolved itself
 const SLOT = 270, SGAP = 26, UN = 5; // the listing's place in the row
 const SHIP0 = T(39.7 + SH - 0.001) + 0.001;
 scene(
@@ -97,7 +97,7 @@ scene(
     <div class="abs" style="left:0;top:270px;width:1080px;height:470px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)">
       <div id="sh-row" class="abs" style="left:0;top:85px;width:4000px;height:240px">${Array.from({ length: 10 }, (_, i) =>
         i === UN
-          ? `<div id="sh-un" class="sh-slot abs" style="left:${i * (SLOT + SGAP)}px;top:0;width:${SLOT}px;height:240px;border-radius:20px;background:#fff;border:2px solid var(--edge);z-index:2"><svg class="abs" style="left:77px;top:26px;width:116px;height:116px;overflow:visible" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path id="sh-ring" d="${RING}" stroke="#1f4e79" stroke-width="4.5"/><circle id="sh-dot" cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg><b class="abs" style="left:0;right:0;top:158px;text-align:center;font-size:36px;font-weight:700;letter-spacing:-.02em">unsolved</b></div>`
+          ? `<div id="sh-un" class="sh-slot abs" style="left:${i * (SLOT + SGAP)}px;top:0;width:${SLOT}px;height:240px;border-radius:20px;background:#fff;border:2px solid var(--edge);z-index:2"><svg class="abs" style="left:77px;top:26px;width:116px;height:116px;overflow:visible" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path id="sh-ring" d="${RING}" stroke="#1f4e79" stroke-width="4.5"/><circle id="sh-dot" cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg><b class="abs" style="left:0;right:0;top:158px;text-align:center;font-size:36px;font-weight:700;letter-spacing:-.02em">onsolved</b></div>`
           : `<div class="sh-slot abs" style="left:${i * (SLOT + SGAP)}px;top:0;width:${SLOT}px;height:240px;border-radius:20px;border:4px dashed #cdd5de;color:#8a95a3;font-size:72px;font-weight:300;display:flex;align-items:center;justify-content:center">+</div>`).join("")}</div>
     </div>
     <div id="sh-l1" class="big" style="top:752px;font-size:46px;letter-spacing:-.025em">Built something that solves a problem?</div>
