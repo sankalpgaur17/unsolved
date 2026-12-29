@@ -14,7 +14,7 @@ export default function Privacy() {
             <p className="ab-lead">
               What we collect, who can see it and what you can do about it.
             </p>
-            <p>Last updated: 23 December 2026</p>
+            <p>Last updated: 29 December 2026</p>
           </section>
           <section>
             <h2>Who runs Unsolved</h2>
@@ -91,9 +91,9 @@ export default function Privacy() {
           <section>
             <h2>Cookies and browser storage</h2>
             <p>
-              We use a sign-in cookie that lasts about an hour, and your
-              browser's storage to remember your session, theme, layout and
-              unsaved drafts. We do not use advertising cookies.
+              We use cookies to keep you signed in on this browser until you
+              sign out or clear them, and your browser's storage to remember
+              your theme, layout and unsaved drafts. We do not use advertising cookies.
             </p>
           </section>
           <section>

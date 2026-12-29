@@ -94,7 +94,7 @@ module.exports = async function authenticate(a, req) {
     limit("verify:" + email, 6);
     if (!/^\d{6}$/.test(a.code))
       throw new AuthError("Enter the six-digit code.");
-    const { user, access_token } = await call("/auth/v1/verify", {
+    const { user, access_token, refresh_token } = await call("/auth/v1/verify", {
       email,
       token: a.code,
       type: "email",
@@ -102,8 +102,14 @@ module.exports = async function authenticate(a, req) {
     if (!user?.id || !access_token || user.email?.toLowerCase() !== email)
       throw new AuthError("Email verification failed.");
     const profile = await findProfile(user.id, access_token);
-    if (profile) return { profile, token: access_token };
-    return { setup: true, verification: access_token };
+    if (profile)
+      return { profile, token: access_token, refresh: refresh_token };
+    return {
+      setup: true,
+      verification: access_token,
+      refresh: refresh_token,
+      userId: user.id,
+    };
   } catch (e) {
     return {
       error:
@@ -125,4 +131,33 @@ async function findProfile(id, token) {
   return profile;
 }
 
+// Swap the long-lived renewal key for a fresh hourly pass. Null means Supabase no longer accepts the key;
+// a temporary failure throws instead, so nobody is signed out because of an outage.
+async function renew(refresh) {
+  const r = await fetch(url + "/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    headers: { apikey, "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: refresh }),
+    signal: AbortSignal.timeout(12000),
+    redirect: "error",
+  });
+  if ([400, 401, 403].includes(r.status)) return null;
+  if (!r.ok)
+    throw Object.assign(new Error("renew"), {
+      safe: "Sign-in service unavailable. Please retry.",
+    });
+  const { access_token, refresh_token } = await r.json();
+  return access_token && refresh_token
+    ? { token: access_token, refresh: refresh_token }
+    : null;
+}
+// End this browser's session at Supabase too. Signing out here works even if that call fails.
+const revoke = (token) =>
+  fetch(url + "/auth/v1/logout?scope=local", {
+    method: "POST",
+    headers: { apikey, Authorization: "Bearer " + token },
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => {});
+
 module.exports.config = { url, apikey };
+Object.assign(module.exports, { renew, revoke });

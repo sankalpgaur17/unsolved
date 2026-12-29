@@ -2,7 +2,15 @@ const { chromium } = require("playwright"),
   http = require("node:http"),
   { spawn } = require("node:child_process"),
   assert = require("node:assert/strict");
-let profile;
+let profile,
+  refreshes = 0,
+  outage = false;
+const live = new Set(); // renewal keys that still work
+const issue = (name) => {
+  const key = name + "-renew-" + ++refreshes;
+  live.add(key);
+  return key;
+};
 const category = { id: crypto.randomUUID(), name: "Education" };
 const existing = {
   id: "00000000-0000-4000-8000-000000000002",
@@ -28,6 +36,22 @@ const mock = http.createServer(async (req, res) => {
   for await (const c of req) raw += c;
   const body = JSON.parse(raw || "{}");
   if (req.url === "/auth/v1/otp") return res.end("{}");
+  if (req.url === "/auth/v1/token?grant_type=refresh_token") {
+    if (outage) res.statusCode = 503;
+    else if (!live.delete(body.refresh_token)) res.statusCode = 400;
+    if (res.statusCode !== 200) return res.end("{}");
+    const name = body.refresh_token.split("-renew-")[0];
+    return res.end(
+      JSON.stringify({
+        access_token: name + "-token",
+        refresh_token: issue(name),
+      }),
+    );
+  }
+  if (req.url.startsWith("/auth/v1/logout")) {
+    live.clear();
+    return res.end();
+  }
   if (req.url === "/auth/v1/verify") {
     if (body.token !== "012345" || body.type !== "email") res.statusCode = 403;
     return res.end(
@@ -41,6 +65,9 @@ const mock = http.createServer(async (req, res) => {
         access_token: body.email.startsWith("returning")
           ? "returning-token"
           : "private-test-token",
+        refresh_token: issue(
+          body.email.startsWith("returning") ? "returning" : "private-test",
+        ),
       }),
     );
   }
@@ -255,6 +282,37 @@ mock.listen(0, "127.0.0.1", async () => {
       await page.evaluate(() => sessionStorage.getItem("unsolved-session")),
       null,
     );
+    // Staying signed in: the hourly pass runs out, and the browser renews it by itself.
+    const jar = async () =>
+      Object.fromEntries(
+        (await page.context().cookies()).map((c) => [c.name, c]),
+      );
+    const signedIn = async () => {
+      await page.reload();
+      await page.waitForSelector("#feedback:enabled");
+      return page.evaluate(() => d.self?.name || null);
+    };
+    let kept = (await jar()).unsolved_refresh;
+    assert(kept.httpOnly, "page scripts cannot read the renewal key");
+    assert(kept.expires - Date.now() / 1000 > 360 * 86400, "lasts a year");
+    for (let hour = 0; hour < 2; hour++) {
+      await page.context().clearCookies({ name: "unsolved_access" });
+      assert.equal(await signedIn(), "Returning User", "still signed in");
+      const next = (await jar()).unsolved_refresh;
+      assert.notEqual(next.value, kept.value, "the key is replaced each time");
+      kept = next;
+    }
+    // A pass that Supabase no longer accepts is renewed too.
+    await page.context().addCookies([
+      { ...(await jar()).unsolved_access, value: "expired" },
+    ]);
+    assert.equal(await signedIn(), "Returning User");
+    // If Supabase is briefly down, nobody is signed out.
+    await page.context().clearCookies({ name: "unsolved_access" });
+    outage = true;
+    await page.request.post("http://127.0.0.1:3019/api", { data: {} });
+    outage = false;
+    assert.equal(await signedIn(), "Returning User");
     await page.keyboard.press("Escape");
     await page.fill("#composer [name=title]", "Community test");
     await page.fill("#composer [name=body]", "Sample description #sample");
@@ -424,6 +482,42 @@ mock.listen(0, "127.0.0.1", async () => {
     await sender.evaluate(() => detail(d.posts[0].id));
     await sender.waitForSelector("dialog.drawer");
     assert.doesNotMatch(await sender.innerText("dialog"), /I have a solution/);
+    // Signing out ends it here and at Supabase.
+    const old = (await page.context().cookies()).find(
+      (c) => c.name === "unsolved_refresh",
+    );
+    await page.goto("http://127.0.0.1:3019");
+    await page.waitForSelector("#feedback:enabled");
+    await page
+      .locator("#sidebar")
+      .getByRole("button", { name: "Sign out" })
+      .click();
+    await page.waitForSelector('button:text("Sign in")');
+    assert.deepEqual(
+      (await page.context().cookies()).filter((c) =>
+        /unsolved_(access|refresh)/.test(c.name),
+      ),
+      [],
+    );
+    await page.context().addCookies([old]);
+    await page.reload();
+    await page.waitForSelector("#feedback:enabled");
+    assert.equal(await page.evaluate(() => d.self), null, "the old key is dead");
+    // A new member who has just made a profile stays signed in as well.
+    await click("Sign in");
+    await page.fill("[name=email]", "new@example.org");
+    profile = undefined;
+    await click("Send code");
+    await page.fill("[name=code]", "012345");
+    await click("Verify code");
+    await page.fill("[name=name]", "New Member");
+    await page.fill("[name=handle]", "newmember");
+    await click("Save profile");
+    await page.waitForFunction(() => d.self);
+    await page.context().clearCookies({ name: "unsolved_access" });
+    await page.reload();
+    await page.waitForSelector("#feedback:enabled");
+    assert(await page.evaluate(() => !!d.self), "new member stays signed in");
     console.log(
       "OTP, community, delete authorization, cancellation and persistence passed",
     );
