@@ -8,6 +8,7 @@ export default function Enhance() {
       "/icons.js",
       "/notify.js",
       "/app.js",
+      "/dropdown.js",
       "/account.js",
       "/pages.js",
       "/badges.js",

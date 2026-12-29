@@ -3052,3 +3052,10 @@ article .fp-bar button.face.active,article .fp-bar button.face.active:hover:not(
 .soc:hover>svg:first-child{filter:brightness(1.12)}
 .soc.off>svg:first-child{opacity:.55}
 .soc.off>svg:last-child{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;padding:2px;border-radius:50%;background:var(--bg);color:var(--ink);border:1px solid var(--edge)}
+/* Our own list for select fields; it always opens below (public/dropdown.js) */
+.menu{position:fixed;inset:auto;margin:0;padding:6px;box-sizing:border-box;list-style:none;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.18);font:500 15px/1.35 var(--font);scrollbar-width:thin}
+.menu:focus,.menu:focus-visible{outline:none}
+.menu li{margin:0;padding:10px 12px;border-radius:9px;cursor:pointer}
+.menu li.none{color:var(--muted)}
+.menu li[aria-selected=true]{color:var(--accent);font-weight:600}
+.menu li.at{background:color-mix(in srgb,var(--accent) 11%,var(--bg))}

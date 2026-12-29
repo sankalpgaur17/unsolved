@@ -44,7 +44,39 @@ const base = "http://127.0.0.1:3001";
       .fill("Only #weekends are bad, C#6 and #1 are not tags. #hostel #छात्र\n#Hostel");
     await send.click();
     assert.match(await box.locator(".error").innerText(), /topic/i);
-    await box.locator("[name=category]").selectOption("Housing");
+    // The topic list opens below the field, picks nothing by itself and leaves the page where it is.
+    const topic = box.locator("[name=category]");
+    for (const room of [420, 190]) {
+      await p.evaluate((n) => {
+        const r = document.querySelector("#composer [name=category]").getBoundingClientRect();
+        scrollBy({ top: r.bottom - (innerHeight - n), behavior: "instant" });
+      }, room);
+      const before = await p.evaluate(() => scrollY),
+        at = await topic.boundingBox();
+      await p.mouse.move(at.x + 30, at.y + at.height / 2);
+      await p.mouse.down();
+      await p.waitForTimeout(350);
+      await p.mouse.up();
+      const list = await p.locator(".menu").boundingBox();
+      assert(list.y >= at.y + at.height, "opens below");
+      assert(list.y + list.height <= p.viewportSize().height, "fits on screen");
+      assert.equal(await topic.inputValue(), "", "nothing picked by opening it");
+      await p.mouse.move(list.x + 40, list.y + 40);
+      await p.mouse.wheel(0, 3000);
+      await p.waitForTimeout(150);
+      await p.mouse.wheel(0, 3000);
+      await p.waitForTimeout(150);
+      assert.equal(await p.evaluate(() => scrollY), before, "the page stays put");
+      await p.keyboard.press("Escape");
+      assert.equal(await p.locator(".menu").count(), 0);
+    }
+    await topic.click();
+    await p.locator(".menu li", { hasText: "Education" }).click();
+    assert.equal(await topic.inputValue(), "Education");
+    await p.keyboard.press("ArrowDown");
+    await p.keyboard.type("hous");
+    await p.keyboard.press("Enter");
+    assert.equal(await topic.inputValue(), "Housing");
     assert.deepEqual(await box.locator(".mirror b").allInnerTexts(), [
       "#weekends",
       "#hostel",
