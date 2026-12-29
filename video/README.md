@@ -2,13 +2,13 @@
 
 A 112 second, 1080x1080, 30 fps square film for X and LinkedIn. One continuous browser frame, real site captures in both themes, captions only (it plays muted too).
 
-Story: "Problem is the problem." → everything is scattered → `unsolved ?` becomes the logo → one stop place for students, innovators and people with real problems → a quick tour: post a problem, "I face this too", the discussion, search and categories, a badge → a repository of problems → light and dark mode → one search for people and problems → the member it finds, with badges → a seeker posts a real problem and solvers connect → how it works, ending in "solved" → the community → Just Shipped, with Unsolved as the product → "Post it. Find one. Join the community." → "What's your unsolved?" → the logo and a "Join Unsolved" call.
+Story: "Problem is the problem." → everything is scattered → `unsolved ?` becomes the logo → one stop place for students, innovators and people with real problems → a quick tour: the post box, "I face this", the discussion inside the post, search and categories, a badge → a repository of problems: the feed, a passing tap on dark mode and a discussion opening in its post → one search for people and problems → the member it finds, with badges → a seeker posts a real problem and solvers connect → how it works, ending in "solved" → the community → Just Shipped, with Unsolved as the product → "Post it. Find one. Join the community." → "What's your unsolved?" → the logo and a "Join Unsolved" call.
 
 ## Files
 
 - `index.html`, `scenes-1.js` to `scenes-6.js`: the film. One deterministic function, `seek(t)`, draws any frame, so it can be scrubbed and rendered frame by frame. Open `index.html` in a browser and run `seek(14.2)` in the console to look at a moment.
 - `timeline.js`: the clock shared by picture and sound. It pins every cut to a beat of the 170 bpm song and holds the room made for scenes added later.
-- `capture.js`: takes the site captures in `shots/`; name captures to refresh only those (`node video/capture.js home-full home-dark`).
+- `capture.js`: takes the site captures in `shots/`; name captures to refresh only those (`node video/capture.js home-full`); the `feed-*` captures are always taken and print the positions used by `FEED` in `scenes-3.js`.
 - `render.js`: steps `seek` through every frame in Chromium and pipes them into ffmpeg.
 - `music.py`: synthesizes the touch, toggle and scene-change sounds, and lays them over an instrumental passed with `--song`.
 - `carousel.html`, `carousel.js`: the launch carousel, rendered to `out/carousel/` as eight PNGs and one PDF.

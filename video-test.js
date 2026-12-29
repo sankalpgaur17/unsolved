@@ -113,8 +113,13 @@ test("scenes 4-5 site and features", async (page, at) => {
   await at(24.5);
   const mid = +(await page.evaluate(() => document.querySelector("#pc-count").textContent));
   assert(mid > 3 && mid < 248, "mid-count " + mid);
+  // the post box takes a title, a description and #tags, and turns into a post without old-style pills
+  assert(flat(await at(22.0)).includes("#pharmacy"), "tags are typed in the description");
+  const posted = flat(await at(25.8));
+  for (const n of ["Anonymous", "Unsolved", "#Healthcare", "#pharmacy", "I face this"]) assert(posted.includes(n), "post: " + n + " in " + posted);
   const r = flat(await at(28.8));
-  for (const n of ["Maya", "Arjun", "Lena"]) assert(r.includes(n), n + " reply");
+  for (const n of ["Maya", "Arjun", "Lena", "Add to the discussion"]) assert(r.includes(n), n + " in the discussion");
+  assert(await page.evaluate(() => { const c = document.querySelector("#pc").getBoundingClientRect(); return [...document.querySelectorAll("#pc .cmt, #pc-box")].every((e) => { const r = e.getBoundingClientRect(); return r.x >= c.x && r.right <= c.right && r.bottom <= c.bottom; }); }), "the discussion is inside the post");
   const g = flat(await at(31.8));
   for (const n of ["Healthcare", "Education", "Environment", "Technology", "Transport", "Fintech"]) assert(g.includes(n), n + " category");
   assert.equal(await page.evaluate(() => document.querySelector("#search-text").textContent), "healthcare");
@@ -174,24 +179,44 @@ test("sound", async (page) => {
   assert(peak / 32768 < 0.9 && peak / 32768 > 0.2, "peak " + peak / 32768);
   // without a song this is the touch-sound layer: the presses are heard where the film shows them
   const rms = (a, b) => { let e = 0, n = 0; for (let i = Math.round(a * 44100) * 2; i < Math.round(b * 44100) * 2; i++, n++) e += pcm[i] ** 2; return Math.sqrt(e / n); };
-  for (const [film, what] of [[22.1, "anonymous toggle"], [23.9, "I face this too"], [44.4, "dark"], [48.0, "light"], [56.8, "member picked"], [80.45, "listing lands"]]) {
+  for (const [film, what] of [[22.1, "anonymous toggle"], [23.9, "I face this too"], [26.2, "discussion opened"], [44.4, "dark"], [46.0, "discussion opened while browsing"], [48.0, "light"], [56.8, "member picked"], [80.45, "listing lands"]]) {
     const r = await page.evaluate((f) => realOf(f), film);
     assert(rms(r, r + 0.06) > 300, what + " has its press sound: " + rms(r, r + 0.06));
   }
   assert(rms(dur - 0.1, dur) < 50, "faded out at the end");
 });
-test("theme switch, search and Just Shipped", async (page) => {
+test("browsing with a quick theme tap, search and Just Shipped", async (page) => {
   const film = async (t) => { await page.evaluate((t) => seek(t), t); return flat(await page.evaluate(vis)); };
   const disc = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#fr-night")).clipPath.slice(7)));
-  assert((await film(43.9)).includes("Light or dark. Your call."));
+  // dark mode is a passing tap while browsing: same headline before, during and after, and no words about it
+  for (const t of [40.5, 43.9, 46.8, 49.4]) {
+    const s = await film(t);
+    assert(s.includes("A repository of problems."), "headline stays at " + t);
+    assert(!/light|dark|theme|switch/i.test(s), "no words about the theme at " + t + ": " + s);
+  }
+  await film(43.9);
   assert.equal(await disc(), 0, "light before the press");
   await film(46.4);
-  assert((await disc()) >= 1200, "the whole stage is dark");
+  assert((await disc()) >= 1200, "the page is dark");
+  assert.equal(await page.evaluate(() => document.querySelector("#night, #scene-night, #scene-theme")), null, "the stage itself stays light");
+  // the discussion opens inside the post while browsing
+  const grown = () => page.evaluate(() => document.querySelector("#fr-dfeed .fd-top").getBoundingClientRect().height);
+  await film(45.9);
+  const shut = await grown();
+  await film(47.2);
+  assert((await grown()) - shut > 380, "the discussion opened");
+  assert((await film(47.2)).includes("Open any discussion"));
   await film(49.4);
   assert.equal(await disc(), 0, "light again");
-  // the cursor and the disc sit on the real theme button of the capture (css 857,34 at 0.85 in a window at 30,196)
-  const c = await page.evaluate(() => { seek(44.38); const r = document.querySelector("#th-cur").getBoundingClientRect(); return [r.x + 7, r.y + 5]; });
-  assert(Math.abs(c[0] - (30 + 857 * 0.85)) < 6 && Math.abs(c[1] - (196 + 34 * 0.85)) < 6, "cursor on the button " + c);
+  // the cursor sits on the real buttons of the capture (970 css px shown 1020 wide, in a window at 30,196)
+  const tip = (t) => page.evaluate((t) => { seek(t); const r = document.querySelector("#rp-cur").getBoundingClientRect(); return [r.x + 7, r.y + 5]; }, t);
+  const k = 1020 / 970;
+  for (const t of [44.38, 47.98]) {
+    const c = await tip(t);
+    assert(Math.abs(c[0] - (30 + 645.4 * k)) < 6 && Math.abs(c[1] - (196 + 34 * k)) < 6, "cursor on the theme button " + c);
+  }
+  const talk = await tip(45.98), post = await page.evaluate(() => { const r = document.querySelector("#fr-dfeed").getBoundingClientRect(); return r.y; });
+  assert(Math.abs(talk[0] - (30 + 92 * k)) < 8 && Math.abs(talk[1] - (post + 2146.8 * k)) < 8, "cursor on the discussion button " + talk);
   const one = await film(53.6);
   for (const n of ["campus", "People", "Campus Coders", "Problems", "Plastic waste at campus canteens"]) assert(one.includes(n), "search: " + n + " in " + one);
   const two = await film(56.6);
@@ -213,7 +238,7 @@ test("scenes 5b-5d repository, profile, connect", async (page, at) => {
   const r = flat(await at(40.5));
   assert(r.includes("A repository of problems."), "repo headline");
   assert(r.includes("Browse every problem"));
-  const shot = await page.evaluate(() => { const i = document.querySelector("#fr-img"), r = document.querySelector("#fr-win").getBoundingClientRect(); return [i.complete && i.naturalWidth >= 2400, r.x, r.y, r.right, r.bottom]; });
+  const shot = await page.evaluate(() => { const i = document.querySelector("#fr-feed img"), r = document.querySelector("#fr-win").getBoundingClientRect(); return [i.complete && i.naturalWidth >= 1940, r.x, r.y, r.right, r.bottom]; });
   assert(shot[0], "the real home-page capture is loaded");
   assert(shot[1] >= 0 && shot[3] <= 1080 && shot[4] <= 1080, "repository window inside the stage " + shot);
   // profile

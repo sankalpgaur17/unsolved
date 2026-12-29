@@ -29,39 +29,49 @@ const fade = (el, p, dy = 40) => {
   el.style.transform = `translateY(${lerp(dy, 0, p)}px)`;
 };
 
-// ---- the repository of problems
-const ROWS = [
-  ["Small shops cannot take digital payments offline", "Fintech · 131 face this · 24 replies", "#0f8a8a"],
-  ["Nearby pharmacies hide what is in stock", "Healthcare · 96 face this · 18 replies", "#e4574c"],
-  ["Students cannot find real project briefs", "Education · 77 face this · 9 replies", "#1f4e79"],
-  ["Hostel Wi-Fi drops during exams", "Technology · 64 face this · 15 replies", "#6b5bd6"],
-  ["Bus timings change with no notice", "Transport · 58 face this · 11 replies", "#c8741a"],
-  ["Plastic waste at campus canteens", "Environment · 41 face this · 7 replies", "#1f7a55"],
-];
-// A real capture of the live site (video/capture.js): home page, hero then the Browse problems grid.
-const SHOT_W = 1200; // css px the capture was taken at
-const REPO_KF = [ // [u, scale, tx, ty] camera over the capture
-  [0.5, 0.85, 0, 0], [1.6, 0.85, 0, -330], [2.0, 0.85, 0, -330], [3.0, 0.85, 0, -830], [4.2, 0.85, 0, -830], [5.4, 1.15, -180, -1500],
-  // back to the top for the theme switch, then a look down the dark page and home again before switching back
-  [5.8, 1.15, -180, -1500], [7.2, 0.85, 0, 0], [9.0, 0.85, 0, 0], [10.1, 0.85, 0, -400], [10.6, 0.85, 0, -400], [11.4, 0.85, 0, 0],
-];
-const camAt = (kf, u) => {
-  if (u <= kf[0][0]) return kf[0].slice(1);
-  for (let i = 1; i < kf.length; i++) {
-    if (u <= kf[i][0]) { const p = ease.inOut(step(u, kf[i - 1][0], kf[i][0])); return [1, 2, 3].map((j) => lerp(kf[i - 1][j], kf[i][j], p)); }
-  }
-  return kf[kf.length - 1].slice(1);
+const cursorSvg = (id) =>
+  `<svg id="${id}" class="abs" style="left:0;top:0;width:44px;height:44px;z-index:9;opacity:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))" viewBox="0 0 24 24"><path d="M4 3 L4 19 L8.6 14.8 L11.6 21 L14.2 19.8 L11.2 13.8 L17.4 13.8 Z" fill="#14181f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const pressOf = (t, at) => Math.sin(Math.PI * step(t, at - 0.12, at + 0.18, (x) => x));
+// the arrow's tip sits at 7,5 of its 44 px box
+const cursorAt = (id, x, y, o, press) => {
+  $("#" + id).style.opacity = o;
+  $("#" + id).style.transform = `translate(${x - 7}px, ${y - 5}px) scale(${1 - 0.14 * press})`;
 };
+
+// ---- the repository of problems
+// Browsing the real site (video/capture.js): home, the feed, a tap on dark mode, a discussion that opens inside its post.
+const OPENED = 46.0; // film time of the press on the discussion button
+const FY = (css) => -css * FEED.k;
+const REPO_KF = [ // [u, page offset]
+  [0.6, 0], [2.0, FY(FEED.browse - FEED.head + 14)], [2.8, FY(FEED.browse - FEED.head + 14)], [4.2, FY(FEED.box - FEED.head)], [5.4, FY(FEED.box - FEED.head)], [6.9, FY(FEED.post - FEED.head - 4)],
+  [12.5, FY(FEED.post - FEED.head - 4)], [14.0, FY(FEED.post - FEED.head + 330)],
+];
+const feedY = (u) => {
+  if (u <= REPO_KF[0][0]) return 0;
+  for (let i = 1; i < REPO_KF.length; i++) if (u <= REPO_KF[i][0]) return lerp(REPO_KF[i - 1][1], REPO_KF[i][1], step(u, REPO_KF[i - 1][0], REPO_KF[i][0], ease.inOut));
+  return REPO_KF.at(-1)[1];
+};
+const RP_CAPS = ["Browse every problem", "Open any discussion"];
 scene(
-  "repo", 36.4, 42.0 + OV,
-  (u) => {
-    pushRoot("rp-all", u, 5.6);
+  "repo", 36.4, NIGHT.end + OV,
+  (u, t) => {
+    pushRoot("rp-all", u, NIGHT.end - 36.4);
     fade($("#rp-head"), step(u, 0.35, 0.95), 30);
-    capDraw("rp-cap", u, 5.2);
+    capDraw("rp-cap", u, 13.5);
+    const c = step(t, OPENED - 0.15, OPENED + 0.25, ease.inOut);
+    $("#rp-capin").style.transform = `translateY(${-80 * c}px)`;
+    RP_CAPS.forEach((_, i) => ($("#rp-c" + i).style.opacity = clamp(1 - Math.abs(c - i) * 1.6)));
+    // the pointer: theme button, the discussion button of the post, theme button again, then out of the way
+    const talk = atFeed(FEED.talk, FY(FEED.post - FEED.head - 4)), home = [900, 780];
+    const legs = [[43.3, 44.25, [NIGHT.x, NIGHT.y]], [44.9, 45.8, talk], [46.9, 47.8, [NIGHT.x, NIGHT.y]], [48.4, 49.2, home]];
+    let [x, y] = home;
+    for (const [a, b, to] of legs) { const p = step(t, a, b, ease.inOut); x = lerp(x, to[0], p); y = lerp(y, to[1], p); }
+    cursorAt("rp-cur", x, y, step(t, 43.2, 43.6) * (1 - step(t, 48.9, 49.3)), pressOf(t, NIGHT.on) + pressOf(t, OPENED) + pressOf(t, NIGHT.off));
   },
   `<div id="rp-all" class="abs" style="inset:0">
     <div id="rp-head" class="big" style="top:48px;font-size:72px">A repository of problems.</div>
-    ${capBlock("rp-cap", "Browse every problem")}
+    ${capBlock("rp-cap", `<div class="abs" style="inset:0;overflow:hidden;border-radius:16px"><div id="rp-capin">${RP_CAPS.map((c, i) => `<div id="rp-c${i}" style="height:80px">${c}</div>`).join("")}</div></div>`)}
+    ${cursorSvg("rp-cur")}
   </div>`,
 );
 
@@ -132,6 +142,10 @@ scene(
     const pg = step(u, 1.2, 2.2, ease.out);
     $("#cn-ping").style.opacity = 0.4 * (1 - pg) * (u >= 1.2 ? 1 : 0);
     $("#cn-ping").style.transform = `scale(${lerp(1, 1.7, pg)})`;
+    // the answers share one frame, like comments in a post, and it grows with each of them
+    const panel = $("#cn-panel");
+    panel.style.opacity = step(u, 2.1, 2.4);
+    panel.style.height = 148 + 136 * SOLVERS.reduce((h, _, i) => h + (i ? step(u, 1.75 + 0.7 * i, 2.25 + 0.7 * i, ease.inOut) : 0), 0) + "px";
     SOLVERS.forEach((_, i) => {
       const p = step(u, 2.2 + 0.7 * i, 2.9 + 0.7 * i, ease.spring), el = $("#cn-" + i);
       el.style.opacity = step(u, 2.2 + 0.7 * i, 2.5 + 0.7 * i);
@@ -139,7 +153,7 @@ scene(
     });
     // an amber line joins the seeker to the first solver, then the badge of the moment appears
     const ln = step(u, 4.3, 5.0, ease.inOut);
-    $("#cn-line").setAttribute("y2", lerp(352, 452, ln));
+    $("#cn-line").setAttribute("y2", lerp(352, 434, ln));
     $("#cn-line").style.opacity = u >= 4.3 ? 1 : 0;
     const pl = step(u, 4.9, 5.3, ease.spring), pill = $("#cn-pill");
     pill.style.opacity = step(u, 4.9, 5.2);
@@ -153,7 +167,8 @@ scene(
     <div class="t muted" style="left:352px;top:108px;font-size:30px;font-weight:500">Seeker</div>
     <svg class="abs" style="left:0;top:0;width:1080px;height:1080px" stroke="#c8741a" stroke-width="6" stroke-linecap="round"><line id="cn-line" x1="228" y1="352" x2="228" y2="352" style="opacity:0"/></svg>
     <div id="cn-pill" class="pill" style="left:262px;top:366px;height:52px;padding:0 22px;background:#c8741a;color:#fff;font-size:30px;opacity:0">Connected</div>
-    ${SOLVERS.map(([n, c, m], i) => `<div id="cn-${i}" class="rep cn-row" style="left:170px;top:${440 + i * 140}px"><i style="background:${c}">${n[0]}</i><b>${n}</b><em class="abs" style="left:${116 + n.length * 20 + 24}px;top:22px;font-style:normal;font-size:24px;font-weight:600;color:#1f7a55;background:#1f7a5518;border-radius:999px;padding:4px 14px">Solver</em><span>${m}</span></div>`).join("")}
+    <div id="cn-panel" class="card" style="left:170px;top:434px;width:780px;height:148px;opacity:0"></div>
+    ${SOLVERS.map(([n, c, m], i) => `<div id="cn-${i}" class="rep cn-row" style="left:170px;top:${450 + i * 136}px"><i style="background:${c}">${n[0]}</i><b>${n}</b><em class="abs" style="left:${116 + n.length * 20 + 24}px;top:22px;font-style:normal;font-size:24px;font-weight:600;color:#1f7a55;background:#1f7a5518;border-radius:999px;padding:4px 14px">Solver</em><span>${m}</span></div>`).join("")}
     ${capBlock("cn-cap", "Connect with solution givers")}
   </div>`,
 );
@@ -201,7 +216,7 @@ scene(
     const [l, tp, w, h] = mixPose(mixPose(FCP.a, FCP.b, p1), FCP.c, p2);
     const enter = step(t, 48.8, 49.5, ease.spring), el = $("#fcard");
     // the community clock cycles the card through sectors
-    const idx = Math.floor(Math.max(0, tc - 37.0) / 0.9) % CLOSE_PROBLEMS.length, [ctag, ctitle, ccol] = CLOSE_PROBLEMS[idx];
+    const idx = Math.floor(Math.max(0, tc - 37.0) / 0.9) % CLOSE_PROBLEMS.length, [ctag, ctitle, faced] = CLOSE_PROBLEMS[idx];
     const e = step(tc, 39.0, 39.5, ease.inOut);
     const solvedT = 57.3, done = step(t, solvedT, solvedT + 0.4, ease.out);
     const sc = (t >= 58.8 ? 1 - 0.9 * e : 1) * (1 + 0.025 * Math.sin(Math.PI * step(t, solvedT, solvedT + 0.6, (x) => x)));
@@ -211,12 +226,14 @@ scene(
     el.style.transformOrigin = `${CX - l}px ${CY - tp}px`;
     el.style.borderColor = lerpColor("#dfe3e8", "#1f7a55", done * (1 - p2));
     el.style.borderWidth = lerp(1, 3, p1 * (1 - p2)) + "px";
-    const tag = $("#fc-tag");
-    tag.textContent = ctag; tag.style.color = ccol; tag.style.background = ccol + "1f";
-    tag.style.top = lerp(26, 30, p1 * (1 - p2)) + "px";
+    const tag = $("#fc-tag"), row = lerp(128, 184, p1 * (1 - p2));
+    tag.textContent = "#" + ctag;
+    tag.style.top = row + "px";
+    $("#fc-face").style.top = row + "px";
+    $("#fc-n").textContent = faced;
     const ti = $("#fc-title");
     ti.textContent = ctitle;
-    ti.style.top = lerp(80, 100, p1 * (1 - p2)) + "px";
+    ti.style.top = lerp(28, 80, p1 * (1 - p2)) + "px";
     ti.style.width = w - 64 + "px";
     ti.style.fontSize = lerp(36, 38, p1 * (1 - p2)) + "px";
     const extra = p1 * (1 - p2);
@@ -224,7 +241,6 @@ scene(
     $("#sv-pill").style.opacity = extra;
     $("#sv-status").textContent = t >= solvedT ? "Solved" : "Unsolved";
     const pill = $("#sv-pill");
-    pill.style.background = lerpColor("#fbeedd", "#e3f4ea", done);
     pill.style.color = lerpColor("#c8741a", "#1f7a55", done);
     // the "?" resolves: the open ring turns and closes into a solved ring with a tick
     const ring = $("#sv-ring"), L = 2 * Math.PI * 15;
@@ -239,10 +255,11 @@ scene(
     $("#sv-rip").style.transform = `scale(${lerp(0.6, 3.2, rp)})`;
   },
   `<div id="fcard" class="card" style="left:350px;top:150px;width:600px;height:190px;opacity:0">
-    <div id="fc-tag" class="pill" style="left:32px;top:26px;height:44px;padding:0 20px;font-size:28px"></div>
-    <div id="sv-pill" class="pill" style="right:32px;top:26px;height:54px;padding:0 24px;background:#fbeedd;color:#c8741a;font-size:30px;opacity:0"><i id="sv-rip" class="abs" style="left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#1f7a55;opacity:0"></i><span class="abs" style="left:14px;top:10px;width:34px;height:34px"><svg id="sv-open" class="abs" style="left:0;top:0;width:34px;height:34px" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg><svg id="sv-check" class="abs" style="left:0;top:0;width:34px;height:34px;opacity:0" viewBox="0 0 40 40" fill="none" stroke="#1f7a55" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle id="sv-ring" cx="20" cy="20" r="15"/><path d="M12.5 20.5l5.5 5.5 10-11.5"/></svg></span><span id="sv-status" style="position:relative;margin-left:42px">Unsolved</span></div>
+    <div id="fc-tag" class="t" style="left:32px;top:128px;font-size:29px;color:var(--accent)"></div>
+    <div id="fc-face" class="t muted" style="right:32px;top:128px;font-size:29px;font-weight:600;display:flex;align-items:center">${ico(I_HAND, 32)}<span style="margin-left:10px"><span>I face this · </span><span id="fc-n"></span></span></div>
+    <div id="sv-pill" class="pill" style="right:32px;top:22px;height:54px;padding:0;color:#c8741a;font-size:30px;opacity:0"><i id="sv-rip" class="abs" style="left:17px;top:27px;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#1f7a55;opacity:0"></i><span class="abs" style="left:0;top:10px;width:34px;height:34px"><svg id="sv-open" class="abs" style="left:0;top:0;width:34px;height:34px" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a"/></svg><svg id="sv-check" class="abs" style="left:0;top:0;width:34px;height:34px;opacity:0" viewBox="0 0 40 40" fill="none" stroke="#1f7a55" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle id="sv-ring" cx="20" cy="20" r="15"/><path d="M12.5 20.5l5.5 5.5 10-11.5"/></svg></span><span id="sv-status" style="position:relative;margin-left:42px">Unsolved</span></div>
     <div id="fc-title" style="position:absolute;left:32px;top:80px;white-space:normal;font-size:36px;font-weight:600;line-height:1.2;letter-spacing:-.02em"></div>
-    <div id="fc-meta" class="t muted" style="left:32px;top:196px;font-size:28px;opacity:0">131 face this · 24 replies</div>
+    <div id="fc-meta" class="t" style="left:32px;top:32px;font-size:29px;font-weight:700;opacity:0"><span>Sankalp Gaur</span><span class="muted" style="font-weight:400;margin-left:10px">· 2h ago</span></div>
   </div>`,
 );
 

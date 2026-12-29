@@ -1,7 +1,7 @@
 // ---- Scene 6: the community closes around one problem (55-58.3s); scene "end" (scenes-2.js) finishes the film.
 const PEOPLE = [["M", "#d6568f"], ["A", "#1f4e79"], ["L", "#1f7a55"], ["S", "#c8741a"], ["N", "#6b5bd6"], ["R", "#e4574c"], ["A", "#2a8aa6"]];
 const CLOSE_PROBLEMS = [
-  ["Fintech", FIN, "#0f8a8a"], ["Healthcare", PHARM, "#e4574c"], ["Technology", "Hostel Wi-Fi drops during exams", "#6b5bd6"], ["Education", "Students cannot find real project briefs", "#1f4e79"],
+  ["Fintech", FIN, 131], ["Healthcare", PHARM, 248], ["Technology", "Hostel Wi-Fi drops during exams", 64], ["Education", "Students cannot find real project briefs", 77],
 ];
 const CX = 540, CY = 470, RX = 420, RY = 290, AV = 88;
 const avatarPos = (i, t) => {

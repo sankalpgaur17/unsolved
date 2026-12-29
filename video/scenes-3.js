@@ -11,7 +11,12 @@ const FEAT_CSS = `
 .cat i{position:absolute;left:24px;top:24px;width:56px;height:56px;border-radius:50%}
 .cat b{position:absolute;left:24px;top:116px;font-size:36px;font-weight:700;letter-spacing:-.02em}
 .cat span{position:absolute;left:24px;top:166px;font-size:28px;color:var(--muted)}
-.rep{position:absolute;left:150px;width:780px;height:116px;border-radius:14px;background:#fff;border:1px solid var(--edge);box-shadow:0 10px 28px rgba(20,24,31,.07)}
+.rep{position:absolute;left:150px;width:780px;height:116px}
+.ava{position:absolute;border-radius:50%;color:#fff;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cmt{position:absolute;left:132px;width:652px;height:104px;opacity:0}
+.cmt b{position:absolute;left:78px;top:0;font-size:29px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.cmt b span{font-weight:400;color:var(--muted);margin-left:10px;letter-spacing:0}
+.cmt p{position:absolute;left:78px;top:40px;font-size:29px;white-space:nowrap}
 .rep i{position:absolute;left:22px;top:22px;width:72px;height:72px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;font-size:34px;display:flex;align-items:center;justify-content:center}
 .rep b{position:absolute;left:116px;top:16px;font-size:34px;font-weight:700}
 .rep span{position:absolute;left:116px;top:62px;font-size:32px;color:var(--muted);white-space:nowrap}
@@ -61,18 +66,21 @@ scene(
   </div>`,
 );
 
-// ---- dark mode, stage side: a dark disc grows out of the theme button under everything (times in scenes-6.js)
-const NIGHT = { on: 44.4, off: 48.0, end: 50.4, x: 758, y: 225 }; // film time of the two clicks, and the button on the stage
+// ---- the feed capture (video/capture.js, "feed-*"): css px of a 970 px wide page, and where things sit on it
+const FEED = { w: 970, k: 1020 / 970, theme: [645.4, 34], talk: [92, 2146.8], post: 1948.2, bar: 2168.8, browse: 904.7, box: 1334, open: 398, head: 69 };
+const atFeed = ([x, y], ty = 0) => [30 + x * FEED.k, 196 + y * FEED.k + ty]; // css px to the stage, window at 30,160
+// a passing tap on the theme button: a disc grows out of it inside the window (film time of the two presses)
+const NIGHT = { on: 44.4, off: 48.0, end: 50.4, x: atFeed(FEED.theme)[0], y: atFeed(FEED.theme)[1] };
 const nightR = (t) => 1250 * (step(t, NIGHT.on, NIGHT.on + 0.75, ease.inOut) - step(t, NIGHT.off, NIGHT.off + 0.75, ease.inOut));
 const nightClip = (t, dx = 0, dy = 0) => `circle(${nightR(t)}px at ${NIGHT.x - dx}px ${NIGHT.y - dy}px)`;
-scene(
-  "night", 42, NIGHT.end + 0.45,
-  (u, t) => { $("#nt-bg").style.clipPath = nightClip(t); },
-  `<div id="nt-bg" class="abs" style="inset:0;background:radial-gradient(circle at 18% 12%,#1a2b40 0%,rgba(26,43,64,0) 45%),radial-gradient(circle at 85% 92%,#33240f 0%,rgba(51,36,15,0) 42%),#0b0f14;clip-path:circle(0px at 50% 50%)"></div>`,
-);
+// One page made of the closed and the open capture: everything under the opened post slides down as its discussion unfolds.
+const feedPage = (id, mode) =>
+  `<div id="${id}" class="abs" style="left:0;top:36px;width:${FEED.w}px;height:3200px;transform-origin:0 0"><div class="fd-top abs" style="left:0;top:0;width:${FEED.w}px;height:${FEED.bar}px;overflow:hidden"><img src="shots/feed-${mode}.jpg" style="width:${FEED.w}px;display:block;position:absolute;left:0;top:0"><img class="fd-open" src="shots/feed-${mode}-open.jpg" style="width:${FEED.w}px;display:block;position:absolute;left:0;top:0"></div><div class="fd-rest abs" style="left:0;top:${FEED.bar}px;width:${FEED.w}px;height:1600px;overflow:hidden"><img src="shots/feed-${mode}.jpg" style="width:${FEED.w}px;display:block;margin-top:${-FEED.bar}px"></div></div>`;
+const feedHead = (id, mode) =>
+  `<div id="${id}" class="abs" style="left:0;top:36px;width:1020px;height:${FEED.head * FEED.k}px;overflow:hidden;z-index:1"><img src="shots/feed-${mode}.jpg" style="width:1020px;display:block"></div>`;
 
 // ---- one continuous frame: a single browser window enters at 15 s, steps back behind the feature beats, then becomes the
-// repository browser (36.4-42 s), then the page whose theme is switched (42-50.4 s). It shows real captures of the site.
+// repository browser (36.4-50.4 s): down to the feed, a tap on dark mode, a discussion opening in its post. Real captures.
 const FR_END = NIGHT.end + 0.45;
 scene(
   "frame", 15, FR_END,
@@ -88,22 +96,27 @@ scene(
     $("#fr-sheen").style.transform = `translateX(${lerp(-120, 220, step(t, 16.0, 17.6, ease.inOut))}%)`;
     $("#fr-sheen").style.opacity = Math.sin(Math.PI * step(t, 16.0, 17.6, (x) => x)) * 0.9;
     win.style.filter = out > 0 ? `blur(${lerp(0, 8, out)}px)` : "none";
-    // camera: the page gently scrolls on arrival, sits still behind the features, then moves over the grid
-    const cam = t >= 36.4 ? camAt(REPO_KF, t - 36.4) : [0.85, 0, 0];
-    const k = (w / 1020) * cam[0];
-    const drift = t < 36.4 ? -30 * clamp((t - 15) / 5) * (1 - pose) : 0;
-    for (const im of [$("#fr-img"), $("#fr-dark")]) im.style.transform = `translate(${cam[1]}px, ${cam[2] + drift}px) scale(${k})`;
-    // the theme switch: the dark page is revealed by the same disc as the stage; its header stays put like the real one
+    // the home page scrolls gently on arrival and sits still behind the features; the feed page takes over under the veil
+    const k = (w / 1020) * 0.85, drift = -30 * clamp((t - 15) / 5) * (1 - pose);
+    $("#fr-img").style.transform = `translate(0px, ${drift}px) scale(${k})`;
+    const swap = step(t, 35.7, 36.0), ty = feedY(t - 36.4), grown = step(t, OPENED, OPENED + 0.7, ease.inOut);
+    $("#fr-light").style.opacity = swap;
+    for (const id of ["#fr-feed", "#fr-dfeed"]) {
+      const pg = $(id), y = FEED.bar + FEED.open * grown;
+      pg.style.transform = `translateY(${ty}px) scale(${FEED.k})`;
+      $(".fd-top", pg).style.height = y + "px";
+      $(".fd-rest", pg).style.top = y + "px";
+      $(".fd-open", pg).style.opacity = t >= OPENED ? 1 : 0;
+    }
+    // the tap on dark mode: the dark page is revealed by the disc, its header stays put like the real one
     $("#fr-night").style.clipPath = nightClip(t, l, tp);
     win.style.borderColor = lerpColor("#dfe3e8", "#2a323d", nightR(t) / 1250);
-    const stuck = t >= 43.7 ? 1 : 0;
-    for (const h of [$("#fr-head"), $("#fr-dhead")]) h.style.opacity = stuck;
     // behind the beats the page is veiled so the feature cards own the eye; the veil lifts as the repository arrives
     const veil = 0.88 * pose * (1 - step(t, 35.9, 36.8, ease.inOut));
     $("#fr-veil").style.opacity = veil;
-    $("#fr-img").style.filter = veil > 0.01 ? `blur(${(veil / 0.88) * 5}px)` : "none";
+    $("#fr-light").style.filter = $("#fr-img").style.filter = veil > 0.01 ? `blur(${(veil / 0.88) * 5}px)` : "none";
   },
-  `<div id="fr-win" class="card" style="left:110px;top:200px;width:860px;height:350px;overflow:hidden;border-radius:18px;opacity:0"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:3"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="fr-img" src="shots/home-full.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-head" class="abs" style="left:0;top:36px;width:1020px;height:59px;overflow:hidden;opacity:0;z-index:1"><img src="shots/home-full.jpg" style="width:1020px;display:block"></div><div id="fr-night" class="abs" style="left:0;top:0;width:1020px;height:740px;z-index:3;overflow:hidden;background:#0f1319;clip-path:circle(0px at 50% 50%)"><img id="fr-dark" src="shots/home-dark.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-dhead" class="abs" style="left:0;top:36px;width:1020px;height:59px;overflow:hidden;opacity:0"><img src="shots/home-dark.jpg" style="width:1020px;display:block"></div><div class="abs" style="left:0;top:0;right:0;height:36px;background:#171c24;border-bottom:1px solid #2a323d">${["#ff6159", "#ffbd2e", "#28c940"].map((c, i) => `<i class="abs" style="left:${14 + 20 * i}px;top:12px;width:12px;height:12px;border-radius:50%;background:${c}"></i>`).join("")}</div></div><div id="fr-sheen" class="abs" style="left:0;top:0;width:45%;height:100%;z-index:4;background:linear-gradient(105deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 80%);opacity:0;pointer-events:none"></div><div id="fr-veil" class="abs" style="left:0;top:36px;right:0;bottom:0;background:#f5f6f8;opacity:0;z-index:2"></div></div>`,
+  `<div id="fr-win" class="card" style="left:110px;top:200px;width:860px;height:350px;overflow:hidden;border-radius:18px;opacity:0"><div class="abs" style="left:0;top:0;right:0;height:36px;background:#f0f2f5;border-bottom:1px solid var(--edge);z-index:3"><i class="abs" style="left:14px;top:12px;width:12px;height:12px;border-radius:50%;background:#ff6159"></i><i class="abs" style="left:34px;top:12px;width:12px;height:12px;border-radius:50%;background:#ffbd2e"></i><i class="abs" style="left:54px;top:12px;width:12px;height:12px;border-radius:50%;background:#28c940"></i></div><img id="fr-img" src="shots/home-full.jpg" style="position:absolute;left:0;top:36px;width:1200px;transform-origin:0 0"><div id="fr-light" class="abs" style="inset:0;background:#fff;opacity:0">${feedPage("fr-feed", "light")}${feedHead("fr-head", "light")}</div><div id="fr-night" class="abs" style="left:0;top:0;width:1020px;height:740px;z-index:3;overflow:hidden;background:#0f1319;clip-path:circle(0px at 50% 50%)">${feedPage("fr-dfeed", "dark")}${feedHead("fr-dhead", "dark")}<div class="abs" style="left:0;top:0;right:0;height:36px;background:#171c24;border-bottom:1px solid #2a323d">${["#ff6159", "#ffbd2e", "#28c940"].map((c, i) => `<i class="abs" style="left:${14 + 20 * i}px;top:12px;width:12px;height:12px;border-radius:50%;background:${c}"></i>`).join("")}</div></div><div id="fr-sheen" class="abs" style="left:0;top:0;width:45%;height:100%;z-index:4;background:linear-gradient(105deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 80%);opacity:0;pointer-events:none"></div><div id="fr-veil" class="abs" style="left:0;top:36px;right:0;bottom:0;background:#f5f6f8;opacity:0;z-index:2"></div></div>`,
 );
 
 // ---- Scene 5: five features around one persistent problem card.
@@ -133,7 +146,13 @@ const SPARKS = (() => {
   const r = rand(7);
   return Array.from({ length: 10 }, (_, i) => ({ a: (i / 10) * Math.PI * 2 + r() * 0.5, d: 90 + r() * 110, s: 8 + r() * 10 }));
 })();
-const POSE = { A: { x: 0, y: 0, s: 1 }, C: { x: 172, y: -140, s: 0.58 }, D: { x: -13, y: 122, s: 0.3 } };
+const POSE = { A: { x: 0, y: 0, s: 1 }, C: { x: 0, y: -224, s: 1 }, D: { x: -25, y: 79, s: 0.33 } };
+const PH = { form: 366, post: 366, open: 846 }; // heights of the post box, the post, and the post with its discussion
+const BODY = "I tried five shops today. ", BTAGS = "#pharmacy #medicine";
+const ico = (d, s = 34) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I_TALK = '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>', I_USER = '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  I_SAVE = '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>', I_SHARE = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  I_HAND = '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>';
 const mix = (k, a, b, p) => lerp(a[k], b[k], p);
 
 scene(
@@ -148,20 +167,33 @@ scene(
     capIn.style.transform = `translateY(${-80 * c}px)`;
     CAPS.forEach((_, i) => ($("#cap-" + i).style.opacity = clamp(1 - Math.abs(c - i) * 1.6)));
 
-    // ---- beat a: the form types itself, the toggle flips, Post turns it into a card
+    // ---- beat a: the post box types itself, the toggle flips, Post turns it into a post
     const pc = $("#pc"), enter = step(u, 0, 0.6, ease.out);
     const cp1 = step(u, 6.2, 7.0, ease.inOut), dp = step(u, 9.4, 10.4, ease.inOut);
     const px = lerp(mix("x", POSE.A, POSE.C, cp1), POSE.D.x, dp), py = lerp(mix("y", POSE.A, POSE.C, cp1), POSE.D.y, dp), ps = lerp(mix("s", POSE.A, POSE.C, cp1), POSE.D.s, dp);
     const bump = 1 + 0.025 * Math.sin(Math.PI * step(u, 2.8, 3.5, (x) => x));
     pc.style.transform = `translate(${px}px, ${py + 60 * (1 - enter)}px) scale(${ps * bump})`;
     pc.style.opacity = Math.min(step(u, 0, 0.4), 1 - step(u, 11.0, 11.5));
-    typeInto("pc-t", PHARM, Math.floor(step(u, 0.5, 1.9, (x) => x) * PHARM.length));
-    const lab = 1 - step(u, 2.8, 3.2);
-    $("#pc-lab").style.opacity = lab;
+    typeInto("pc-t", PHARM, Math.floor(step(u, 0.5, 1.35, (x) => x) * PHARM.length));
+    $("#pc-lab").style.opacity = u < 0.52 ? 1 : 0;
+    const bn = Math.floor(step(u, 1.4, 1.9, (x) => x) * (BODY.length + BTAGS.length));
+    $("#pc-hint").style.opacity = bn ? 0 : 1;
+    typeInto("pc-b", BODY, bn);
+    typeInto("pc-g", BTAGS, bn - BODY.length);
+    // posted: the name line opens above the title, the typed tags move to their own line
+    const posted = step(u, 2.75, 3.25, ease.inOut);
+    $("#pc-title").style.top = lerp(36, 78, posted) + "px";
+    $("#pc-body").style.top = lerp(136, 178, posted) + "px";
+    $("#pc-g").style.opacity = 1 - step(u, 2.75, 3.0);
+    // the discussion opens inside the post, then folds away on the way to the search
+    const opened = step(u, 6.25, 7.0, ease.inOut) * (1 - step(u, 9.25, 9.85, ease.inOut));
+    pc.style.overflow = u > 9.2 ? "hidden" : "visible"; // the answers fold away with the post
+    pc.style.height = lerp(PH.form, PH.open, opened) + "px";
     const tg = step(u, 2.0, 2.3, ease.inOut);
     $("#tg").style.background = lerpColor("#cfd6de", "#1f4e79", tg);
     $("#tg-k").style.left = lerp(4, 38, tg) + "px";
     $("#tg-sub").style.opacity = step(u, 2.15, 2.5);
+    $("#pc-anon").style.opacity = tg;
     const press = Math.sin(Math.PI * step(u, 2.6, 2.9, (x) => x));
     $("#pc-post").style.transform = `scale(${1 - 0.06 * press})`;
     $("#pc-form").style.opacity = 1 - step(u, 2.75, 3.15);
@@ -170,12 +202,12 @@ scene(
 
     // ---- beat b: a cursor presses "I face this too", the ripple spreads, the counter ticks up
     const cur = $("#cur"), cm = step(u, 3.2, 3.9, ease.out);
-    cur.style.opacity = Math.min(step(u, 3.2, 3.5), 1 - step(u, 5.4, 5.9));
-    cur.style.transform = `translate(${lerp(860, 350, cm)}px, ${lerp(720, 586, cm)}px) scale(${1 - 0.12 * Math.sin(Math.PI * step(u, 3.9, 4.2, (x) => x))})`;
+    const c2 = step(u, 5.4, 6.05, ease.inOut);
+    cur.style.opacity = Math.min(step(u, 3.2, 3.5), 1 - step(u, 6.3, 6.55));
+    cur.style.transform = `translate(${lerp(lerp(860, 540, cm), 276, c2)}px, ${lerp(720, 588, cm)}px) scale(${1 - 0.12 * (Math.sin(Math.PI * step(u, 3.9, 4.2, (x) => x)) + Math.sin(Math.PI * step(u, 6.1, 6.4, (x) => x)))})`;
     const hit = step(u, 3.9, 4.15, (x) => x), btnEl = $("#pc-btn");
-    btnEl.style.background = lerpColor("#ffffff", "#1f4e79", hit);
-    btnEl.style.borderColor = lerpColor("#dfe3e8", "#1f4e79", hit);
-    btnEl.style.color = lerpColor("#14181f", "#ffffff", hit);
+    btnEl.style.background = lerpColor("#ffffff", "#e8f0f8", hit);
+    btnEl.style.color = lerpColor("#3f4955", "#1f4e79", hit);
     btnEl.style.transform = `scale(${1 - 0.05 * Math.sin(Math.PI * step(u, 3.9, 4.2, (x) => x)) + 0.03 * step(u, 4.2, 4.6, ease.out) * (1 - step(u, 4.6, 5.2))})`;
     // the hand waves once on the press
     $("#pc-hand").style.transform = `rotate(${28 * Math.sin(Math.PI * 3 * step(u, 4.0, 4.9, (x) => x)) * (1 - step(u, 4.0, 4.9))}deg)`;
@@ -192,18 +224,20 @@ scene(
     }
     const cs = step(u, 4.0, 5.8, ease.inOut);
     $("#pc-count").textContent = String(Math.round(lerp(3, 248, cs)));
-    const cb = $("#pc-cnt");
-    cb.style.transform = `scale(${1 + 0.09 * (cs > 0 && cs < 1 ? Math.abs(Math.sin(u * 15)) : 0)})`;
-    cb.style.background = lerpColor("#f0f2f5", "#e8f0f8", step(u, 4.0, 4.3));
-    cb.style.color = lerpColor("#14181f", "#1f4e79", step(u, 4.0, 4.3));
+    $("#pc-count").style.display = "inline-block";
+    $("#pc-count").style.transform = `scale(${1 + 0.09 * (cs > 0 && cs < 1 ? Math.abs(Math.sin(u * 15)) : 0)})`;
     $("#pc-q").style.opacity = step(u, 3.1, 3.6);
     $("#pc-q").style.transform = `scale(${lerp(0.7, 1, step(u, 3.1, 3.7, ease.spring))})`;
 
-    // ---- beat c: the card shrinks up, three replies pop in
+    // ---- beat c: the discussion opens in the post and three people answer
+    const away = 1 - step(u, 9.7, 9.85);
+    $("#pc-talk").style.color = lerpColor("#5d6877", "#1f4e79", step(u, 6.15, 6.3) * away);
+    $("#pc-tn").textContent = u < 7.0 ? "" : String(1 + (u >= 7.5) + (u >= 8.0));
+    $("#pc-box").style.opacity = step(u, 6.6, 7.0) * away;
     REPLIES.forEach((_, i) => {
-      const p = step(u, 7.0 + 0.5 * i, 7.6 + 0.5 * i, ease.spring), el = $("#rep-" + i), out = step(u, 9.6, 10.2, ease.inOut);
-      el.style.opacity = Math.min(step(u, 7.0 + 0.5 * i, 7.3 + 0.5 * i), 1 - out);
-      el.style.transform = `translateY(${lerp(40, 0, p) - 30 * out}px) scale(${lerp(0.9, 1, p)})`;
+      const p = step(u, 7.0 + 0.5 * i, 7.6 + 0.5 * i, ease.spring), el = $("#rep-" + i);
+      el.style.opacity = Math.min(step(u, 7.0 + 0.5 * i, 7.3 + 0.5 * i), away);
+      el.style.transform = `translateY(${lerp(30, 0, p)}px)`;
     });
 
     // ---- beat d: search types, a filter lights up, the card becomes a category tile
@@ -243,27 +277,35 @@ scene(
     });
   },
   `<div id="feat-body" class="abs" style="left:0;top:0;width:1080px;height:900px">
-    <div id="pc" class="card" style="left:130px;top:200px;width:820px;height:520px;transform-origin:0 0;z-index:5">
-      <div id="pc-lab" class="t muted" style="left:40px;top:34px;font-size:28px;font-weight:500">Problem title</div>
-      <div id="pc-title" class="t" style="left:40px;top:84px;width:740px;white-space:normal;font-size:42px;font-weight:600;line-height:1.2;letter-spacing:-.02em">${seg("pc-t")}</div>
-      <div id="pc-form" class="abs" style="left:0;top:0;width:820px;height:520px">
-        <div id="tg" class="abs" style="left:40px;top:262px;width:76px;height:42px;border-radius:21px;background:#cfd6de"><i id="tg-k" class="abs" style="left:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)"></i></div>
-        <div class="t" style="left:134px;top:262px;font-size:34px;font-weight:500">Post anonymously</div>
-        <div id="tg-sub" class="t muted" style="left:134px;top:312px;font-size:28px;opacity:0">Your name stays hidden</div>
-        <div id="pc-post" class="pill" style="left:40px;top:390px;width:260px;height:76px;background:var(--accent);color:#fff;font-size:32px">Post problem</div>
+    <div id="pc" class="card" style="left:130px;top:270px;width:820px;height:${PH.form}px;transform-origin:0 0;z-index:5">
+      <i class="ava" style="left:36px;top:36px;width:72px;height:72px;font-size:34px;background:#1f4e79">S</i>
+      <i id="pc-anon" class="ava" style="left:36px;top:36px;width:72px;height:72px;background:#eef1f5;color:#5d6877">${ico(I_USER, 36)}</i>
+      <div id="pc-lab" class="t muted" style="left:132px;top:36px;font-size:37px;font-weight:600;letter-spacing:-.02em">What problem are you facing?</div>
+      <div id="pc-title" class="t" style="left:132px;top:36px;width:660px;white-space:normal;font-size:37px;font-weight:600;line-height:1.24;letter-spacing:-.02em">${seg("pc-t")}</div>
+      <div id="pc-hint" class="t muted" style="left:132px;top:136px;font-size:29px">Describe it. Add #tags anywhere.</div>
+      <div id="pc-body" class="t" style="left:132px;top:136px;font-size:29px"><span id="pc-bw">${seg("pc-b")}</span><span style="color:var(--accent)">${seg("pc-g")}</span></div>
+      <div id="pc-form" class="abs" style="left:0;top:0;width:820px;height:${PH.form}px">
+        <i class="abs" style="left:36px;right:36px;top:200px;height:1px;background:var(--edge)"></i>
+        <div class="pill" style="left:36px;top:228px;width:192px;height:62px;border:2px solid var(--edge);font-size:26px;font-weight:500">Healthcare<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5d6877" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:8px"><path d="m6 9 6 6 6-6"/></svg></div>
+        <div id="tg" class="abs" style="left:248px;top:238px;width:76px;height:42px;border-radius:21px;background:#cfd6de"><i id="tg-k" class="abs" style="left:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)"></i></div>
+        <div class="t" style="left:336px;top:242px;font-size:27px;font-weight:500">Post anonymously</div>
+        <div id="tg-sub" class="t muted" style="left:336px;top:297px;font-size:26px;opacity:0">Your name stays hidden</div>
+        <div id="pc-post" class="pill" style="left:580px;top:227px;width:204px;height:64px;border-radius:16px;background:var(--accent);color:#fff;font-size:27px">Post problem</div>
       </div>
-      <div id="pc-meta" class="abs" style="left:0;top:0;width:820px;height:520px;opacity:0">
-        <div class="pill" style="left:40px;top:262px;height:56px;padding:0 24px;background:#e4574c1a;color:#c0392f;font-size:30px">Healthcare</div>
-        <div class="t muted" style="left:250px;top:268px;font-size:30px">Posted anonymously</div>
-        <div id="pc-q" class="pill" style="left:590px;top:262px;height:56px;padding:0 20px 0 12px;background:#fbeedd;color:#c8741a;font-size:28px;opacity:0"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke-linecap="round" style="margin-right:8px"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a" stroke="none"/></svg>Unsolved</div>
-        ${[0, 1, 2].map((i) => `<i id="pc-r${i}" class="abs" style="left:40px;top:340px;width:360px;height:80px;border-radius:40px;border:3px solid #1f4e79;opacity:0"></i>`).join("")}
-        <div id="pc-btn" class="pill" style="left:40px;top:340px;width:360px;height:80px;border:2px solid var(--edge);background:#fff;font-size:34px;font-weight:600"><svg id="pc-hand" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:12px;transform-origin:60% 90%"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span style="position:relative">I face this too</span></div>
-        <div id="pc-cnt" class="pill" style="left:424px;top:340px;width:150px;height:80px;background:#f0f2f5;font-size:40px;font-weight:700"><span id="pc-count">3</span></div>
-        ${[["M", "#d6568f"], ["A", "#1f4e79"], ["L", "#1f7a55"], ["N", "#6b5bd6"], ["R", "#e4574c"]].map(([c, col], i) => `<i id="pc-f${i}" class="abs" style="left:${440 + i * 10}px;top:350px;width:56px;height:56px;border-radius:50%;background:${col};color:#fff;font-style:normal;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(20,24,31,.2);opacity:0">${c}</i>`).join("")}
+      <div id="pc-meta" class="abs" style="left:0;top:0;width:820px;height:${PH.post}px;opacity:0">
+        <div class="t" style="left:132px;top:32px;font-size:30px;font-weight:700;letter-spacing:-.01em"><span>Anonymous</span><span class="muted" style="font-weight:400;margin-left:10px;letter-spacing:0">· Just now</span></div>
+        <div id="pc-q" class="t" style="right:36px;top:32px;color:#c8741a;font-size:28px;font-weight:600;opacity:0;display:flex;align-items:center"><svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke-linecap="round" style="margin-right:8px"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="#1f4e79" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="#c8741a" stroke="none"/></svg><span>Unsolved</span></div>
+        <div class="t" style="left:132px;top:226px;font-size:28px;color:var(--accent);word-spacing:10px">#Healthcare #pharmacy #medicine</div>
+        <div id="pc-talk" class="t" style="left:132px;top:288px;height:60px;display:flex;align-items:center;font-size:30px;font-weight:600;color:#5d6877">${ico(I_TALK, 36)}<span id="pc-tn" style="margin-left:12px"></span></div>
+        ${[0, 1, 2].map((i) => `<i id="pc-r${i}" class="abs" style="left:240px;top:286px;width:304px;height:64px;border-radius:32px;border:3px solid #1f4e79;opacity:0"></i>`).join("")}
+        <div id="pc-btn" class="pill" style="left:240px;top:286px;width:304px;height:64px;background:#fff;font-size:30px;font-weight:600"><span id="pc-hand" style="display:flex;margin-right:12px;transform-origin:60% 90%">${ico(I_HAND, 36)}</span><span><span>I face this · </span><span id="pc-count" style="min-width:52px;text-align:left">3</span></span></div>
+        <div class="abs" style="left:654px;top:300px;color:#5d6877">${ico(I_SAVE)}</div><div class="abs" style="left:750px;top:300px;color:#5d6877">${ico(I_SHARE)}</div>
+        ${[["M", "#d6568f"], ["A", "#1f4e79"], ["L", "#1f7a55"], ["N", "#6b5bd6"], ["R", "#e4574c"]].map(([c, col], i) => `<i id="pc-f${i}" class="ava" style="left:${490 + i * 10}px;top:290px;width:56px;height:56px;background:${col};font-size:26px;box-shadow:0 6px 14px rgba(20,24,31,.2);opacity:0">${c}</i>`).join("")}
+        <div id="pc-box" class="abs" style="left:132px;top:374px;width:652px;height:76px;opacity:0"><i class="ava" style="left:0;top:8px;width:60px;height:60px;background:#1f4e79;font-size:28px">S</i><div class="abs" style="left:78px;top:0;width:574px;height:76px;border-radius:38px;background:#f2f4f7"><span class="t muted" style="left:28px;top:19px;font-size:29px">Add to the discussion</span><div class="pill" style="right:8px;top:8px;width:168px;height:60px;background:var(--accent);color:#fff;font-size:28px">Comment</div></div></div>
+        ${REPLIES.map(([n, col, txt], i) => `<div id="rep-${i}" class="cmt" style="top:${492 + i * 116}px"><i class="ava" style="left:0;top:4px;width:60px;height:60px;background:${col};font-size:28px">${n[0]}</i><b><em style="font-style:normal">${n}</em><span>· Just now</span></b><p>${txt}</p></div>`).join("")}
       </div>
     </div>
     <svg id="cur" class="abs" style="left:0;top:0;width:44px;height:44px;z-index:9;opacity:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))" viewBox="0 0 24 24"><path d="M4 3 L4 19 L8.6 14.8 L11.6 21 L14.2 19.8 L11.2 13.8 L17.4 13.8 Z" fill="#14181f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
-    ${REPLIES.map(([n, col, txt], i) => `<div id="rep-${i}" class="rep" style="top:${400 + i * 140}px"><i style="background:${col}">${n[0]}</i><b>${n}</b><span>${txt}</span></div>`).join("")}
     <div id="gridwrap" class="abs" style="inset:0;opacity:0">
       <div id="srch" class="abs" style="left:100px;top:52px;width:880px;height:230px">
         <div class="card" style="left:0;top:0;width:880px;height:88px;border-radius:44px"><svg class="abs" style="left:28px;top:26px;width:36px;height:36px" viewBox="0 0 24 24" fill="none" stroke="#5d6877" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg><div class="t" style="left:84px;top:20px;font-size:42px;font-weight:500">${seg("search-text")}</div></div>

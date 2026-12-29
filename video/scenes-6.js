@@ -1,39 +1,4 @@
 // ---- Scenes added for the site's newer features. Times here are film time (see timeline.js).
-const cursorSvg = (id) =>
-  `<svg id="${id}" class="abs" style="left:0;top:0;width:44px;height:44px;z-index:9;opacity:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))" viewBox="0 0 24 24"><path d="M4 3 L4 19 L8.6 14.8 L11.6 21 L14.2 19.8 L11.2 13.8 L17.4 13.8 Z" fill="#14181f" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-const pressOf = (t, at) => Math.sin(Math.PI * step(t, at - 0.12, at + 0.18, (x) => x));
-// the arrow's tip sits at 7,5 of its 44 px box
-const cursorAt = (id, x, y, o, press) => {
-  $("#" + id).style.opacity = o;
-  $("#" + id).style.transform = `translate(${x - 7}px, ${y - 5}px) scale(${1 - 0.14 * press})`;
-};
-
-// ---- light and dark: one press on the real theme button, the whole stage follows
-scene(
-  "theme", 42.0, NIGHT.end + OV,
-  (u, t) => {
-    pushRoot("th-all", u, NIGHT.end - 42);
-    fade($("#th-head"), step(u, 0.5, 1.1), 30);
-    fade($("#th-dark"), step(u, 0.5, 1.1), 30);
-    $("#th-clip").style.clipPath = nightClip(t);
-    capDraw("th-cap", u, 8.0);
-    const inn = step(t, 43.2, 44.2, ease.inOut), away = step(t, 45.1, 45.9, ease.inOut) - step(t, 47.0, 47.8, ease.inOut), off = step(t, 48.7, 49.5, ease.inOut);
-    cursorAt("th-cur", lerp(lerp(900, NIGHT.x, inn), 860, Math.max(away, off)), lerp(lerp(760, NIGHT.y, inn), 520, Math.max(away, off)),
-      step(t, 43.1, 43.5) * (1 - step(t, 49.2, 49.6)), pressOf(t, NIGHT.on) + pressOf(t, NIGHT.off));
-    [NIGHT.on, NIGHT.off].forEach((at, i) => {
-      const p = step(t, at, at + 0.7), r = $("#th-r" + i);
-      r.style.opacity = t >= at ? 0.7 * (1 - p) : 0;
-      r.style.transform = `scale(${lerp(0.5, 2.6, p)})`;
-    });
-  },
-  `<div id="th-all" class="abs" style="inset:0">
-    <div id="th-head" class="big" style="top:48px;font-size:72px">Light or dark. Your call.</div>
-    <div id="th-clip" class="abs" style="inset:0;clip-path:circle(0px at 50% 50%)"><div id="th-dark" class="big" style="top:48px;font-size:72px;color:#eef1f5">Light or dark. Your call.</div></div>
-    ${[0, 1].map((i) => `<i id="th-r${i}" class="abs" style="left:${NIGHT.x - 28}px;top:${NIGHT.y - 28}px;width:56px;height:56px;border-radius:50%;border:4px solid ${i ? "#1f4e79" : "#8db6e3"};opacity:0"></i>`).join("")}
-    ${capBlock("th-cap", "Switch in one tap")}
-    ${cursorSvg("th-cur")}
-  </div>`,
-);
 
 // ---- one search for people and problems, drawn like the site's own pop-up
 const SEARCHES = [

@@ -196,6 +196,12 @@ for j, m in enumerate((38, 50, 57, 62, 66, 69, 74)):
     s = sum(np.sin(2 * np.pi * hz(m) * k * t * (1 + 0.0012 * (j % 3 - 1))) / k**1.6 for k in range(1, 6))
     extra.add(s * np.minimum(1, t / 0.03) * np.exp(-t * 0.75), 68.1, pan=(-0.4, 0.4)[j % 2] if j > 1 else 0.0, gain=0.12)
 
+# --- the discussion buttons. Added last: the sounds share one random stream, so a cue placed earlier would alter all that follow.
+clock = lambda t: t
+click(26.2)
+click(46.0)
+pop(46.1, 520, 0.8)
+
 # --- the song: two unbroken stretches joined on a bar line, dipped and filtered for the closing question.
 SONG0, BAR = 0.085, 8 * BEAT
 UI_LEVEL = 0.66  # where the touch sounds sat in the first cut's master
