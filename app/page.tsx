@@ -40,13 +40,13 @@ export default async function Home() {
   return (
     <>
       <Schema
-        value={{ "@type": "WebSite", name: "onsolved", alternateName: "unsolved", url: origin + "/" }}
+        value={{ "@type": "WebSite", name: "onsolved", url: origin + "/" }}
       />
       <Schema
         value={{
           "@type": "Organization",
           name: "onsolved",
-          alternateName: "unsolved",
+         
           url: origin + "/",
           logo: origin + "/apple.png",
           email: "sankalpgaur@onsolved.com",
