@@ -357,7 +357,8 @@ process.on("exit", () => server?.kill());
     await maker.locator("dialog button.primary").click();
     await maker.getByText("Auto-renewal is cancelled").waitFor();
     assert.deepEqual([subs.sub_2.cancel_at_next_billing_date, subs.sub_2.status, photos.status], [true, "active", "live"]);
-    assert.equal(await maker.getByText("Live until").count(), 2);
+    // The message shows first, then the cards are drawn again.
+    await maker.getByText("Live until").nth(1).waitFor();
     await button(maker, "Turn on auto-renewal").click();
     await maker.locator("dialog").getByText("The next payment is on 30 Dec 2027").waitFor();
     await maker.locator("dialog button.primary").click();
