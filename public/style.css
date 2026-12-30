@@ -476,7 +476,7 @@ button:is(.primary, .btn-primary):hover:not(:disabled) {
 }
 dialog {
   width: min(620px, 94%);
-  max-height: 92dvh;
+  max-height: calc(92dvh/var(--z));
   overflow-wrap: anywhere;
 }
 :is(#panel, #account-body.as-panel) {
@@ -553,7 +553,7 @@ dialog::backdrop {
 }
 dialog.drawer,
 dialog.reader {
-  height: 100dvh;
+  height: calc(100dvh/var(--z));
   max-height: none;
   max-width: none;
   border: 0;
@@ -1465,7 +1465,7 @@ article button[aria-label="I face this too"] svg {
 .ab .faq{margin-top:4px}
 
 /* Layout: the footer always sits at the bottom, even on short pages */
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body{min-height:calc(100vh/var(--z));min-height:calc(100dvh/var(--z));display:flex;flex-direction:column}
 main{flex:1 0 auto}
 /* Account pages are centred in the space beside the sidebar */
 .account-page #account-body,#account-body.as-panel{margin-inline:auto}
@@ -1700,7 +1700,7 @@ body>:is(main,footer){margin-left:76px;transition:none}
 
 /* Home */
 #view-home{display:grid;grid-template-columns:minmax(0,1fr) var(--side)}
-.feed{min-width:0;padding:0 26px 32px;border-right:1px solid var(--edge);min-height:calc(100vh - var(--top))}
+.feed{min-width:0;padding:0 26px 32px;border-right:1px solid var(--edge);min-height:calc(100vh/var(--z) - var(--top))}
 .feed-tabs{position:sticky;top:var(--top);z-index:3;display:flex;align-items:center;gap:20px;background:var(--bg);border-bottom:1px solid var(--edge)}
 #tabs{display:flex;gap:26px;min-width:0;overflow-x:auto;scrollbar-width:none;margin-bottom:-1px}
 #tabs::-webkit-scrollbar{display:none}
@@ -1821,7 +1821,7 @@ article .fp-bar button.face.active,article .fp-bar button.face.active:hover:not(
 .thread .credits{margin:0 0 12px}
 
 /* Right column */
-.discover{position:sticky;top:var(--top);align-self:start;display:grid;gap:16px;max-height:calc(100vh - var(--top));overflow-y:auto;scrollbar-width:none;padding:22px 28px 24px 30px}
+.discover{position:sticky;top:var(--top);align-self:start;display:grid;gap:16px;max-height:calc(100vh/var(--z) - var(--top));overflow-y:auto;scrollbar-width:none;padding:22px 28px 24px 30px}
 .discover::-webkit-scrollbar{display:none}
 .box{border:1px solid var(--edge);border-radius:16px;padding:18px 18px 8px}
 .box h2{font-size:18px;letter-spacing:-.01em}
@@ -1903,7 +1903,7 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
  /* The menu covers the whole height, the top bar included */
  #sidebar{display:none}
  body[data-rail-open]{overflow:hidden}
- body[data-rail-open] #sidebar{display:block;z-index:20;top:0;height:100dvh;width:min(304px,84vw);padding:0 0 calc(14px + env(safe-area-inset-bottom));border:0;box-shadow:0 0 0 100vmax rgba(12,18,28,.5)}
+ body[data-rail-open] #sidebar{display:block;z-index:20;top:0;height:calc(100dvh/var(--z));width:min(304px,84vw);padding:0 0 calc(14px + env(safe-area-inset-bottom));border:0;box-shadow:0 0 0 100vmax rgba(12,18,28,.5)}
  .rail-head{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 8px 0 18px;border-bottom:1px solid var(--edge)}
  .rail-head .brand{font-size:18px}
  .rail-head .brand .mark{width:25px;height:25px}
@@ -2121,7 +2121,7 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
 
 @media (max-width:760px){
  /* A full page of its own, like a screen in an app */
- dialog.listing{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+ dialog.listing{width:100%;max-width:none;height:calc(100dvh/var(--z));max-height:none;margin:0;border:0;border-radius:0}
  .listing #panel{display:flex;flex-direction:column;min-height:100%;padding:0 16px}
  .listing #panel>.row{position:sticky;top:0;z-index:3;min-height:54px;margin:0 -16px;padding:4px 6px 4px 16px;background:var(--bg);border-bottom:1px solid var(--edge)}
  .listing #panel>.row h2{font-size:18px}
@@ -2172,4 +2172,8 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
 #panel>.row:has(>#dialog-title){flex-wrap:nowrap;align-items:flex-start}
 #panel>.row>#dialog-title{min-width:0;align-self:center}
 
-#sb-body>.empty:first-child{margin-top:20px}
+#sb-body>.empty{margin-top:20px}
+
+/* Everything is a little smaller on computers. Touch screens keep sizes made for fingers. Heights measured from the screen are divided by --z. */
+:root{--z:1}
+@media (min-width:761px) and (hover:hover){:root{--z:.9;zoom:.9}}

@@ -417,15 +417,24 @@ async function signIn(page) {
     await page.goto(base + "/settings");
     await page.waitForSelector("#account-body select");
     const box = await page.evaluate(() => {
-      const s = document
-          .querySelector("#account-body select")
-          .getBoundingClientRect(),
+      const s = document.querySelector("#account-body select"),
         h = document.querySelector("#account-body h2").getBoundingClientRect(),
         c = document.querySelector("#account-body").getBoundingClientRect();
-      return { selectHeight: s.height, titleGap: Math.abs(h.left - c.left) };
+      return { // In the page's own pixels: computers show everything 10% smaller.
+        selectHeight: s.offsetHeight, titleGap: Math.abs(h.left - c.left) };
     });
     assert(box.selectHeight >= 40, "select height " + box.selectHeight);
     assert(box.titleGap < 4, "title offset " + box.titleGap);
+
+    // The menu opens right under its field, and is as wide.
+    await page.locator("#account-body select").first().click();
+    await page.waitForSelector(".menu");
+    const menuGap = await page.evaluate(() => {
+      const [f, m] = ["#account-body select", ".menu"].map((q) => document.querySelector(q).getBoundingClientRect());
+      return [m.left - f.left, m.right - f.right, m.top - f.bottom - 5].map(Math.abs);
+    });
+    assert(menuGap.every((n) => n < 2), "menu under its field " + menuGap);
+    await page.keyboard.press("Escape");
 
     // Sidebar: full or a strip of icons beside the page, as it was left.
     const railState = () =>
@@ -433,6 +442,9 @@ async function signIn(page) {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
         return {
           rail: r("#sidebar"),
+          // In the page's own pixels: computers show everything 10% smaller.
+          strip: document.querySelector("#sidebar").offsetWidth,
+          tall: innerHeight,
           main: r("main"),
           expanded: document.querySelector("#rail-toggle").getAttribute("aria-expanded"),
           fits: document.documentElement.scrollWidth <= innerWidth,
@@ -451,8 +463,9 @@ async function signIn(page) {
       await page.click("#rail-toggle");
       const strip = await railState();
       assert.equal(strip.expanded, "false");
-      assert.equal(strip.rail.width, 76, "a strip of icons");
-      assert.equal(strip.main.left, 76);
+      assert.equal(strip.strip, 76, "a strip of icons");
+      assert.equal(strip.main.left, strip.rail.right);
+      assert(Math.abs(strip.rail.bottom - strip.tall) < 1, "down to the bottom of the screen");
       assert.equal(strip.main.top, open.main.top, "page does not move down");
       assert.equal(await page.getByRole("link", { name: "Saved" }).first().getAttribute("href"), "/saved");
       await page.mouse.wheel(0, 900);
@@ -557,8 +570,7 @@ async function signIn(page) {
         return {
           need,
           have,
-          logo: document.querySelector("header .brand").getBoundingClientRect()
-            .height,
+          logo: document.querySelector("header .brand").offsetHeight,
         };
       });
       assert(
@@ -740,11 +752,9 @@ async function signIn(page) {
     assert(
       (await page.evaluate(
         () =>
-          document.querySelector(".profile-head").getBoundingClientRect()
-            .bottom -
-          document
-            .querySelector(".profile-head button")
-            .getBoundingClientRect().bottom,
+          (document.querySelector(".profile-head").getBoundingClientRect().bottom -
+            document.querySelector(".profile-head button").getBoundingClientRect().bottom) /
+          getComputedStyle(document.documentElement).getPropertyValue("--z"),
       )) >= 16,
       "Edit profile clears the line",
     );

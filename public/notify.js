@@ -20,7 +20,13 @@ const hasNew = () =>
   preferences().indicator !== false &&
   d.self.notes.some((n) => n.unread);
 function bellButton() {
-  return btn("bell", hasNew() ? '<b class="dot">•</b>' : "", "gate(notes)", "bell", "Notifications");
+  return btn(
+    "bell",
+    hasNew() ? '<b class="dot">•</b>' : "",
+    "gate(notes)",
+    "bell",
+    "Notifications",
+  );
 }
 function drawBell() {
   $("#alerts").classList.toggle("new", hasNew());
@@ -83,8 +89,10 @@ function popNote(html, open) {
     dlg.addEventListener("close", () => document.body.append(tray));
   }
   (dlg.open ? dlg : document.body).append(tray);
-  tray.style.top =
-    Math.max(0, $("header").getBoundingClientRect().bottom) + 12 + "px";
+  const header = $("header"),
+    box = header.getBoundingClientRect(),
+    z = box.width / header.offsetWidth || 1;
+  tray.style.top = Math.max(0, box.bottom) / z + 12 + "px";
   const el = document.createElement("div");
   el.className = "note-pop";
   el.innerHTML = `<button type="button" class="note-go">${html}</button><button type="button" class="x" aria-label="Dismiss">×</button>`;

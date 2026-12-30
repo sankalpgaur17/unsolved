@@ -26,18 +26,20 @@ function openMenu(field) {
     )
     .join("");
   // Only when the field is almost at the bottom edge, move just enough to fit a few choices.
-  const lack = field.getBoundingClientRect().bottom + 170 - innerHeight;
-  if (lack > 0) scroller.scrollBy({ top: lack, behavior: "instant" });
+  // Places on the screen are measured in screen pixels, but the site may be drawn a little smaller.
+  const z = field.getBoundingClientRect().width / field.offsetWidth || 1;
+  const lack = field.getBoundingClientRect().bottom + 170 * z - innerHeight;
+  if (lack > 0) scroller.scrollBy({ top: lack / z, behavior: "instant" });
   (field.closest("dialog") || document.body).append(list);
   const place = () => {
     const r = field.getBoundingClientRect(),
-      width = Math.min(Math.max(r.width, 230), innerWidth - 16);
-    list.style.width = width + "px";
+      width = Math.min(Math.max(r.width, 230 * z), innerWidth - 16);
+    list.style.width = width / z + "px";
     list.style.left =
-      Math.max(8, Math.min(r.left, innerWidth - width - 8)) + "px";
-    list.style.top = r.bottom + 6 + "px";
+      Math.max(8, Math.min(r.left, innerWidth - width - 8)) / z + "px";
+    list.style.top = r.bottom / z + 6 + "px";
     list.style.maxHeight =
-      Math.max(90, Math.min(320, innerHeight - r.bottom - 18)) + "px";
+      Math.max(90, Math.min(320, (innerHeight - r.bottom) / z - 18)) + "px";
   };
   const point = (i, keep) => {
     menu.at = Math.max(0, Math.min(options.length - 1, i));
