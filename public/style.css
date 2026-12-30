@@ -2061,27 +2061,100 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
 .vote [aria-pressed=true] svg{fill:currentColor}
 .vote b{min-width:24px;text-align:center;font-size:14.5px;font-weight:600}
 .sb-note{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--tint);font-size:15px}
-.sb-logo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-#sb-logo{display:grid;place-items:center;width:52px;height:52px;overflow:hidden;border:1.5px dashed var(--edge);border-radius:12px;color:var(--muted);font-size:22px}
+.sb-fine{color:var(--muted);font-size:13.5px}
+.sb-logo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:8px}
+#panel form textarea[name=about]{min-height:76px}
+.sb-logo>div{flex:1 1 110px;min-width:0}
+.sb-logo strong{display:block;font-size:15px;font-weight:500}
+.sb-logo small{display:block;color:var(--muted);font-size:13px}
+#sb-logo{flex:none;display:grid;place-items:center;width:56px;height:56px;overflow:hidden;border:1.5px dashed var(--edge);border-radius:14px;color:var(--muted);font-size:22px}
 #sb-logo:has(img){border-style:solid}
 #sb-logo img{width:100%;height:100%}
-#panel form .sb-logo .btn{position:relative;display:inline-flex;align-items:center;width:auto;min-height:42px;margin:0;padding:8px 16px;overflow:hidden}
+#panel form .sb-logo .btn{position:relative;flex:none;display:inline-flex;align-items:center;width:auto;min-height:42px;margin:0;padding:8px 16px;overflow:hidden}
 #panel form .sb-logo .btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .sb-logo .btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
-.sb-logo small,.sb-fine{color:var(--muted);font-size:13.5px}
-.plan{min-width:0;margin:0;padding:0;border:0}
-.plan legend{margin-bottom:8px;padding:0;font-weight:500}
-#panel form .plan label{display:flex;align-items:flex-start;gap:12px;margin:0;padding:13px 14px;font-weight:400}
-#panel form .plan label{border:1px solid var(--edge);border-radius:12px;cursor:pointer}
-#panel form .plan label+label{margin-top:8px}
-#panel form .plan label:has(:checked){border-color:var(--accent);background:var(--tint)}
-#panel form .plan input[type=radio]{padding:0;flex:none;width:19px;height:19px;min-height:0;margin:2px 0 0;accent-color:var(--accent)}
-.plan span{flex:1;min-width:0}
-.plan strong{display:block;font-size:15.5px;font-weight:600}
-.plan small{display:block;color:var(--muted);font-size:13.5px}
-.plan em{font-style:normal;font-weight:600;white-space:nowrap}
-.plan s{color:var(--muted);font-weight:400}
+.sb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#panel form .sb-two label{margin:0}
+/* The prices: the chosen box fills with the brand blue */
+.plan{min-width:0;margin:6px 0 0;padding:18px;border:0;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,#3f8fe0 9%,var(--bg)),color-mix(in srgb,#3f8fe0 24%,var(--bg)))}
+#panel form .plan-head{float:left;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;width:100%;margin:0 0 16px;padding:0;color:var(--ink)}
+.plan-head strong{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.plan-head span{padding:4px 12px;border-radius:99px;background:var(--accent);color:var(--bg);font-size:13.5px;font-weight:600}
+.plan-boxes{clear:both;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#panel form .plan label,.plan-gift{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-width:0;margin:0;padding:18px;border-radius:16px;background:var(--bg);color:var(--ink);font-weight:400;box-shadow:0 1px 2px rgba(16,42,67,.08)}
+#panel form .plan label::before,.plan-gift::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(155deg,#2f73b3,#1b4a77 55%,#143656);opacity:0;transition:opacity .28s ease}
+.plan-gift{clear:both}
+#panel form .plan label{cursor:pointer;transition:color .28s ease,box-shadow .28s ease,transform .28s ease}
+#panel form .plan label:has(:checked),.plan-gift{--muted:#c9dcef;color:#fff;box-shadow:0 12px 26px -12px rgba(20,54,86,.65)}
+#panel form .plan label:has(:checked){transform:translateY(-2px)}
+#panel form .plan label:has(:checked)::before,.plan-gift::before{opacity:1}
+#panel form .plan label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+#panel form .plan input[type=radio]{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;opacity:0}
+.plan-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.plan-top strong{font-size:16px;font-weight:600;line-height:1.35}
+.plan .off{flex:none;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,var(--bg));color:var(--accent);font-size:12.5px;font-weight:600;line-height:1.6}
+:is(.plan label:has(:checked),.plan-gift) .off{background:rgba(255,255,255,.18);color:#fff}
+.plan small{color:var(--muted);font-size:13.5px;line-height:1.4}
+#panel .plan label>.plan-top+small{margin:6px 0 auto}
+.cost{display:flex;align-items:baseline;gap:9px;margin-top:16px}
+.cost b{font-size:42px;font-weight:600;line-height:1.05;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.cost s{position:relative;color:var(--muted);font-size:18px;text-decoration:none}
+.cost s::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:1.5px;background:currentColor;transform:rotate(-8deg)}
+.pick{display:grid;margin-top:16px}
+.pick i{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--bg));border-radius:11px;color:var(--accent);font-size:14.5px;font-style:normal;font-weight:500;transition:opacity .28s}
+.pick i:last-child{opacity:0;border-color:#fff;background:#fff;color:#1b4a77}
+.pick svg{width:17px;height:17px}
+.plan label:has(:checked) .pick i:first-child{opacity:0}
+.plan label:has(:checked) .pick i:last-child{opacity:1}
+.wait .cost s::after,.wait :is(.off,.plan-head span){visibility:hidden}
+.play .cost s::after{animation:crossOut .45s .25s cubic-bezier(.2,.7,.3,1) backwards}
+.play :is(.off,.plan-head span){animation:popIn .5s .85s cubic-bezier(.3,1.7,.5,1) backwards}
+@keyframes crossOut{from{transform:rotate(-8deg) scaleX(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.4)}}
+.listing #panel form>.form-foot{gap:8px}
+.listing #panel .form-foot>.primary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;margin:0;border:0;border-radius:15px;background:linear-gradient(180deg,#2c6ca9,#1b4a77);color:#fff;font-size:17px;font-weight:600;letter-spacing:-.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px -12px rgba(20,54,86,.8);transition:filter .15s,transform .15s}
+.listing #panel .form-foot>.primary:hover:not(:disabled){background:linear-gradient(180deg,#2c6ca9,#1b4a77);filter:brightness(1.09)}
+.listing #panel .form-foot>.primary:active:not(:disabled){transform:scale(.985)}
+.listing #panel .form-foot svg{width:18px;height:18px}
+.listing #panel .form-foot small{width:100%;margin:0;color:var(--muted);font-size:12.5px;text-align:center}
+@media (prefers-reduced-motion:reduce){.plan *{animation:none!important;transition:none!important}}
+
 @media (max-width:760px){
+ /* A full page of its own, like a screen in an app */
+ dialog.listing{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+ .listing #panel{display:flex;flex-direction:column;min-height:100%;padding:0 16px}
+ .listing #panel>.row{position:sticky;top:0;z-index:3;min-height:54px;margin:0 -16px;padding:4px 6px 4px 16px;background:var(--bg);border-bottom:1px solid var(--edge)}
+ .listing #panel>.row h2{font-size:18px}
+ .listing #panel>.row button{width:40px;min-height:40px;background:none}
+ .listing #panel form{flex:1;display:flex;flex-direction:column;gap:12px;margin:0;padding-top:14px}
+ .listing #panel form>label,.listing #panel form .sb-two label{margin:0;font-size:14px}
+ .listing #panel form :is(input:not([type=radio],[type=file]),textarea){min-height:44px;margin-top:5px;padding:9px 12px;border-radius:11px;font-size:16px}
+ .listing #panel form textarea{min-height:68px}
+ .listing #panel form>label small{font-size:12.5px}
+ .listing #panel form>.form-foot{width:calc(100% + 32px);margin:auto -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+ .listing #panel .form-foot>.primary{min-height:50px;font-size:16px}
+ .sb-logo{margin-bottom:2px}
+ #sb-logo{width:50px;height:50px;border-radius:13px}
+ .sb-logo strong{font-size:14px}
+ .sb-logo small{font-size:12.5px}
+ #panel form .sb-logo .btn{min-height:38px;padding:6px 14px;font-size:14px}
+ .sb-two{gap:10px}
+ .plan{margin-top:2px;padding:14px 12px 12px;border-radius:18px}
+ #panel form .plan-head{margin-bottom:12px;padding:0 2px}
+ .plan-head strong{font-size:17px}
+ .plan-head span{padding:3px 10px;font-size:12.5px}
+ .plan-boxes{gap:10px}
+ #panel form .plan label,.plan-gift{padding:13px;border-radius:14px}
+ .plan-boxes .plan-top{flex-direction:column-reverse;gap:8px}
+ .plan-top strong{font-size:15px}
+ .plan .off{padding:1px 8px;font-size:11.5px}
+ .plan small{font-size:12.5px}
+ .cost{gap:7px;margin-top:12px}
+ .cost b{font-size:32px}
+ .cost s{font-size:15px}
+ .pick{margin-top:12px}
+ .pick i{min-height:36px;font-size:13.5px}
+ .sb-fine{font-size:12.5px;line-height:1.45}
  #solvedbox{padding-top:18px}
  .sb-top h1{font-size:23px}
  .sb-top p{font-size:14.5px}
@@ -2090,4 +2163,7 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
  .sb{padding:14px}
  .sb-head h2{font-size:16px}
  .sb>p{font-size:15px}
+}
+@media (max-width:359px){
+ .plan-boxes,.sb-two{grid-template-columns:minmax(0,1fr)}
 }

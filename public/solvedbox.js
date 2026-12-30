@@ -190,6 +190,21 @@ function sbDecline(id) {
     },
   );
 }
+// Each price counts down from the full price while the old one is crossed out.
+function sbDiscount(box) {
+  box.classList.replace("wait", "play");
+  const prices = [...box.querySelectorAll("[data-from]")],
+    began = performance.now();
+  (function step(now) {
+    const t = Math.min(1, Math.max(0, (now - began - 250) / 800)),
+      eased = 1 - (1 - t) ** 3;
+    for (const el of prices) {
+      const { from, to } = el.dataset;
+      el.textContent = "$" + Math.round(from - (from - to) * eased);
+    }
+    if (t < 1 && box.isConnected) requestAnimationFrame(step);
+  })(began);
+}
 function sbForm() {
   const { listing, home } = sb.prices,
     gift =
@@ -197,37 +212,39 @@ function sbForm() {
       ![...sb.items, ...sb.mine].some(
         (p) => p.mine && p.free && ["review", "live"].includes(p.status),
       ),
+    off = (x) => Math.round((1 - x.now / x.later) * 100),
     plan = (value, name, about, x, on = "") =>
-      `<label><input type="radio" name="place" value="${value}" ${on}><span><strong>${name}</strong><small>${about} Early bird price.</small></span><em><s>$${x.later}</s> $${x.now}</em></label>`;
+      `<label><input type="radio" name="place" value="${value}" ${on}><span class="plan-top"><strong>${name}</strong><b class="off">${off(x)}% off</b></span><small>${about}</small><span class="cost"><b data-from="${x.later}" data-to="${x.now}">$${x.now}</b><s>$${x.later}</s></span><small>for one year</small><span class="pick" aria-hidden="true"><i>Choose</i><i>${icon("check")}Selected</i></span></label>`;
   let logo = "";
   modal(
     "Add listing",
-    field(
-      "maker",
-      "Your name",
-      d.self.name,
-      'required maxlength="80" autocomplete="name"',
-    ) +
-      field("name", "Product name", "", 'required maxlength="60"') +
+    '<div class="sb-logo"><span id="sb-logo">+</span><div><strong>App logo</strong><small>Square PNG, JPG or WebP</small></div><label class="btn">Choose logo<input id="sb-file" type="file" accept="image/png,image/jpeg,image/webp"></label></div><div class="sb-two">' +
+      field("name", "App name", "", 'required maxlength="60"') +
+      field(
+        "maker",
+        "Developer name",
+        d.self.name,
+        'required maxlength="80" autocomplete="name"',
+      ) +
+      "</div>" +
       field(
         "url",
         "Website",
         "",
         'required maxlength="300" inputmode="url" autocomplete="url" placeholder="https://"',
       ) +
-      '<div class="sb-logo"><span id="sb-logo">+</span><label class="btn">Choose logo<input id="sb-file" type="file" accept="image/png,image/jpeg,image/webp"></label><small>Square PNG, JPG or WebP</small></div>' +
-      '<label>Brief description<textarea name="about" required maxlength="160" rows="3" placeholder="What problem does it solve, and for whom?"></textarea><small>Up to 160 characters</small></label>' +
+      '<label>Brief description<textarea name="about" required maxlength="160" rows="2" placeholder="What problem does it solve, and for whom?"></textarea><small>Up to 160 characters</small></label>' +
       field(
         "tags",
-        "Tags",
+        "Tags (optional)",
         "",
         'maxlength="160" placeholder="excel, reports, finance"',
       ) +
       (gift
-        ? '<p class="sb-note">This one is free. It is one of the first 5 listings, and includes the home page for one year.</p>'
-        : `<fieldset class="plan"><legend>Where to show it, for one year</legend>${plan("", "Solvedbox", "Listed on the Solvedbox page.", listing, "checked")}${plan("home", "Solvedbox and home page", "Also in Just Shipped on the home page.", home)}</fieldset>`) +
-      `<small class="sb-fine">We check every listing before it goes live${gift ? "." : ", and refund you if it is not approved. You pay once, and it does not renew by itself. Secure payment by Dodo Payments."} See the <a href="/terms#listings" target="_blank">terms</a>.</small>`,
-    gift ? "Send for review" : "Continue to payment",
+        ? `<div class="plan"><p class="plan-head"><strong>Your listing is free</strong><span>One of the first 5</span></p><div class="plan-gift"><span class="plan-top"><strong>Solvedbox and home page</strong><b class="off">100% off</b></span><span class="cost"><b data-from="${home.later}" data-to="0">$0</b><s>$${home.later}</s></span><small>for one year</small></div></div>`
+        : `<fieldset class="plan"><legend class="plan-head"><strong>Early bird price</strong><span>Up to ${Math.max(off(listing), off(home))}% off</span></legend><div class="plan-boxes">${plan("", "Solvedbox", "Listed on the Solvedbox page", listing, "checked")}${plan("home", "Solvedbox + home page", "Also in Just Shipped, on the home page", home)}</div></fieldset>`) +
+      `<small class="sb-fine">We check every listing before it goes live${gift ? "." : ", and refund you if it is not approved. You pay once, and it does not renew by itself."} See the <a href="/terms#listings" target="_blank">terms</a>.</small>`,
+    gift ? "Send for review" : "Pay $" + listing.now,
     async (a) => {
       if (!logo) throw Error("Choose a logo.");
       const r = await request({
@@ -242,6 +259,35 @@ function sbForm() {
       await sbLoad();
     },
   );
+  dlg.classList.add("listing");
+  const box = $("#panel .plan"),
+    payButton = $("#panel button.primary"),
+    payFor = (x) => {
+      payButton.innerHTML = icon("lock") + "Pay $" + x.now;
+      icons();
+    };
+  if (!gift) {
+    payFor(listing);
+    payButton.insertAdjacentHTML(
+      "afterend",
+      "<small>Secure payment by Dodo Payments</small>",
+    );
+  }
+  box.onchange = (e) => payFor(e.target.value === "home" ? home : listing);
+  // The discount plays once, when the prices come into view. Until then they show the full price.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    box.classList.add("wait");
+    for (const el of box.querySelectorAll("[data-from]"))
+      el.textContent = "$" + el.dataset.from;
+    new IntersectionObserver(
+      ([seen], watch) => {
+        if (!seen.isIntersecting) return;
+        watch.disconnect();
+        sbDiscount(box);
+      },
+      { threshold: 0.9 },
+    ).observe(box.querySelector(".cost"));
+  }
   $("#sb-file").onchange = async (e) => {
     const error = $("#panel .error");
     try {
