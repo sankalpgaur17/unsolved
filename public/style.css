@@ -2171,3 +2171,5 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
 /* The close button stays beside a long title */
 #panel>.row:has(>#dialog-title){flex-wrap:nowrap;align-items:flex-start}
 #panel>.row>#dialog-title{min-width:0;align-self:center}
+
+#sb-body>.empty:first-child{margin-top:20px}

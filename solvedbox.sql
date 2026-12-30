@@ -36,6 +36,8 @@ revoke all on public.products, public.product_votes from public, anon, authentic
 -- Payment details stay out of reach: only these columns can be read.
 grant select(id,owner,maker,name,url,logo,about,tags,home,free,status,live_until,created_at) on public.products to anon, authenticated;
 grant select on public.product_votes to authenticated;
+-- The site's own server reads payment details. Supabase no longer allows this on new tables by itself.
+grant select on public.products to service_role;
 drop policy if exists see_live_products on public.products;
 create policy see_live_products on public.products for select to anon, authenticated using (status='live' and live_until>now());
 drop policy if exists see_own_products on public.products;
