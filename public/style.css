@@ -2177,3 +2177,6 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
 /* Everything is a little smaller on computers. Touch screens keep sizes made for fingers. Heights measured from the screen are divided by --z. */
 :root{--z:1}
 @media (min-width:761px) and (hover:hover){:root{--z:.9;zoom:.9}}
+
+/* A slim scroll bar in the page's own colours, clear of the rounded corners */
+dialog{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
