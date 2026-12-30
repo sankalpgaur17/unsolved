@@ -38,6 +38,7 @@ const supabase = async (req, res) => {
     res.end(x === undefined ? "" : JSON.stringify(x));
   };
   const no = (message) => send({ code: "P0001", message }, 400);
+  if (/^sb_secret_/.test(req.headers.apikey) && req.headers.apikey !== secret) return send({ message: "Invalid API key" }, 401);
   if (name === "user")
     return me ? send({ id: me, email: token + "@example.org", email_confirmed_at: "2026-01-01" }) : send({}, 401);
   if (name === "is_admin") return send(token === "admin");
@@ -210,6 +211,22 @@ process.on("exit", () => server?.kill());
   assert.equal((await call("admin", { op: "products" })).mode, "off");
   assert.equal(await event("payment.succeeded", {}), 404);
   assert.equal((await call("admin", {})).solvedbox, false);
+
+  // A wrong key is explained to the admin only.
+  await start({ ...keys, SUPABASE_SECRET_KEY: "sb_secret_wrong" });
+  assert.match((await call("admin", { op: "products" })).error, /SUPABASE_SECRET_KEY in Vercel is not right/);
+  assert.equal((await call("maker", { op: "products" })).mode, "off");
+  {
+    const b = await launch(),
+      c = await b.newContext();
+    await c.addCookies([{ name: "unsolved_access", value: "admin", url: base }]);
+    const p = await c.newPage();
+    await p.goto(base + "/solvedbox");
+    await p.locator("#sb-body").getByText("Copy the secret key from Supabase again").waitFor({ timeout: 6000 });
+    await b.close();
+  }
+  await start({ ...keys, SUPABASE_SECRET_KEY: "sb_secret_ab\u2022\u2022\u2022\u2022" });
+  assert.match((await call("admin", { op: "products" })).error, /SUPABASE_SECRET_KEY in Vercel is not right/);
 
   // Test mode: only the admin, and the payment page always opens.
   await start(keys);

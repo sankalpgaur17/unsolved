@@ -160,9 +160,12 @@ async function sbLoad() {
     if (sbFor !== me) return;
     sb = got;
     drawSolvedbox();
-  } catch {
+  } catch (e) {
+    // Only the admin is sent the reason for a setup problem.
+    const why = /setup|SUPABASE/.test(e.message) ? e.message : "";
     $("#sb-body").innerHTML =
       '<p class="empty">SolvedBox could not be loaded. ' +
+      (why && esc(why) + " ") +
       btn("", "Try again", "sbLoad()", "outline") +
       "</p>";
   }
