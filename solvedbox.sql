@@ -19,6 +19,11 @@ create table if not exists public.products (
  payments text[] not null default '{}',
  created_at timestamptz not null default now()
 );
+-- The yearly subscription behind a paid listing. `renews` is false once its owner turns auto-renewal off.
+alter table public.products add column if not exists subscription text unique;
+alter table public.products add column if not exists renews boolean not null default false;
+alter table public.products add column if not exists next_payment timestamptz;
+alter table public.products add column if not exists refunds text[] not null default '{}';
 create table if not exists public.product_votes (
  product_id uuid not null references public.products(id) on delete cascade,
  user_id uuid not null references public.profiles(id) on delete cascade,
@@ -92,34 +97,50 @@ begin
  if not found then raise exception 'already handled' using errcode='P0001'; end if;
 end$$;
 
--- Only the site's own server may call these three.
+-- Only the site's own server may call these four.
 create or replace function public.product_checkout(pid uuid, session text) returns void
 language sql security definer set search_path='' as $$
  update public.products set sessions=sessions||session where id=pid and status='unpaid'
 $$;
-create or replace function public.product_paid(pid uuid, session text, payment text) returns text
+drop function if exists public.product_paid(uuid,text,text);
+create or replace function public.product_paid(pid uuid, session text, payment text, sub text) returns text
 language plpgsql security definer set search_path='' as $$
-declare now_is text;
+declare p public.products;
 begin
+ -- A renewal is known by its subscription, a first payment by the checkout it came from.
+ select * into p from public.products x where x.subscription=sub for update;
+ if not found then select * into p from public.products x where x.id=pid and session=any(x.sessions) for update; end if;
+ if not found then return null; end if;
  -- Dodo Payments may send the same message again, so a payment counts once.
- update public.products set payments=case when payment=any(payments) then payments else payments||payment end,
-  status=case when status='unpaid' then 'review' else status end
- where id=pid and session=any(sessions) returning status into now_is;
- return now_is;
+ if payment=any(p.payments) then return p.status; end if;
+ if p.status='unpaid' then
+  update public.products x set payments=x.payments||payment, subscription=sub, renews=sub is not null, status='review' where x.id=p.id;
+  return 'review';
+ end if;
+ -- The same listing paid twice by mistake: the second subscription is not wanted.
+ if sub is null or p.subscription is distinct from sub then return 'extra'; end if;
+ if p.status not in ('review','live') then return p.status; end if;
+ update public.products x set payments=x.payments||payment, live_until=greatest(x.live_until,now())+interval '1 year' where x.id=p.id and x.status='live';
+ return p.status;
 end$$;
+create or replace function public.product_renews(sub text, renewing boolean, day timestamptz) returns void
+language sql security definer set search_path='' as $$
+ update public.products set renews=renewing, next_payment=day where subscription=sub
+$$;
 create or replace function public.product_refunded(payment text) returns void
 language sql security definer set search_path='' as $$
- -- When someone paid twice by mistake, refunding the extra payment leaves the listing up.
- update public.products set payments=array_remove(payments,payment),
-  status=case when cardinality(array_remove(payments,payment))=0 then 'refunded' else status end
- where payment=any(payments)
+ -- Refunding a renewal takes that year back. Refunding every payment takes the listing down.
+ update public.products set refunds=refunds||payment, renews=false,
+  status=case when payments<@(refunds||payment) then 'refunded' else status end,
+  live_until=case when payments<@(refunds||payment) then live_until else live_until-interval '1 year' end
+ where payment=any(payments) and not payment=any(refunds)
 $$;
 revoke all on function public.product_scores(), public.free_listings_left(), public.submit_product(text,text,text,text,text,text[],boolean,boolean),
- public.vote_product(uuid,integer), public.review_product(uuid,boolean), public.product_checkout(uuid,text), public.product_paid(uuid,text,text), public.product_refunded(text)
+ public.vote_product(uuid,integer), public.review_product(uuid,boolean), public.product_checkout(uuid,text), public.product_paid(uuid,text,text,text), public.product_renews(text,boolean,timestamptz), public.product_refunded(text)
  from public, anon, authenticated;
 grant execute on function public.product_scores(), public.free_listings_left() to anon, authenticated;
 grant execute on function public.submit_product(text,text,text,text,text,text[],boolean,boolean), public.vote_product(uuid,integer), public.review_product(uuid,boolean) to authenticated;
-grant execute on function public.product_checkout(uuid,text), public.product_paid(uuid,text,text), public.product_refunded(text) to service_role;
+grant execute on function public.product_checkout(uuid,text), public.product_paid(uuid,text,text,text), public.product_renews(text,boolean,timestamptz), public.product_refunded(text) to service_role;
 notify pgrst,'reload schema';
 commit;
 select 'ready' as solvedbox;

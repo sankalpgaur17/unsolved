@@ -41,10 +41,11 @@ export default function ListYourProduct() {
               <h2>Price</h2>
               <p>
                 After the first 5, a listing on the SolvedBox page costs $
-                {listing.now} for one year. Showing it on both SolvedBox and the
-                home page costs ${home.now} in total. These are early bird
+                {listing.now} a year. Showing it on both SolvedBox and the
+                home page costs ${home.now} a year in total. These are early bird
                 prices, and will later be ${listing.later} and ${home.later}.
-                You pay once, and it does not renew by itself. If we do not
+                It renews every year at the price you joined at, and you can
+                cancel auto-renewal at any time. If we do not
                 approve a listing, we refund it in full.
               </p>
             </section>

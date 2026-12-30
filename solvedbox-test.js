@@ -12,6 +12,8 @@ const people = { maker: 1, voter: 2, admin: 9 },
 let rows = [],
   votes = [],
   checkouts = {},
+  payments = {},
+  subs = {},
   dodoDown = false,
   free = 5;
 const body = async (req) => {
@@ -51,7 +53,7 @@ const supabase = async (req, res) => {
     const gift = a.allow_free && free > 0 && !rows.some((r) => r.owner === me && r.free);
     if (gift) free--;
     const { allow_free, ...rest } = a;
-    rows.push({ ...rest, id: randomUUID(), owner: me, free: gift, home: gift || a.home, status: gift ? "review" : "unpaid", sessions: [], payments: [], created_at: new Date().toISOString() });
+    rows.push({ ...rest, id: randomUUID(), owner: me, free: gift, home: gift || a.home, status: gift ? "review" : "unpaid", sessions: [], payments: [], refunds: [], subscription: null, renews: false, next_payment: null, live_until: null, created_at: new Date().toISOString() });
     return send({ id: rows.at(-1).id, free: gift });
   }
   if (name === "vote_product") {
@@ -63,20 +65,35 @@ const supabase = async (req, res) => {
   if (name === "review_product") {
     if (token !== "admin") return no("forbidden");
     row.status = a.approve ? "live" : "declined";
+    if (a.approve) row.live_until = new Date(Date.now() + 366 * 864e5).toISOString();
     return send();
   }
-  if (["product_checkout", "product_paid", "product_refunded"].includes(name)) {
+  if (["product_checkout", "product_paid", "product_renews", "product_refunded"].includes(name)) {
     if (!server) return send({}, 403);
     if (name === "product_checkout") return row.sessions.push(a.session), send();
     if (name === "product_refunded") {
       const r = rows.find((x) => x.payments.includes(a.payment));
-      if (r) r.status = "refunded";
+      if (r) r.refunds.push(a.payment), (r.renews = false);
+      if (r?.payments.every((p) => r.refunds.includes(p))) r.status = "refunded";
       return send();
     }
-    if (!row?.sessions.includes(a.session)) return send(null);
-    if (!row.payments.includes(a.payment)) row.payments.push(a.payment);
-    if (row.status === "unpaid") row.status = "review";
-    return send(row.status);
+    if (name === "product_renews") {
+      const r = rows.find((x) => x.subscription === a.sub);
+      if (r) Object.assign(r, { renews: a.renewing, next_payment: a.day });
+      return send();
+    }
+    const r = rows.find((x) => a.sub && x.subscription === a.sub) || (row?.sessions.includes(a.session) ? row : null);
+    if (!r) return send(null);
+    if (r.payments.includes(a.payment)) return send(r.status);
+    if (r.status === "unpaid") {
+      Object.assign(r, { status: "review", subscription: a.sub });
+      r.payments.push(a.payment);
+    } else if (r.subscription !== a.sub) return send("extra");
+    else {
+      r.payments.push(a.payment);
+      r.live_until = new Date(Date.parse(r.live_until) + 365 * 864e5).toISOString();
+    }
+    return send(r.status);
   }
   if (name === "product_scores")
     return send(rows.map((r) => ({ product_id: r.id, score: votes.filter((v) => v.product_id === r.id).reduce((n, v) => n + v.value, 0) })));
@@ -92,13 +109,30 @@ const supabase = async (req, res) => {
           return !s || (s.startsWith("neq.") ? r.status !== s.slice(4) : r.status === s.slice(3));
         })
         .filter((r) => !url.searchParams.has("home") || r.home)
-        .map((r) => (server ? r : { ...r, sessions: undefined, payments: undefined })),
+        .filter((r) => {
+          const s = url.searchParams.get("subscription");
+          return !s || (s === "not.is.null" ? r.subscription : r.subscription === s.slice(3));
+        })
+        .filter((r) => !url.searchParams.has("payments") || r.payments.includes(url.searchParams.get("payments").slice(5, -2)))
+        .map((r) => (server ? r : { ...r, sessions: undefined, payments: undefined, subscription: undefined, renews: undefined, next_payment: undefined })),
     );
   send([]);
 };
 const dodo = async (req, res) => {
   const a = await body(req);
   if (dodoDown || req.headers.authorization !== "Bearer test-key") return (res.statusCode = 401), res.end("{}");
+  const [, kind, key] = req.url.split("/");
+  if (kind === "subscriptions") {
+    const s = subs[key];
+    if (!s) return (res.statusCode = 404), res.end("{}");
+    if (req.method === "PATCH") {
+      if (s.status === "cancelled") return (res.statusCode = 409), res.end("{}");
+      Object.assign(s, a);
+    }
+    return res.end(JSON.stringify(s));
+  }
+  if (kind === "payments") return res.end(JSON.stringify(payments[key]));
+  if (kind === "customers") return res.end(JSON.stringify({ link: `http://127.0.0.1:${payPage}/pay/card-of-${key}` }));
   if (req.method === "POST") {
     const session_id = "cks_" + randomUUID();
     checkouts[session_id] = { ...a, payment_status: null };
@@ -109,6 +143,13 @@ const dodo = async (req, res) => {
   res.end(JSON.stringify({ id, ...checkouts[id] }));
 };
 let payPage;
+// A yearly subscription starts, and its first payment goes through.
+const subscribe = (n, session, id) => {
+  subs["sub_" + n] = { subscription_id: "sub_" + n, status: "active", cancel_at_next_billing_date: false, next_billing_date: "2027-12-30T10:00:00Z", customer: { customer_id: "cus_" + n } };
+  payments["pay_" + n] = { payment_id: "pay_" + n, subscription_id: "sub_" + n, checkout_session_id: session, metadata: { listing_id: id }, is_update_payment_method: false };
+  Object.assign(checkouts[session], { payment_status: "succeeded", payment_id: "pay_" + n });
+  return payments["pay_" + n];
+};
 const event = (type, data, { key = hook, age = 0 } = {}) => {
   const raw = JSON.stringify({ type, data }),
     id = "msg_1",
@@ -188,7 +229,8 @@ process.on("exit", () => server?.kill());
   assert.equal(first.url, "https://sheets.example/");
   assert.deepEqual(first.tags, ["excel", "cleanup"]);
   // Only a genuine, recent message about this very checkout marks it paid.
-  const paid = { payment_id: "pay_1", checkout_session_id: session, metadata: { listing_id: first.id } };
+  assert.equal(checkouts[session].mandate_min_amount_inr_paise, 500000);
+  const paid = subscribe(1, session, first.id);
   assert.equal(await event("payment.succeeded", paid, { key: Buffer.from("someone else").toString("base64") }), 401);
   assert.equal(await event("payment.succeeded", paid, { age: 900 }), 401);
   assert.equal((await fetch(base + "/api/dodo", { method: "POST", body: "{}" })).status, 401);
@@ -199,10 +241,24 @@ process.on("exit", () => server?.kill());
   assert.equal(await event("payment.succeeded", paid), 200);
   assert.equal(first.status, "review");
   assert.deepEqual(first.payments, ["pay_1"]);
+  assert.deepEqual([first.subscription, first.renews, first.next_payment], ["sub_1", true, "2027-12-30T10:00:00Z"]);
+  // Paid twice by mistake: the second subscription ends at once and the first one stays.
+  first.sessions.push("cks_twice");
+  checkouts.cks_twice = {};
+  assert.equal(await event("payment.succeeded", subscribe("twice", "cks_twice", first.id)), 200);
+  assert.equal(subs.sub_twice.status, "cancelled");
+  assert.deepEqual([subs.sub_1.status, first.status, first.payments.length], ["active", "review", 1]);
+  // Another product sold from the same Dodo Payments account is left alone.
+  subs.sub_other = { status: "active" };
+  for (const type of ["payment.succeeded", "subscription.renewed", "refund.succeeded"])
+    assert.equal(await event(type, { payment_id: "pay_other", subscription_id: "sub_other", metadata: {} }), 200);
+  assert.deepEqual([subs.sub_other.status, rows.length], ["active", 2]);
   assert.equal(await event("refund.succeeded", { payment_id: "pay_1", is_partial: true }), 200);
   assert.equal(first.status, "review");
   assert.equal(await event("refund.succeeded", { payment_id: "pay_1", is_partial: false }), 200);
   assert.equal(first.status, "refunded");
+  assert.equal(subs.sub_1.status, "cancelled", "a refunded listing is never charged again");
+  assert.equal(await event("refund.succeeded", { payment_id: "pay_1", is_partial: false }), 200);
 
   // Open to everyone.
   rows = [];
@@ -267,7 +323,7 @@ process.on("exit", () => server?.kill());
     await maker.goto(base + "/solvedbox?listing=" + photos.id);
     await maker.getByText("Not paid yet. You can continue").waitFor();
     // Paid: known on return, even before the message from Dodo Payments.
-    Object.assign(checkouts[photos.sessions[0]], { payment_status: "succeeded", payment_id: "pay_2" });
+    const second = subscribe(2, photos.sessions[0], photos.id);
     await maker.goto(base + "/solvedbox?listing=" + photos.id);
     await maker.getByText("Payment received.").waitFor();
     await maker.getByText("We are reviewing it").waitFor();
@@ -275,6 +331,44 @@ process.on("exit", () => server?.kill());
     await admin.reload();
     await button(admin, "Approve").click();
     await admin.waitForFunction(() => document.querySelectorAll(".vote").length === 2);
+    // The owner cancels auto-renewal, and turns it on again.
+    await maker.reload();
+    await maker.getByText("Live. Renews on 30 Dec 2027").waitFor();
+    assert.equal(await button(maker, "Cancel auto-renewal").count(), 1, "the free listing has nothing to cancel");
+    await button(maker, "Cancel auto-renewal").click();
+    await maker.locator("dialog").getByText("You will not be charged again.").waitFor();
+    await maker.locator("dialog button.primary").click();
+    await maker.getByText("Auto-renewal is cancelled").waitFor();
+    assert.deepEqual([subs.sub_2.cancel_at_next_billing_date, subs.sub_2.status, photos.status], [true, "active", "live"]);
+    assert.equal(await maker.getByText("Live until").count(), 2);
+    await button(maker, "Turn on auto-renewal").click();
+    await maker.locator("dialog").getByText("The next payment is on 30 Dec 2027").waitFor();
+    await maker.locator("dialog button.primary").click();
+    await maker.getByText("Live. Renews on 30 Dec 2027").waitFor();
+    assert.equal(subs.sub_2.cancel_at_next_billing_date, false);
+    // Nobody else can touch it, or see that it renews.
+    for (const op of ["renewProduct", "cardProduct", "payProduct"]) assert((await call("voter", { op, id: photos.id, on: false })).error, op);
+    assert.equal(subs.sub_2.cancel_at_next_billing_date, false);
+    assert((await call("voter", { op: "products" })).items.every((p) => !("renews" in p) && !("until" in p)));
+    // Cancelled on Dodo Payments' own page instead: the site follows.
+    subs.sub_2.cancel_at_next_billing_date = true;
+    assert.equal(await event("subscription.updated", { subscription_id: "sub_2" }), 200);
+    assert.equal(photos.renews, false);
+    subs.sub_2.cancel_at_next_billing_date = false;
+    // A year later it renews once, however often the message comes.
+    const until = Date.parse(photos.live_until);
+    subs.sub_2.next_billing_date = "2028-12-30T10:00:00Z";
+    for (let i = 0; i < 2; i++) assert.equal(await event("payment.succeeded", { ...second, payment_id: "pay_2b", checkout_session_id: null, metadata: {} }), 200);
+    assert.equal((Date.parse(photos.live_until) - until) / 864e5, 365);
+    assert.deepEqual([photos.renews, photos.next_payment], [true, "2028-12-30T10:00:00Z"]);
+    // A renewal that failed leads to the page for changing the card.
+    const kept = photos.live_until;
+    photos.live_until = new Date(Date.now() - 1000).toISOString();
+    await maker.reload();
+    await maker.getByText("Renewal payment failed").waitFor();
+    await button(maker, "Update payment").click();
+    await maker.waitForURL("**/pay/card-of-cus_2");
+    photos.live_until = kept;
     // Votes change the order; the search finds tools by problem.
     const voter = await as("voter", { width: 390, height: 844 });
     await voter.goto(base + "/solvedbox");
@@ -308,9 +402,14 @@ process.on("exit", () => server?.kill());
     await button(guest, "Upvote Sample Sheets").click();
     await guest.waitForSelector("dialog.signin[open]");
     // Taken down.
-    await button(admin, "Take down").first().click();
+    dodoDown = true;
+    assert((await call("admin", { op: "reviewProduct", id: photos.id, approve: false })).error);
+    assert.equal(photos.status, "live", "it stays while its subscription cannot be cancelled");
+    dodoDown = false;
+    await admin.locator(`.sb[data-id="${photos.id}"]`).getByRole("button", { name: "Take down" }).click();
     await admin.locator("dialog button.primary").click();
     await admin.waitForFunction(() => document.querySelectorAll(".vote").length === 1);
+    assert.deepEqual([photos.status, subs.sub_2.status, photos.renews], ["declined", "cancelled", false]);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

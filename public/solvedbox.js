@@ -39,15 +39,57 @@ function sbVotes(p) {
     `<button type="button" aria-label="${name} ${esc(p.name)}" aria-pressed="${p.vote === v}" ${p.mine ? 'disabled title="You can’t vote for your own product"' : ""} onclick="sbVote('${p.id}',${v})">${sbArrow(v > 0)}</button>`;
   return `<div class="vote">${b(1, "Upvote")}<b>${p.score}</b>${b(-1, "Downvote")}</div>`;
 }
-const sbState = (p) =>
-  ({
+const sbDay = (t) =>
+  new Date(t).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+// A yearly payment that is some days late, or a year that ended while auto-renewal was on, has failed.
+const sbFailed = (p) =>
+  p.status === "live" &&
+  p.renews &&
+  (p.until < Date.now() || (p.next && p.next < Date.now() - 4 * 86400000));
+function sbState(p) {
+  if (p.status === "live")
+    return sbFailed(p)
+      ? "Renewal payment failed"
+      : p.until < Date.now()
+        ? "Ended on " + sbDay(p.until)
+        : p.renews && p.next
+          ? "Live. Renews on " + sbDay(p.next)
+          : "Live until " + sbDay(p.until);
+  return {
     unpaid: "Not paid yet",
-    review: "We are reviewing it",
+    review:
+      "We are reviewing it" +
+      (p.renews === undefined
+        ? ""
+        : p.renews
+          ? ". Auto-renewal is on."
+          : ". Auto-renewal is off."),
     declined: p.free
       ? "Not approved"
       : "Not approved. Your payment will be refunded.",
     refunded: "Refunded",
-  })[p.status];
+  }[p.status];
+}
+// What the owner can do with their own listing.
+function sbOwn(p) {
+  if (p.status === "unpaid")
+    return btn("", "Continue to payment", `sbPay('${p.id}')`, "primary");
+  if (p.renews === undefined || !["review", "live"].includes(p.status))
+    return "";
+  if (sbFailed(p))
+    return (
+      btn("", "Update payment", `sbPay('${p.id}','cardProduct')`, "primary") +
+      btn("", "Cancel auto-renewal", `sbRenew('${p.id}',false)`, "outline")
+    );
+  if (p.status === "live" && p.until < Date.now()) return "";
+  return p.renews
+    ? btn("", "Cancel auto-renewal", `sbRenew('${p.id}',false)`, "outline")
+    : btn("", "Turn on auto-renewal", `sbRenew('${p.id}',true)`, "outline");
+}
 function drawSolvedbox() {
   if (!sbRoot || !d) return;
   // Votes and your own listings belong to the account, so signing in or out loads them again.
@@ -87,18 +129,7 @@ function drawSolvedbox() {
     (!q && recent.length
       ? `<h2 class="sb-title">Your listings</h2><div class="sb-grid">${recent
           .map((p) =>
-            sbCard(
-              p,
-              `<span class="sb-by">${sbState(p)}</span>` +
-                (p.status === "unpaid"
-                  ? btn(
-                      "",
-                      "Continue to payment",
-                      `sbPay('${p.id}')`,
-                      "primary",
-                    )
-                  : ""),
-            ),
+            sbCard(p, `<span class="sb-by">${sbState(p)}</span>` + sbOwn(p)),
           )
           .join("")}</div>`
       : "") +
@@ -166,9 +197,26 @@ function sbVote(id, v) {
     );
   });
 }
-async function sbPay(id) {
-  const { pay } = await api({ op: "payProduct", id });
+async function sbPay(id, op = "payProduct") {
+  const { pay } = await api({ op, id });
   if (pay) location.assign(pay);
+}
+function sbRenew(id, on) {
+  const p = sb.mine.find((x) => x.id === id),
+    name = `<strong>${esc(p.name)}</strong>`;
+  modal(
+    on ? "Turn on auto-renewal?" : "Cancel auto-renewal?",
+    on
+      ? `<p>${name} will renew every year at the price you joined at${p.next ? `. The next payment is on ${sbDay(p.next)}` : ""}.</p>`
+      : `<p>You will not be charged again. ${name} ${p.status === "live" ? (p.until > Date.now() ? `stays listed until ${sbDay(p.until)}` : "is no longer listed") : "keeps the year you have paid for"}.</p>`,
+    on ? "Turn on auto-renewal" : "Cancel auto-renewal",
+    async () => {
+      await request({ op: "renewProduct", id, on });
+      closeBox();
+      toast(on ? "Auto-renewal is on" : "Auto-renewal is cancelled");
+      await sbLoad();
+    },
+  );
 }
 async function sbReview(id, approve) {
   await api({ op: "reviewProduct", id, approve });
@@ -182,7 +230,7 @@ function sbDecline(id) {
     `<p><strong>${esc(p.name)}</strong> will not be shown in SolvedBox or on the home page.</p>` +
       (p.free
         ? ""
-        : "<p>The payment is not returned by itself. Refund it in your Dodo Payments dashboard, under Payments.</p>"),
+        : "<p>The payment is not returned by itself. Refund it in your Dodo Payments dashboard, under Payments. The subscription is cancelled for you.</p>"),
     "Take down",
     async () => {
       await sbReview(id, false);
@@ -214,7 +262,7 @@ function sbForm() {
       ),
     off = (x) => Math.round((1 - x.now / x.later) * 100),
     plan = (value, name, about, x, on = "") =>
-      `<label><input type="radio" name="place" value="${value}" ${on}><span class="plan-top"><strong>${name}</strong><b class="off">${off(x)}% off</b></span><small>${about}</small><span class="cost"><b data-from="${x.later}" data-to="${x.now}">$${x.now}</b><s>$${x.later}</s></span><small>for one year</small><span class="pick" aria-hidden="true"><i>Choose</i><i>${icon("check")}Selected</i></span></label>`;
+      `<label><input type="radio" name="place" value="${value}" ${on}><span class="plan-top"><strong>${name}</strong><b class="off">${off(x)}% off</b></span><small>${about}</small><span class="cost"><b data-from="${x.later}" data-to="${x.now}">$${x.now}</b><s>$${x.later}</s></span><small>per year</small><span class="pick" aria-hidden="true"><i>Choose</i><i>${icon("check")}Selected</i></span></label>`;
   let logo = "";
   modal(
     "Add listing",
@@ -243,7 +291,7 @@ function sbForm() {
       (gift
         ? `<div class="plan"><p class="plan-head"><strong>Your listing is free</strong><span>One of the first 5</span></p><div class="plan-gift"><span class="plan-top"><strong>SolvedBox and home page</strong><b class="off">100% off</b></span><span class="cost"><b data-from="${home.later}" data-to="0">$0</b><s>$${home.later}</s></span><small>for one year</small></div></div>`
         : `<fieldset class="plan"><legend class="plan-head"><strong>Early bird price</strong><span>Up to ${Math.max(off(listing), off(home))}% off</span></legend><div class="plan-boxes">${plan("", "SolvedBox", "Listed on the SolvedBox page", listing, "checked")}${plan("home", "SolvedBox + home page", "Also in Just Shipped, on the home page", home)}</div></fieldset>`) +
-      `<small class="sb-fine">We check every listing before it goes live${gift ? "." : ", and refund you if it is not approved. You pay once, and it does not renew by itself."} See the <a href="/terms#listings" target="_blank">terms</a>.</small>`,
+      `<small class="sb-fine">We check every listing before it goes live${gift ? "." : ", and refund you if it is not approved. It renews every year at this price, and you can cancel auto-renewal anytime."} See the <a href="/terms#listings" target="_blank">terms</a>.</small>`,
     gift ? "Send for review" : "Pay $" + listing.now,
     async (a) => {
       if (!logo) throw Error("Choose a logo.");

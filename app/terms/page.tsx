@@ -68,13 +68,20 @@ export default function Terms() {
             <h2>Paid product listings</h2>
             <p>
               A paid listing shows your product on onsolved for one year from
-              the day we approve it. The price is shown before you pay. You pay
-              once, and it does not renew by itself. Dodo Payments handles the
-              payment, and their terms apply to it too.
+              the day we approve it. The price is shown before you pay. Dodo
+              Payments handles the payment, and their terms apply to it too.
+            </p>
+            <p>
+              A paid listing is a yearly subscription. The same price is charged
+              again every year, around the date you first paid, until you
+              cancel. You can cancel auto-renewal at any time in SolvedBox,
+              under Your listings. You are then not charged again, and your
+              listing stays up for the time you have paid for. The first 5 free
+              listings do not renew.
             </p>
             <p>
               We check every listing by hand. If we do not approve yours, we
-              refund it in full. Once it is live, payments are not refunded
+              cancel the subscription and refund it in full. Once it is live, payments are not refunded
               unless the law says so. We may take down a listing that breaks
               these terms. Paying never changes a product's votes or its place
               in the ranking.
