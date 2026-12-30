@@ -593,7 +593,7 @@ async function community(a, me, token) {
     })),
     me,
     solving: !!solutions,
-    // The Solvedbox link shows for everyone once it is open, and for the admin while it is being tested.
+    // The SolvedBox link shows for everyone once it is open, and for the admin while it is being tested.
     solvedbox: solvedbox.mode === "live" || (solvedbox.mode === "test" && admin === true),
     categories: [...categories.values()],
     posts: [...feed.values()],

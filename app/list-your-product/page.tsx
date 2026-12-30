@@ -27,7 +27,7 @@ export default function ListYourProduct() {
             <div className="ab-actions">
               {mode === "live" ? (
                 <a className="btn btn-primary" href="/solvedbox">
-                  Open Solvedbox
+                  Open SolvedBox
                 </a>
               ) : (
                 <a className="btn btn-primary" href={mail}>
@@ -40,8 +40,8 @@ export default function ListYourProduct() {
             <section>
               <h2>Price</h2>
               <p>
-                After the first 5, a listing on the Solvedbox page costs $
-                {listing.now} for one year. Showing it on both Solvedbox and the
+                After the first 5, a listing on the SolvedBox page costs $
+                {listing.now} for one year. Showing it on both SolvedBox and the
                 home page costs ${home.now} in total. These are early bird
                 prices, and will later be ${listing.later} and ${home.later}.
                 You pay once, and it does not renew by itself. If we do not

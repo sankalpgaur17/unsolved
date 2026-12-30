@@ -1,4 +1,4 @@
-// Solvedbox: search, votes, adding a listing and paying for it. The admin also approves listings here.
+// SolvedBox: search, votes, adding a listing and paying for it. The admin also approves listings here.
 let sb, sbFor;
 const sbRoot = $("#solvedbox"),
   sbArrow = (up) =>
@@ -56,7 +56,7 @@ function drawSolvedbox() {
   const body = $("#sb-body");
   $("#sb-add").disabled = sb.mode === "off";
   if (sb.mode === "off") {
-    body.innerHTML = '<p class="empty">Solvedbox opens soon.</p>';
+    body.innerHTML = '<p class="empty">SolvedBox opens soon.</p>';
     return;
   }
   const q = $("#query").value.trim(),
@@ -131,7 +131,7 @@ async function sbLoad() {
     drawSolvedbox();
   } catch {
     $("#sb-body").innerHTML =
-      '<p class="empty">Solvedbox could not be loaded. ' +
+      '<p class="empty">SolvedBox could not be loaded. ' +
       btn("", "Try again", "sbLoad()", "outline") +
       "</p>";
   }
@@ -179,7 +179,7 @@ function sbDecline(id) {
   const p = [...sb.review, ...sb.items].find((x) => x.id === id);
   modal(
     "Take down this listing?",
-    `<p><strong>${esc(p.name)}</strong> will not be shown in Solvedbox or on the home page.</p>` +
+    `<p><strong>${esc(p.name)}</strong> will not be shown in SolvedBox or on the home page.</p>` +
       (p.free
         ? ""
         : "<p>The payment is not returned by itself. Refund it in your Dodo Payments dashboard, under Payments.</p>"),
@@ -241,8 +241,8 @@ function sbForm() {
         'maxlength="160" placeholder="excel, reports, finance"',
       ) +
       (gift
-        ? `<div class="plan"><p class="plan-head"><strong>Your listing is free</strong><span>One of the first 5</span></p><div class="plan-gift"><span class="plan-top"><strong>Solvedbox and home page</strong><b class="off">100% off</b></span><span class="cost"><b data-from="${home.later}" data-to="0">$0</b><s>$${home.later}</s></span><small>for one year</small></div></div>`
-        : `<fieldset class="plan"><legend class="plan-head"><strong>Early bird price</strong><span>Up to ${Math.max(off(listing), off(home))}% off</span></legend><div class="plan-boxes">${plan("", "Solvedbox", "Listed on the Solvedbox page", listing, "checked")}${plan("home", "Solvedbox + home page", "Also in Just Shipped, on the home page", home)}</div></fieldset>`) +
+        ? `<div class="plan"><p class="plan-head"><strong>Your listing is free</strong><span>One of the first 5</span></p><div class="plan-gift"><span class="plan-top"><strong>SolvedBox and home page</strong><b class="off">100% off</b></span><span class="cost"><b data-from="${home.later}" data-to="0">$0</b><s>$${home.later}</s></span><small>for one year</small></div></div>`
+        : `<fieldset class="plan"><legend class="plan-head"><strong>Early bird price</strong><span>Up to ${Math.max(off(listing), off(home))}% off</span></legend><div class="plan-boxes">${plan("", "SolvedBox", "Listed on the SolvedBox page", listing, "checked")}${plan("home", "SolvedBox + home page", "Also in Just Shipped, on the home page", home)}</div></fieldset>`) +
       `<small class="sb-fine">We check every listing before it goes live${gift ? "." : ", and refund you if it is not approved. You pay once, and it does not renew by itself."} See the <a href="/terms#listings" target="_blank">terms</a>.</small>`,
     gift ? "Send for review" : "Pay $" + listing.now,
     async (a) => {

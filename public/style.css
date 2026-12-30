@@ -2026,7 +2026,7 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
  .chip.anon{padding:0 9px}
 }
 
-/* Solvedbox */
+/* SolvedBox */
 #solvedbox{padding-top:28px;padding-bottom:56px}
 .sb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .sb-top h1{font-size:30px}

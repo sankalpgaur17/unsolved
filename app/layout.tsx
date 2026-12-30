@@ -109,7 +109,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {mode === "live" ? (
             <a href="/solvedbox" suppressHydrationWarning>
               <Icon name="package" />
-              Solvedbox
+              SolvedBox
             </a>
           ) : (
             <a href="/saved" suppressHydrationWarning>

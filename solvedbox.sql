@@ -1,5 +1,5 @@
 -- Run in the Supabase SQL Editor. Safe to run twice.
--- Solvedbox: products people list, their yearly payment, and up and down votes.
+-- SolvedBox: products people list, their yearly payment, and up and down votes.
 begin;
 create table if not exists public.products (
  id uuid primary key default gen_random_uuid(),

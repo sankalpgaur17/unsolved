@@ -5,19 +5,19 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   ...metadataFor(
     "/solvedbox",
-    "Solvedbox: tools built to solve real problems | onsolved",
+    "SolvedBox: tools built to solve real problems | onsolved",
     "Search SaaS, apps and tools people have built to solve real problems, vote for the ones that work, and list your own.",
   ),
   ...(mode === "live" ? {} : { robots: { index: false, follow: false } }),
 };
 // The list is filled in by /solvedbox.js.
-export default function Solvedbox() {
+export default function SolvedBoxPage() {
   if (mode === "off") notFound();
   return (
     <section className="wrap" id="solvedbox">
       <div className="sb-top">
         <div>
-          <h1>Solvedbox</h1>
+          <h1>SolvedBox</h1>
           <p>Tools people have built to solve real problems.</p>
         </div>
         <button className="btn btn-primary" id="sb-add" type="button" disabled>

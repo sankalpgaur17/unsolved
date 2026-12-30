@@ -1,4 +1,4 @@
-// Solvedbox and Dodo Payments, against stand-ins for Supabase and Dodo Payments. No real payment service is called.
+// SolvedBox and Dodo Payments, against stand-ins for Supabase and Dodo Payments. No real payment service is called.
 // solvedbox.sql holds the real database rules; the stand-in below follows them.
 const { launch } = require("./test-browser"),
   http = require("node:http"),
