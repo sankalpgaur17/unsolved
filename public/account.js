@@ -31,6 +31,7 @@ function railContent() {
       : "") +
     '<div class="rail-nav">' +
     navLink("house", "Home", "/") +
+    (d.solvedbox ? navLink("package-open", "Solvedbox", "/solvedbox") : "") +
     (u
       ? navLink("user-round", "Profile", "/profile") +
         navLink("messages-square", "Discussions", "/discussions") +

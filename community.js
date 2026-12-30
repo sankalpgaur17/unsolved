@@ -1,5 +1,6 @@
 const { notifyIndexNow } = require("./indexnow");
 const isTool = require("./lib/tool");
+const solvedbox = require("./lib/products");
 const { url, apikey } = require("./auth").config;
 const kinds = {
   face: "face_this_too",
@@ -303,6 +304,7 @@ async function write(db, a, me) {
   }
 }
 async function community(a, me, token) {
+  if (solvedbox.ops.includes(a.op)) return solvedbox.products(a, me, token);
   const db = rest(token);
   if (a.op === "adminStats") {
     // Numbers for the owner's dashboard. The database function itself refuses anyone who is not an admin.
@@ -591,6 +593,8 @@ async function community(a, me, token) {
     })),
     me,
     solving: !!solutions,
+    // The Solvedbox link shows for everyone once it is open, and for the admin while it is being tested.
+    solvedbox: solvedbox.mode === "live" || (solvedbox.mode === "test" && admin === true),
     categories: [...categories.values()],
     posts: [...feed.values()],
     network: memberLinks

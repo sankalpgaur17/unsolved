@@ -1,4 +1,6 @@
 import { metadataFor } from "../../lib/seo";
+import { mode } from "../../lib/dodo";
+import { home, listing } from "../../lib/plans";
 export const metadata = metadataFor(
   "/list-your-product",
   "List your SaaS or product | onsolved",
@@ -19,33 +21,54 @@ export default function ListYourProduct() {
           <section className="about-hero">
             <h1>List your product</h1>
             <p className="ab-lead">
-              Built a SaaS, app or tool that solves a real problem? Put it on the
-              onsolved home page. The first 5 listings are free.
+              Built a SaaS, app or tool that solves a real problem? Put it on
+              the onsolved home page. The first 5 listings are free.
             </p>
             <div className="ab-actions">
-              <a className="btn btn-primary" href={mail}>
-                Email your application
-              </a>
+              {mode === "live" ? (
+                <a className="btn btn-primary" href="/solvedbox">
+                  Open Solvedbox
+                </a>
+              ) : (
+                <a className="btn btn-primary" href={mail}>
+                  Email your application
+                </a>
+              )}
             </div>
           </section>
-          <section>
-            <h2>What to send</h2>
-            <p>
-              Email{" "}
-              <a href="mailto:sankalpgaur@onsolved.com">
-                sankalpgaur@onsolved.com
-              </a>{" "}
-              with:
-            </p>
-            <ul>
-              <li>Your product name.</li>
-              <li>Your logo as an SVG file, ideally square.</li>
-              <li>Your website link, starting with https://.</li>
-              <li>
-                One line about the problem it solves, under 80 characters.
-              </li>
-            </ul>
-          </section>
+          {mode !== "off" && (
+            <section>
+              <h2>Price</h2>
+              <p>
+                After the first 5, a listing in Solvedbox costs ${listing.now}{" "}
+                for one year. Showing it on the home page as well costs $
+                {home.now} more. These are early bird prices, and will later be
+                ${listing.later} and ${home.later}. You pay once, and it does
+                not renew by itself. If we do not approve a listing, we refund
+                it in full.
+              </p>
+            </section>
+          )}
+          {mode !== "live" && (
+            <section>
+              <h2>What to send</h2>
+              <p>
+                Email{" "}
+                <a href="mailto:sankalpgaur@onsolved.com">
+                  sankalpgaur@onsolved.com
+                </a>{" "}
+                with:
+              </p>
+              <ul>
+                <li>Your product name.</li>
+                <li>Your logo as an SVG file, ideally square.</li>
+                <li>Your website link, starting with https://.</li>
+                <li>
+                  One line about the problem it solves, under 80 characters.
+                </li>
+              </ul>
+            </section>
+          )}
           <section>
             <h2>Guidelines</h2>
             <ul>

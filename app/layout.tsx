@@ -1,6 +1,7 @@
 import Enhance from "./Enhance";
 import { clarityId, clarityScript } from "../lib/clarity";
 import Icon from "./Icon";
+import { mode } from "../lib/dodo";
 import { restoreFrame, signedOutAccount, signedOutRail } from "../lib/frame";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -45,7 +46,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Icon name="menu" />
             </button>
             <a className="brand" href="/" aria-label="onsolved home">
-              <img className="mark" src="/logo.svg" alt="" width="29" height="29" />
+              <img
+                className="mark"
+                src="/logo.svg"
+                alt=""
+                width="29"
+                height="29"
+              />
               <span>onsolved</span>
             </a>
           </div>
@@ -99,10 +106,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <Icon name="house" />
             Home
           </a>
-          <a href="/saved" suppressHydrationWarning>
-            <Icon name="bookmark" />
-            Saved
-          </a>
+          {mode === "live" ? (
+            <a href="/solvedbox" suppressHydrationWarning>
+              <Icon name="package" />
+              Solvedbox
+            </a>
+          ) : (
+            <a href="/saved" suppressHydrationWarning>
+              <Icon name="bookmark" />
+              Saved
+            </a>
+          )}
           <button
             className="plus"
             data-post=""
@@ -124,7 +138,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main id="top">{children}</main>
         <footer>
           <a className="brand" href="/">
-            <img className="mark" src="/logo.svg" alt="" width="29" height="29" />
+            <img
+              className="mark"
+              src="/logo.svg"
+              alt=""
+              width="29"
+              height="29"
+            />
             onsolved
           </a>
           <nav aria-label="Footer">

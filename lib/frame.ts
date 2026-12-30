@@ -1,11 +1,13 @@
 // The parts around every page as a visitor who is not signed in sees them. public/account.js draws the
 // same sidebar once the account is known, so keep the two in step.
 import { iconSvg, type IconName } from "./icons";
+import { mode } from "./dodo";
 const link = (icon: IconName, title: string, href: string) =>
   `<a class="rail-link" href="${href}" title="${title}">${iconSvg(icon)}<span class="lbl">${title}</span></a>`;
 export const signedOutRail =
   '<div class="rail-nav">' +
   link("house", "Home", "/") +
+  (mode === "live" ? link("package", "Solvedbox", "/solvedbox") : "") +
   link("help", "How it works", "/how-it-works") +
   link("info", "About", "/about") +
   '</div><div class="rail-join"><p>Sign in to follow people, save problems and get replies.</p><button type="button" class="outline" onclick="login()">Sign in</button></div><div class="rail-nav">' +

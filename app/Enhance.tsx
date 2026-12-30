@@ -14,6 +14,7 @@ export default function Enhance() {
       "/badges.js",
       "/feed.js",
       "/discovery.js",
+      "/solvedbox.js",
     ]) {
       const script = document.createElement("script");
       script.async = false;

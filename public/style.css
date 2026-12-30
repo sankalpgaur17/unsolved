@@ -2025,3 +2025,67 @@ dialog.signin::backdrop{background:rgba(12,18,28,.52);backdrop-filter:none}
  .chip.anon .lbl{display:none}
  .chip.anon{padding:0 9px}
 }
+
+/* Solvedbox */
+#solvedbox{padding-top:28px;padding-bottom:56px}
+.sb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.sb-top h1{font-size:30px}
+.sb-top p{margin-top:4px;color:var(--muted)}
+.sb-top .btn{flex:none}
+.sb-title{margin:28px 0 12px;font-size:19px}
+.sb-meta{display:flex;justify-content:space-between;gap:12px;margin:28px 0 12px;color:var(--muted);font-size:14.5px}
+.sb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.sb{display:flex;flex-direction:column;min-width:0;padding:18px;border:1px solid var(--edge);border-radius:14px;background:var(--bg)}
+.sb-head{display:flex;align-items:center;gap:12px}
+.sb-head>div{min-width:0}
+.sb-head img{flex:none;width:48px;height:48px;border:1px solid var(--edge);border-radius:12px;object-fit:cover}
+.sb-head h2{font-size:17.5px;line-height:1.3;overflow-wrap:anywhere}
+.sb-head small{display:block;color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb>p{margin:12px 0 8px;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.sb-tags{display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:12px}
+.sb-tags button{min-height:28px;padding:0;border:0;background:none;color:var(--accent);font-size:14px;font-weight:400}
+.sb-tags button:hover{background:none;text-decoration:underline}
+.sb-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--edge)}
+.sb-foot>a{margin-right:auto;color:var(--accent);font-size:14.5px;font-weight:500;text-decoration:none}
+.sb-foot>a:hover{text-decoration:underline}
+.sb-foot>button{min-height:36px;padding:6px 14px;font-size:14px}
+.sb-by{margin-right:auto;color:var(--muted);font-size:14px}
+.sb-foot>a+.sb-by{width:100%;order:-1}
+.vote{display:flex;align-items:center;border:1px solid var(--edge);border-radius:99px}
+.vote button{display:grid;place-items:center;width:40px;min-width:0;height:36px;min-height:0;padding:0;border:0;border-radius:99px;background:none;color:var(--muted)}
+.vote button:hover:not(:disabled){background:none;color:var(--accent)}
+.vote button[aria-pressed=true]{color:var(--accent)}
+.vote button:last-child[aria-pressed=true]{color:var(--amber)}
+.vote button:disabled{opacity:.45;cursor:default}
+.vote svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.vote [aria-pressed=true] svg{fill:currentColor}
+.vote b{min-width:24px;text-align:center;font-size:14.5px;font-weight:600}
+.sb-note{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--tint);font-size:15px}
+.sb-logo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#sb-logo{display:grid;place-items:center;width:52px;height:52px;overflow:hidden;border:1.5px dashed var(--edge);border-radius:12px;color:var(--muted);font-size:22px}
+#sb-logo:has(img){border-style:solid}
+#sb-logo img{width:100%;height:100%}
+#panel form .sb-logo .btn{position:relative;display:inline-flex;align-items:center;width:auto;min-height:42px;margin:0;padding:8px 16px;overflow:hidden}
+#panel form .sb-logo .btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sb-logo .btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.sb-logo small,.sb-fine{color:var(--muted);font-size:13.5px}
+.plan{border:1px solid var(--edge);border-radius:12px}
+#panel form .plan>*{display:flex;align-items:flex-start;gap:12px;margin:0;padding:13px 14px;font-weight:400}
+.plan>*+*{border-top:1px solid var(--edge)}
+#panel form .plan input{flex:none;width:19px;height:19px;min-height:0;margin:2px 0 0;accent-color:var(--accent)}
+.plan span{flex:1;min-width:0}
+.plan strong{display:block;font-size:15.5px;font-weight:600}
+.plan small{display:block;color:var(--muted);font-size:13.5px}
+.plan em{font-style:normal;font-weight:600;white-space:nowrap}
+.plan s{color:var(--muted);font-weight:400}
+#panel .total{display:flex;justify-content:space-between;margin:0;font-size:17px;font-weight:600}
+@media (max-width:760px){
+ #solvedbox{padding-top:18px}
+ .sb-top h1{font-size:23px}
+ .sb-top p{font-size:14.5px}
+ .sb-top .btn{min-height:40px;padding:8px 14px;font-size:14.5px}
+ .sb-grid{gap:12px}
+ .sb{padding:14px}
+ .sb-head h2{font-size:16px}
+ .sb>p{font-size:15px}
+}

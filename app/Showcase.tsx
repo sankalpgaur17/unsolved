@@ -1,5 +1,20 @@
-import { listings, slots } from "../lib/listings";
-export default function Showcase() {
+import { listings as byHand, slots, type Listing } from "../lib/listings";
+import { freeLeft, homeListings, mode } from "../lib/products";
+export default async function Showcase() {
+  const [left, paid] = await Promise.all([freeLeft(), homeListings()]);
+  const listings: Listing[] = [
+    ...byHand,
+    ...(paid || []).map(
+      (p: { name: string; url: string; logo: string; about: string }) => ({
+        name: p.name,
+        url: p.url,
+        logo: p.logo,
+        line: p.name,
+        about: p.about,
+      }),
+    ),
+  ];
+  const apply = mode === "live" ? "/solvedbox" : "/list-your-product";
   const items = Array.from(
     { length: Math.max(slots, listings.length) },
     (_, i) => listings[i],
@@ -9,7 +24,7 @@ export default function Showcase() {
       <div className="showcase-head">
         <h2 id="showcase-title">Just Shipped</h2>
         <p>Solved for your unsolved</p>
-        <a href="/list-your-product">List your product, first 5 free</a>
+        <a href={apply}>{left ? "List your product, first 5 free" : "List your product"}</a>
       </div>
       <div className="marquee">
         <div className="marquee-track">
@@ -24,6 +39,7 @@ export default function Showcase() {
                       href={x.url}
                       target="_blank"
                       rel="sponsored noopener"
+                      title={x.about}
                       tabIndex={copy ? -1 : undefined}
                     >
                       <img src={x.logo} alt={x.name} width="24" height="24" />
@@ -32,7 +48,7 @@ export default function Showcase() {
                   ) : (
                     <a
                       className="slot empty"
-                      href="/list-your-product"
+                      href={apply}
                       aria-label="List your product here"
                       tabIndex={copy ? -1 : undefined}
                     >

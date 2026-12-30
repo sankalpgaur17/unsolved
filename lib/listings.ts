@@ -6,6 +6,7 @@ export type Listing = {
   url: string;
   logo: string;
   line: string;
+  about?: string;
 };
 export const listings: Listing[] = [];
 export const slots = 10;

@@ -14,7 +14,7 @@ export default function Terms() {
             <p className="ab-lead">
               The rules for using onsolved. By using it, you agree to them.
             </p>
-            <p>Last updated: 29 December 2026</p>
+            <p>Last updated: 30 December 2026</p>
           </section>
           <section>
             <h2>Using onsolved</h2>
@@ -62,6 +62,22 @@ export default function Terms() {
             <p>
               You can report a post or comment. We may remove content or suspend
               an account that breaks these terms or the law.
+            </p>
+          </section>
+          <section id="listings">
+            <h2>Paid product listings</h2>
+            <p>
+              A paid listing shows your product on onsolved for one year from
+              the day we approve it. The price is shown before you pay. You pay
+              once, and it does not renew by itself. Dodo Payments handles the
+              payment, and their terms apply to it too.
+            </p>
+            <p>
+              We check every listing by hand. If we do not approve yours, we
+              refund it in full. Once it is live, payments are not refunded
+              unless the law says so. We may take down a listing that breaks
+              these terms. Paying never changes a product's votes or its place
+              in the ranking.
             </p>
           </section>
           <section>

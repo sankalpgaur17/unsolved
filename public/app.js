@@ -488,6 +488,7 @@ async function profile(i) {
 function draw() {
   drawRail();
   if (typeof renderAccountPage === "function") renderAccountPage();
+  if (typeof drawSolvedbox === "function") drawSolvedbox();
   if (typeof checkBadges === "function") checkBadges();
   showNotices();
   $("#account").innerHTML = d.self

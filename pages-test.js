@@ -779,7 +779,7 @@ async function signIn(page) {
       ),
       "none",
     );
-    await page.route(/\/(app|account|pages|badges|feed|discovery)\.js/, (r) => r.abort());
+    await page.route(/\/(app|account|pages|badges|feed|discovery|solvedbox)\.js/, (r) => r.abort());
     await page.goto(base + "/settings");
     assert.equal(
       await page
@@ -788,7 +788,7 @@ async function signIn(page) {
       "Settings",
       "Sidebar is restored without the app scripts",
     );
-    await page.unroute(/\/(app|account|pages|badges|feed|discovery)\.js/);
+    await page.unroute(/\/(app|account|pages|badges|feed|discovery|solvedbox)\.js/);
     console.log("pages-test passed");
   } finally {
     await b.close();
