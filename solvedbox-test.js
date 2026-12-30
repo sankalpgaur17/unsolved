@@ -29,7 +29,7 @@ const supabase = async (req, res) => {
     name = url.pathname.split("/").pop(),
     token = (req.headers.authorization || "").replace("Bearer ", ""),
     me = people[token] && uid(people[token]),
-    server = token === secret && req.headers.apikey === secret,
+    server = !req.headers.authorization && req.headers.apikey === secret,
     is = (k) => url.searchParams.get(k)?.replace(/^\w+\./, "");
   const send = (x, code = 200) => {
     res.statusCode = code;
