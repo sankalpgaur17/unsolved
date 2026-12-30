@@ -112,7 +112,11 @@ export default async function Home() {
                 <li key={p.id}>
                   <a href={pathFor(p.id)}>
                     {p.title}
-                    <small>{p.faced} people face this</small>
+                    <small>
+                      {p.faced
+                        ? `${p.faced} ${p.faced === 1 ? "person faces" : "people face"} this`
+                        : p.category}
+                    </small>
                   </a>
                 </li>
               ))}

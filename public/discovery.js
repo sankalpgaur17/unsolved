@@ -35,7 +35,7 @@ function discovery(pub, rows, q, similar) {
     .slice(0, 4)
     .map(
       (p) =>
-        `<li><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey){event.preventDefault();detail('${p.id}')}">${esc(p.title)}<small>${face(p)} ${face(p) === 1 ? "person faces" : "people face"} this</small></a></li>`,
+        `<li><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey){event.preventDefault();detail('${p.id}')}">${esc(p.title)}<small>${face(p) ? `${face(p)} ${face(p) === 1 ? "person faces" : "people face"} this` : esc(p.category)}</small></a></li>`,
     )
     .join("");
   $("#topics").innerHTML = (allTopics ? cats : cats.slice(0, 7))
