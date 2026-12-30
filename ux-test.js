@@ -1,10 +1,7 @@
-const { chromium } = require("playwright");
+const { launch } = require("./test-browser");
 const assert = require("node:assert/strict");
 (async () => {
-  const b = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
-    args: ["--no-sandbox"],
-  });
+  const b = await launch();
   try {
     const p = await b.newPage();
     p.setDefaultTimeout(5000);
@@ -24,33 +21,21 @@ const assert = require("node:assert/strict");
     await p.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await p.locator("input[list], datalist").count(), 0);
     assert.equal(await p.locator("#how").count(), 0);
-    // Simulate a new community without writing fixtures to the database.
-    await p.evaluate(() => {
-      window.allPosts = d;
-      d = { ...d, posts: d.posts.slice(0, 1) };
-      draw();
-    });
-    assert.equal(await p.locator(".sc.example").count(), 2);
-    assert.equal(await p.locator("#list .fp").count(), 1);
-    await p.click(".dots button:nth-child(2)");
-    await p.waitForSelector('.sc.example[data-pos="0"]:not([inert])');
-    await p.evaluate(() => {
-      d = window.allPosts;
-      delete window.allPosts;
-      draw();
-    });
-    await p.fill("#q", "pharmacy");
-    assert.equal(await p.inputValue("#query"), "pharmacy");
-    await p.click("#go");
-    await p.waitForSelector("#finder-problems .member-hit");
-    await p.click("dialog [aria-label=Close]");
+    // Words in any order find a problem; when nothing has them all, the closest problems are shown.
+    await p.fill("#query", "pharmacy");
+    await p.waitForSelector(".searching #list .fp");
+    assert.match(await p.innerText("#count"), /^\d+ problems?$/);
+    await p.fill("#query", "pharmacy zebra");
+    assert.match(await p.innerText("#count"), /closest/);
+    assert((await p.locator("#list .fp").count()) > 0);
+    await p.fill("#query", "pharmacy");
     await p.click("#filterBtn");
     await p.selectOption("dialog select[name=category]", "Healthcare");
     await p.click("dialog button.primary");
     await p.click("#list h2 a");
     await p.waitForSelector("#list .thread");
-    await p.click("#go");
-    await p.click("#finder-problems .member-hit");
+    await p.click("#clearSearch");
+    await p.click("#trending a");
     await p.waitForSelector("dialog.drawer");
     await p.click("dialog [aria-label=Expand]");
     await p.waitForSelector("dialog.reader");
@@ -60,17 +45,16 @@ const assert = require("node:assert/strict");
     await p.waitForSelector("dialog.drawer");
     await p.goBack();
     await p.waitForSelector("dialog", { state: "hidden" });
-    assert.equal(await p.inputValue("#query"), "pharmacy");
     await p.goto(link);
     await p.waitForSelector("dialog.reader");
     await p.keyboard.press("Escape");
-    await p.click('a[href="/how-it-works"]');
+    await p.click('#sidebar a[href="/how-it-works"]');
     await p.waitForSelector("#how h1");
     assert.equal(await p.locator("#how .how-steps li").count(), 4);
-    assert.equal(await p.locator(".hero, #problems").count(), 0);
-    await p.click("#nav-about");
+    assert.equal(await p.locator("#view-home").count(), 0);
+    await p.click('#sidebar a[href="/about"]');
     await p.waitForSelector("#view-about h1");
-    await p.click(".links a[href='/#problems']");
+    await p.click('#sidebar .rail-link[href="/"]');
     await p.waitForSelector("#list .fp-bar");
     let n = 0;
     await p.route("**/api", async (route) => {

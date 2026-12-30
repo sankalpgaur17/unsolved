@@ -63,12 +63,12 @@ const cats = [
     "#aa5732",
     "#337274",
   ],
+  sorts = ["Trending", "Latest", "Most faced", "Most discussed"],
   statuses = ["No status", "Looking for solutions", "Solved"],
   levels = ["Hidden", "Public", "Logged-in users"];
 let d,
   mode = "Trending",
   filters = {},
-  expanded = false,
   openState = "", // "", "open" or "solved"
   resume,
   timeout;
@@ -224,7 +224,7 @@ function pinActions(form) {
 function closeBox() {
   dlg.close();
   if ($("#public-reader") && !$("#public-reader").hidden) {
-    location.assign("/#problems");
+    location.assign("/");
     return;
   }
   if (history.state?.problem)
@@ -313,12 +313,15 @@ function gate(f) {
   if (d.self) return f();
   login(f);
 }
-function login(f) {
+// One sign-in box: it opens by itself on a first visit (see welcome) and whenever an account is needed.
+const SKIPPED = "onsolved-skip";
+function login(f, unasked = false) {
   resume = f;
   modal(
     "Sign in",
-    d.demo
-      ? "<p>Local demo • Choose a sample member. These accounts are shared. Use fictional details only.</p>" +
+    "<p>Sign in to post problems, join discussions and follow people.</p>" +
+      (d.demo
+        ? "<p>Local demo • Choose a sample member. These accounts are shared. Use fictional details only.</p>" +
           [0, 1, 2, 3, 4, 5]
             .map((n) =>
               btn(
@@ -337,10 +340,55 @@ function login(f) {
               ),
             )
             .join("")
-      : field("email", "Email", "", "type=email required"),
-    d.demo ? "" : "Send code",
+        : field(
+            "email",
+            "Email",
+            "",
+            'type=email required autocomplete="email" placeholder="you@example.com"',
+          )),
+    d.demo ? "" : "Send sign-in code",
     (a) => sendCode(a.email),
   );
+  signInLook();
+  $("#dialog-title").innerHTML = "Got a problem? <br>Get it onsolved.";
+  panelEl()
+    .querySelector("form")
+    .insertAdjacentHTML(
+      "beforeend",
+      btn("", "Skip sign in", "closeBox()", "skip") +
+        "<small>You can read everything without an account.</small>",
+    );
+  // Opened by itself, it must not bring up a phone's keyboard; asked for, typing can start at once.
+  if (unasked || d.demo) dlg.focus();
+  else $("#panel [name=email]").focus();
+}
+function signInLook() {
+  dlg.className = "signin";
+  dlg.tabIndex = -1;
+  $("#panel > .row").insertAdjacentHTML(
+    "beforebegin",
+    `<span class="brand">${logo}onsolved</span>`,
+  );
+}
+// Leaving the box without signing in keeps it away for a week.
+const skipSignIn = () => {
+  try {
+    localStorage.setItem(SKIPPED, Date.now());
+  } catch {}
+};
+dlg.addEventListener("close", () => {
+  if (dlg.classList.contains("signin") && !d?.self) skipSignIn();
+});
+function welcome() {
+  if (!d || d.self || dlg.open || document.prerendering) return;
+  // Only on a plain visit to the home page: never over a problem or a search someone came for.
+  if (!$("#view-home") || location.search || location.hash.includes("/")) return;
+  try {
+    if (Date.now() - +localStorage.getItem(SKIPPED) < 7 * 86400000) return;
+  } catch {
+    return;
+  }
+  login(undefined, true);
 }
 async function sendCode(email) {
   await api({ email, op: "login" });
@@ -360,6 +408,7 @@ async function sendCode(email) {
     "Verify code",
     (a) => enter({ ...a, email }),
   );
+  signInLook();
   $("[name=code]").focus();
 }
 async function enter(a) {
@@ -441,31 +490,34 @@ function draw() {
   if (typeof renderAccountPage === "function") renderAccountPage();
   if (typeof checkBadges === "function") checkBadges();
   showNotices();
-  $("#account").innerHTML =
-    btn("search", "", "openSearch()", "", "Search") +
-    bellButton() +
-    (d.self ? "" : btn("", "Sign in", "login()", "outline"));
+  $("#account").innerHTML = d.self
+    ? bellButton() +
+      `<a class="mypic" href="/profile" title="Your profile" aria-label="Your profile">${avatar(d.self)}</a>`
+    : btn("", "Sign in", "login()", "outline");
+  drawBell();
   document.querySelectorAll("[data-post]").forEach((b) => (b.disabled = false));
   $("#feedback").disabled = false;
-  if (!$("#query")) {
+  $("#clearSearch").hidden = !$("#query").value;
+  if (!$("#view-home")) {
     icons();
+    rememberFrame();
     return;
   }
-  $("#q").value = $("#query").value;
+  if (!d.self && mode === "Following") mode = "Trending";
   searchProfiles($("#query").value);
-  $("#clearSearch").hidden = !$("#query").value;
-  const q = $("#query").value.toLowerCase().trim().replace(/^#/, "");
+  const q = $("#query").value.toLowerCase().trim().replace(/^#/, ""),
+    words = q.split(/\s+/),
+    following = new Set((d.network || []).map((l) => l.person.i));
   const pub = d.posts.filter((p) => !p.draft);
+  const matches = (p) => {
+    const text = [p.title, p.category, p.body, ...p.tags].join(" ").toLowerCase();
+    return words.every((w) => text.includes(w));
+  };
   let rows = pub.filter(
     (p) =>
-      (!q ||
-        [p.title, p.category, p.body, ...p.tags]
-          .join(" ")
-          .toLowerCase()
-          .includes(q)) &&
-      (mode !== "Saved" || p.active.includes("save")) &&
+      (!q || matches(p)) &&
+      (mode !== "Following" || following.has(p.person?.i)) &&
       (!filters.category || p.category === filters.category) &&
-      (!filters.status || p.status === filters.status) &&
       (!openState || (p.status === "Solved") === (openState === "solved")) &&
       (!filters.tag || p.tags.includes(filters.tag)) &&
       (!filters.days || Date.now() - p.time < +filters.days * 86400000) &&
@@ -484,81 +536,48 @@ function draw() {
   // Under Trending, problems a tool could solve come first.
   const first = (p) => (mode === "Trending" && p.tool ? 1 : 0);
   rows.sort((a, b) => first(b) - first(a) || rank(b) - rank(a));
-  discovery(pub, rows);
-  $("#active").innerHTML = Object.keys(filters).length
-    ? '<div class="row">' +
-      Object.entries(filters)
-        .map(([k, v]) =>
-          btn(
-            "x",
-            esc(k === "days" ? v + " days" : v),
-            `delete filters['${k}'];draw()`,
-            "active",
-          ),
-        )
-        .join("") +
-      btn("", "Clear all", "filters={};draw()") +
-      "</div>"
+  // Nothing with all of those words: show the closest problems instead.
+  const similar =
+    q && !rows.length && !Object.keys(filters).length && !openState
+      ? similarProblems(q)
+      : [];
+  if (similar.length) rows = similar;
+  discovery(pub, rows, q, similar.length > 0);
+  const chosen = [
+    ...Object.entries(filters).map(([k, v]) => [
+      k === "days" ? "Last " + v + (v === "1" ? " day" : " days") : k === "tag" ? "#" + v : v,
+      `delete filters['${k}'];draw()`,
+    ]),
+    ...(openState ? [[openState === "open" ? "Open" : "Solved", "openState='';draw()"]] : []),
+    ...(mode === "Most discussed" ? [[mode, "tab('Trending')"]] : []),
+  ];
+  $("#active").innerHTML = chosen.length
+    ? chosen
+        .map(([label, f]) => btn("x", esc(label), f, "active", "Remove filter: " + label))
+        .join("") + btn("", "Clear all", "clearFilters();draw()")
     : "";
+  $("#fcount").textContent = chosen.length;
+  $("#fcount").hidden = !chosen.length;
   const listHtml =
-    !pub.length && mode !== "Saved" && !q && !Object.keys(filters).length
+    !pub.length && !q && !Object.keys(filters).length
       ? '<article class="welcome">' +
         icon("lightbulb") +
         "<h2>What problem keeps coming up?</h2><p>Describe what happened, who it affects and what you’ve tried. You can share it anonymously.</p>" +
         btn("plus", "Share the first problem", "startPost()", "primary") +
         "</article>"
       : rows.slice(0, limit).map(tile).join("") ||
-        "<article><h3>No problems here yet</h3>" +
-          btn("compass", "Explore all problems", "reset()") +
-          "</article>";
+        (mode === "Following" && !q && !chosen.length
+          ? "<article><h3>Problems from people you follow appear here</h3><p>Open someone’s profile and press Follow.</p></article>"
+          : "<article><h3>No problems found</h3><p>Try fewer words, or post it yourself.</p>" +
+            btn("", "See all problems", "reset()", "outline") +
+            "</article>");
   drawComposer();
   keepPlace(() => {
     $("#list").innerHTML = listHtml;
     icons();
   });
-  $("#states").innerHTML = [
-    ["", "All"],
-    ["open", "Open"],
-    ["solved", "Solved"],
-  ]
-    .map(([value, label]) =>
-      btn(
-        "",
-        label,
-        `openState='${value}';draw()`,
-        openState === value ? "on" : "",
-      ),
-    )
-    .join("");
-  [...$("#states").children].forEach((b, i) =>
-    b.setAttribute("aria-pressed", openState === ["", "open", "solved"][i]),
-  );
-  $("#chips").classList.toggle("all", expanded);
-  $("#chips").innerHTML =
-    btn(
-      "",
-      "All topics",
-      "delete filters.category;draw()",
-      active(!filters.category),
-    ) +
-    cats
-      .slice(0, expanded ? cats.length : 6)
-      .map((c) =>
-        btn(
-          "",
-          esc(c),
-          `category(${JSON.stringify(c)})`,
-          active(filters.category === c),
-        ),
-      )
-      .join("") +
-    btn(
-      expanded ? "chevron-up" : "chevron-down",
-      expanded ? "Less" : "More",
-      "expanded=!expanded;draw()",
-    );
-  $("#feedback").disabled = false;
   icons();
+  rememberFrame();
 }
 function theme() {
   const dark =
@@ -566,19 +585,27 @@ function theme() {
   localStorage.theme = document.documentElement.dataset.theme = dark
     ? "light"
     : "dark";
+  drawRail();
+  icons();
 }
 function tab(v) {
   mode = v;
   draw();
 }
-function reset() {
-  if (!$("#query")) {
-    location.assign("/#problems");
-    return;
-  }
-  $("#query").value = "";
+function clearFilters() {
   filters = {};
   openState = "";
+  if (mode === "Most discussed") mode = "Trending";
+}
+function setQuery(v) {
+  $("#query").value = v;
+  // A search opened from another page is in the address; drop it once it no longer applies.
+  if (location.search) history.replaceState(history.state, "", location.pathname);
+}
+function reset() {
+  if (!$("#view-home")) return location.assign("/");
+  setQuery("");
+  clearFilters();
   tab("Trending");
   browse();
 }
@@ -594,9 +621,18 @@ function randomPost() {
 }
 function filterBox() {
   modal(
-    "Filters",
-    select("category", "Category", ["", ...cats], filters.category) +
-      select("status", "Status", ["", ...statuses.slice(1)], filters.status) +
+    "Filter problems",
+    select("sort", "Sort by", mode === "Following" ? [mode, ...sorts] : sorts, mode) +
+      select("category", "Topic", ["", ...cats], filters.category).replace(
+        ">Select a topic<",
+        ">Any<",
+      ) +
+      select(
+        "state",
+        "Show",
+        ["", "Open", "Solved"],
+        { open: "Open", solved: "Solved" }[openState],
+      ) +
       select(
         "tag",
         "Tag",
@@ -610,10 +646,13 @@ function filterBox() {
         filters.days,
       ) +
       field("location", "Location", filters.location) +
-      btn("", "Clear all", "filters={};closeBox();draw()"),
+      btn("shuffle", "Surprise me", "closeBox();randomPost()") +
+      btn("", "Clear all", "clearFilters();closeBox();draw()"),
     "Apply filters",
-    (a) => {
+    ({ sort, state, ...a }) => {
       filters = Object.fromEntries(Object.entries(a).filter(([, v]) => v));
+      openState = state.toLowerCase();
+      mode = sort;
       closeBox();
       draw();
     },
@@ -680,8 +719,11 @@ function card(p, full = false) {
       );
   return `<article data-id="${esc(p.id)}"><div class="meta">${byline(p)}${age(p)} ${space}${act("save", "bookmark", "", "Save problem")}</div>
 <h2><a href="/problems/${p.id}" onclick="event.preventDefault();${go}">${esc(p.title)}</a></h2><p class="${full ? "" : "clip"}">${esc(p.body)}</p><div class="row"><span style="${color(p.category)}">${btn("", esc(p.category), `closeBox();category(${JSON.stringify(p.category)})`, "tag category")}</span>${p.tags.map(tag).join("")}${esc(p.location)}</div>
-${credits(p)}<div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> Comments</span>", go, "", "Discussion")}${space}${p.anon ? "" : act("follow", "bell", p.active.includes("follow") ? "Following problem" : "Follow problem", "Follow problem")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
+${credits(p)}<div class="actions">${act("face", "hand", "<b>" + (p.score + p.counts.face) + "</b><span> I face this too</span>", "I face this too")}${btn("message-circle", p.comments.length + "<span> " + (p.comments.length === 1 ? "reply" : "replies") + "</span>", go, "", "Discussion")}${space}${p.anon ? "" : act("follow", "bell", p.active.includes("follow") ? "Following problem" : "Follow problem", "Follow problem")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}${btn("ellipsis", "", `options('${p.id}')`, "", "More actions")}</div></article>`;
 }
+// "I want to solve this", said by the people doing it.
+const building = (p) =>
+  p.counts.interest ? `<b>${p.counts.interest}</b><span class="building"> building</span>` : "<span>Build this</span>";
 async function share(id) {
   try {
     await navigator.clipboard.writeText(location.origin + "/problems/" + id);
@@ -788,9 +830,7 @@ function detail(id, parent) {
         .map((k, i) =>
           btn(
             i ? "hammer" : "flame",
-            (i ? "I want to solve this" : "Needs attention") +
-              " " +
-              p.counts[k],
+            i ? building(p) : "Needs attention " + p.counts[k],
             `gate(()=>react('${id}','${k}',true))`,
             active(p.active.includes(k)),
           ),
@@ -812,9 +852,9 @@ function detail(id, parent) {
         )
         .join("") +
       '<textarea name="text" required placeholder="' +
-      (parent ? "Write a reply" : "Join the discussion") +
+      (parent ? "Write a reply" : "Share an idea or ask a question") +
       '"></textarea>',
-    parent ? "Reply" : "Comment",
+    "Reply",
     (a) =>
       gate(async () => {
         await api({ ...a, op: "comment", id, parent });
@@ -962,7 +1002,7 @@ function openPeople(kind) {
             : "<p>No followers yet.</p>"),
   );
 }
-// Common search: people and similar problems, side by side, from any page.
+// The closest problems to a few words, best first.
 const smallWords = new Set(
   "a an and are can do for from how i in is it my no not of on or the their to with".split(
     " ",
@@ -999,70 +1039,6 @@ function similarProblems(text) {
     .sort((a, b) => b.score - a.score || b.p.time - a.p.time)
     .slice(0, 8)
     .map((x) => x.p);
-}
-function openSearch(start = "") {
-  if (!d) return;
-  modal(
-    "Search",
-    `<label class="search"><input id="finder" type="search" autocomplete="off" placeholder="Search problems or people" aria-label="Search problems or people" value="${esc(start)}"></label><div id="finder-people"></div><div id="finder-problems"></div>`,
-  );
-  const input = $("#finder"),
-    people = $("#finder-people"),
-    problems = $("#finder-problems");
-  let timer;
-  const run = () => {
-    const q = input.value.trim();
-    clearTimeout(timer);
-    if (!q) {
-      people.innerHTML = "";
-      problems.innerHTML =
-        '<p class="muted">Type a problem, a topic or a name.</p>';
-      return;
-    }
-    const found = similarProblems(q);
-    problems.innerHTML =
-      "<h3>Problems</h3>" +
-      (found
-        .map((p) =>
-          btn(
-            "",
-            `<span><b>${esc(p.title)}</b><small>${esc(p.category)}</small></span>`,
-            `closeBox();detail('${p.id}')`,
-            "member-hit",
-          ),
-        )
-        .join("") || '<p class="muted">No similar problems yet.</p>');
-    people.innerHTML = '<h3>People</h3><p class="muted">Searching…</p>';
-    timer = setTimeout(async () => {
-      let html;
-      try {
-        const { members } = await request({ op: "searchMembers", q });
-        memberMatches = members;
-        html =
-          members
-            .map((x) =>
-              btn(
-                "",
-                avatar(x) +
-                  `<span><b>${esc(x.name)}</b><small>@${esc(x.handle)}</small></span>`,
-                `profile(${JSON.stringify(x.i)})`,
-                "member-hit",
-              ),
-            )
-            .join("") || '<p class="muted">No matching people.</p>';
-      } catch {
-        html = '<p class="muted">People search is unavailable.</p>';
-      }
-      if (input.isConnected && input.value.trim() === q)
-        people.innerHTML = "<h3>People</h3>" + html;
-    }, 300);
-  };
-  input.oninput = run;
-  input.onkeydown = (e) => {
-    if (e.key === "Enter") e.preventDefault();
-  };
-  run();
-  input.focus();
 }
 function links(l) {
   return (

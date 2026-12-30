@@ -2,6 +2,7 @@ export type AccountView =
   | "profile"
   | "my-problems"
   | "discussions"
+  | "saved"
   | "badges"
   | "settings"
   | "member"
@@ -10,6 +11,7 @@ const titles: Record<AccountView, string> = {
   profile: "Profile",
   "my-problems": "My problems",
   discussions: "Discussions",
+  saved: "Saved",
   badges: "Badges",
   settings: "Settings",
   member: "Member",

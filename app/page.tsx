@@ -1,6 +1,7 @@
 import { published, type Post } from "../lib/public";
 import Composer from "./Composer";
 import Showcase from "./Showcase";
+import Icon from "./Icon";
 import { Schema, metadataFor, origin, pathFor } from "../lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata = metadataFor(
@@ -8,35 +9,41 @@ export const metadata = metadataFor(
   "onsolved | Real problem statements for projects and startups",
   "Find real problem statements for mini, final year and hackathon projects and startup ideas. Post a problem, build something and list your SaaS.",
 );
-function ProblemCard({ post: p }: { post: Post }) {
-  return (
-    <article className="pc">
-      <div>
-        <div className="meta">{p.category}</div>
-        <h2>
-          <a href={pathFor(p.id)}>{p.title}</a>
-        </h2>
-        <p className="ex">{p.body.slice(0, 240)}</p>
-      </div>
-    </article>
-  );
-}
+// The first topics offered; public/app.js knows the full list.
+const topics = [
+  "Technology",
+  "Healthcare",
+  "Education",
+  "Environment",
+  "Transportation",
+  "Finance",
+  "Everyday Life",
+];
 function FeedPost({ post: p }: { post: Post }) {
   return (
     <article className="fp">
       <span className="fp-pic" aria-hidden="true"></span>
       <div className="fp-main">
-        <div className="fp-who">{p.category}</div>
+        <div className="fp-who">
+          <b className="noname">
+            {p.person?.name || (p.starter ? "onsolved team" : "Anonymous")}
+          </b>
+        </div>
         <h2>
           <a href={pathFor(p.id)}>{p.title}</a>
         </h2>
         <p className="fp-text short">{p.body.slice(0, 400)}</p>
+        <div className="fp-tags">
+          <span className="tag">#{p.category.replace(/[^\p{L}\p{N}]/gu, "")}</span>
+        </div>
+        <div className="fp-gap"></div>
       </div>
     </article>
   );
 }
 export default async function Home() {
   const posts = await published();
+  const faced = [...posts].sort((a, b) => b.faced - a.faced).slice(0, 4);
   return (
     <>
       <Schema
@@ -46,7 +53,6 @@ export default async function Home() {
         value={{
           "@type": "Organization",
           name: "onsolved",
-         
           url: origin + "/",
           logo: origin + "/apple.png",
           email: "sankalpgaur@onsolved.com",
@@ -65,124 +71,70 @@ export default async function Home() {
         }}
       />
       <div id="view-home">
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div>
-              <h1>Post a problem. Find one worth solving.</h1>
-              <p className="lead">
-                onsolved is a public repository of real problems. Post the one
-                you face, or find one worth building on, then connect with the
-                people who want to solve it.
-              </p>
-              <div className="find">
-                <label className="search">
-                  <svg aria-hidden="true">
-                    <use href="#search" />
-                  </svg>
-                  <input
-                    id="q"
-                    type="search"
-                    autoComplete="off"
-                    placeholder="Search problems"
-                    aria-label="Search problems and profiles"
-                  />
-                </label>
-                <button className="btn btn-primary" id="go">
-                  Search
-                </button>
-              </div>
-              <div className="quick">
-                <span>Explore</span>
-                <button data-topic="Healthcare">Healthcare</button>
-                <button data-topic="Education">Education</button>
-                <button data-topic="Environment">Environment</button>
-                <button data-topic="Technology">Technology</button>
-              </div>
-              <div className="facts"></div>
+        <div className="feed">
+          <Showcase />
+          <div id="problems"></div>
+          <div className="feed-tabs">
+            <div id="tabs" role="group" aria-label="Sort problems">
+              <button className="tab active">Trending</button>
+              <button className="tab">Latest</button>
+              <button className="tab">Most faced</button>
+              <button className="tab self-only">Following</button>
             </div>
-            <div className="stack" id="stack" aria-label="Featured problems">
-              {posts[0] && <ProblemCard post={posts[0]} />}
-            </div>
-          </div>
-        </section>
-
-        <Showcase />
-
-        <section className="blk wrap" id="problems">
-          <h2>Browse problems</h2>
-          <div className="toolbar">
-            <label className="search grow">
-              <svg aria-hidden="true">
-                <use href="#search" />
-              </svg>
-              <input
-                id="query"
-                type="search"
-                autoComplete="off"
-                placeholder="Search problems or people"
-                aria-label="Search problems and profiles"
-              />
-              <button
-                className="x"
-                id="clearSearch"
-                aria-label="Clear search"
-                hidden
-              >
-                ×
-              </button>
-            </label>
-            <button
-              className="btn"
-              id="filterBtn"
-              aria-haspopup="dialog"
-              title="Filters"
-            >
-              <svg>
-                <use href="#sliders" />
-              </svg>
-              Filters
+            <button type="button" id="filterBtn" aria-haspopup="dialog">
+              <Icon name="sliders" />
+              <span className="lbl">Filter</span>
               <span className="badge" id="fcount" hidden></span>
             </button>
-            <button className="btn" id="randomBtn" title="Surprise me">
-              <svg>
-                <use href="#shuffle" />
-              </svg>
-              Surprise me
-            </button>
           </div>
-          <div
-            className="tabs"
-            id="tabs"
-            role="group"
-            aria-label="Sort problems"
-          ></div>
-          <div
-            className="states"
-            id="states"
-            role="group"
-            aria-label="Open or solved"
-          ></div>
-          <div
-            className="chips"
-            id="chips"
-            role="group"
-            aria-label="Topics"
-          ></div>
-          <div className="chips" id="active" aria-label="Active filters"></div>
-          <div id="profile-results" aria-live="polite"></div>
-          <p className="count" id="count" aria-live="polite"></p>
+          <h1 className="lead">Post a problem. Find one worth solving.</h1>
           <Composer />
-          <div className="list" id="list">
+          <div id="active" aria-label="Active filters"></div>
+          <div id="profile-results" aria-live="polite"></div>
+          <p className="count" id="count" aria-live="polite" hidden></p>
+          <div id="list">
             {posts.slice(0, 9).map((p) => (
               <FeedPost key={p.id} post={p} />
             ))}
           </div>
           <div className="more">
-            <button className="btn" id="more" hidden>
+            <button className="outline" id="more" hidden>
               Show more problems
             </button>
           </div>
-        </section>
+        </div>
+        {/* Wide screens only */}
+        <aside className="discover" aria-label="Discover">
+          <section className="box">
+            <h2>Trending problems</h2>
+            <ul id="trending">
+              {faced.map((p) => (
+                <li key={p.id}>
+                  <a href={pathFor(p.id)}>
+                    {p.title}
+                    <small>{p.faced} people face this</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="box-more" id="trending-more">
+              Show more
+            </button>
+          </section>
+          <section className="box">
+            <h2>Recommended topics</h2>
+            <div id="topics" role="group" aria-label="Topics">
+              {topics.map((t) => (
+                <button type="button" key={t}>
+                  {t}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="box-more" id="topics-more">
+              All topics
+            </button>
+          </section>
+        </aside>
       </div>
     </>
   );

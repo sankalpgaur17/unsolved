@@ -1,3 +1,4 @@
+import Icon from "../Icon";
 import { metadataFor } from "../../lib/seo";
 export const metadata = metadataFor(
   "/how-it-works",
@@ -15,7 +16,7 @@ const steps = [
   ],
   [
     "Build",
-    "Anyone can press “I want to solve this” and start working on it. The people in the discussion are the first ones to ask and to test with.",
+    "Anyone can press “Build this” and start working on it. The people in the discussion are the first ones to ask and to test with.",
   ],
   [
     "Solved",
@@ -93,9 +94,7 @@ export default function HowItWorks() {
             </p>
             <div className="ab-actions">
               <button className="btn btn-primary" data-post="">
-                <svg>
-                  <use href="#plus" />
-                </svg>
+                <Icon name="plus" />
                 Post a problem
               </button>
               <a className="btn" href="/#problems">

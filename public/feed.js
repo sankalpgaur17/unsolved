@@ -10,8 +10,7 @@ const feed = {
   SHOWN = 3;
 const draftKey = (id, parent) => id + ":" + (parent || "");
 const js = (v) => JSON.stringify(v);
-const logo =
-  '<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M20 5a15 15 0 1 0 14.2 10" stroke="currentColor" stroke-width="4.5"/><circle cx="31.5" cy="8.5" r="4.2" fill="var(--amber)"/></svg>';
+const logo = '<img class="mark" src="/logo.svg" alt="">';
 function facePic(x, starter) {
   return x
     ? `<button type="button" class="fp-pic" tabindex="-1" aria-hidden="true" onclick="${esc(`profile(${js(x.i)})`)}">${avatar(x)}</button>`
@@ -27,20 +26,21 @@ function tile(p) {
     toggle = `toggleThread('${p.id}')`,
     reactTo = (k) => `gate(()=>react('${p.id}','${k}',false))`,
     face = p.score + p.counts.face,
+    replies = p.comments.length,
     topic = p.category.replace(/[^\p{L}\p{N}]/gu, "");
   return `<article class="fp" data-id="${esc(p.id)}">${facePic(p.person, p.starter)}<div class="fp-main">
-<div class="fp-who">${nameLine(p.person, p.starter ? "onsolved team" : "Anonymous")}<span class="ago">· ${age(p)}</span>${btn("ellipsis", "", `options('${p.id}')`, "dotmenu", "More actions")}</div>
+<div class="fp-who">${nameLine(p.person, p.starter ? "onsolved team" : "Anonymous")}<span class="ago">${age(p)}</span>${btn("ellipsis", "", `options('${p.id}')`, "dotmenu", "More actions")}</div>
 <h2><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey){event.preventDefault();${toggle}}">${esc(p.title)}</a></h2>
 <p class="fp-text${open || feed.full.has(p.id) ? "" : " short"}">${esc(p.body)}</p>${btn("", "Show more", `showAll('${p.id}')`, "fp-more")}
 <div class="fp-tags">${btn("", "#" + esc(topic), `category(${js(p.category)})`, "tag", "Topic: " + p.category)}${p.tags
     .filter((t) => t.toLowerCase() !== topic.toLowerCase())
     .map(tag)
     .join("")}${p.location ? `<span>${esc(p.location)}</span>` : ""}</div>
-<div class="fp-bar">${btn("message-circle", `<span>${open ? p.comments.length : (p.comments.length || "") + "<i> Discuss</i>"}</span>`, toggle, "talk " + active(open), "Discussion").replace("<button", `<button aria-expanded="${open}"`)}${btn("hand", `<span>I face this · <b>${face}</b></span>`, reactTo("face"), "face " + active(p.active.includes("face")), "I face this too")}${space}${btn("bookmark", "", reactTo("save"), active(p.active.includes("save")), "Save problem")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}</div>
+<div class="fp-bar">${btn("message-circle", replies ? `<b>${replies}</b><span class="wide"> ${replies === 1 ? "reply" : "replies"}</span>` : "<span>Reply</span>", toggle, "talk " + active(open), "Discussion").replace("<button", `<button aria-expanded="${open}"`)}${btn("hand", `<span>I face this</span><b>${face}</b>`, reactTo("face"), "face " + active(p.active.includes("face")), "I face this too")}${p.owner && p.anon ? "" : btn("hammer", building(p), reactTo("interest"), "build " + active(p.active.includes("interest")), "Build this")}${space}${btn("bookmark", "", reactTo("save"), active(p.active.includes("save")), "Save problem")}${btn("share-2", "", `share('${p.id}')`, "", "Share link")}</div>
 ${open ? discussion(p) : ""}</div></article>`;
 }
 function commentBox(id, parent, hint) {
-  return `<form class="cbox" onsubmit="event.preventDefault();sendComment(${esc(js(id))},${esc(js(parent || ""))})"><span class="fp-pic">${d.self ? avatar(d.self) : icon("user")}</span><div><textarea rows="1" maxlength="3000" data-draft="${esc(draftKey(id, parent))}" placeholder="${esc(hint)}" aria-label="${esc(hint)}">${esc(feed.drafts.get(draftKey(id, parent)))}</textarea><button class="primary">${parent ? "Reply" : "Comment"}</button></div></form>`;
+  return `<form class="cbox" onsubmit="event.preventDefault();sendComment(${esc(js(id))},${esc(js(parent || ""))})"><span class="fp-pic">${d.self ? avatar(d.self) : icon("user")}</span><div><textarea rows="1" maxlength="3000" data-draft="${esc(draftKey(id, parent))}" placeholder="${esc(hint)}" aria-label="${esc(hint)}">${esc(feed.drafts.get(draftKey(id, parent)))}</textarea><button class="primary">Reply</button></div></form>`;
 }
 function discussion(p) {
   const byId = new Map(p.comments.map((c) => [c.id, c])),
@@ -63,14 +63,14 @@ function discussion(p) {
   const name = (c) => (c.person ? c.person.name : "Anonymous Author");
   const one = (c, root, inside = "") => {
     const to = root !== c && c.parent !== root.id && byId.get(c.parent);
-    return `<div class="cm${inside ? " joined" : ""}" data-c="${esc(c.id)}">${facePic(c.person)}<div><div class="fp-who">${nameLine(c.person, "Anonymous Author")}<span class="ago">· ${age(c)}</span></div>${to ? `<small>Replying to ${esc(name(to))}</small>` : ""}<p>${esc(c.text)}</p><div class="cm-acts">${btn("", "Reply", `replyTo('${p.id}','${c.id}')`)}${c.mine ? "" : btn("flag", "", `gate(()=>report('${p.id}','${c.id}'))`, "", "Report comment")}</div>${inside}</div></div>`;
+    return `<div class="cm${inside ? " joined" : ""}" data-c="${esc(c.id)}">${facePic(c.person)}<div><div class="fp-who">${nameLine(c.person, "Anonymous Author")}<span class="ago">${age(c)}</span></div>${to ? `<small>Replying to ${esc(name(to))}</small>` : ""}<p>${esc(c.text)}</p><div class="cm-acts">${btn("", "Reply", `replyTo('${p.id}','${c.id}')`)}${c.mine ? "" : btn("flag", "", `gate(()=>report('${p.id}','${c.id}'))`, "", "Report comment")}</div>${inside}</div></div>`;
   };
   return `<div class="thread">
-<div class="thread-top">${p.owner && p.anon ? "" : btn("hammer", `<span>I want to solve this · ${p.counts.interest}</span>`, `gate(()=>react('${p.id}','interest',false))`, "outline " + active(p.active.includes("interest")), "I want to solve this")}${credits(p)}</div>
-${commentBox(p.id, "", "Add to the discussion")}
+${credits(p)}
+${commentBox(p.id, "", "Share an idea or ask a question")}
 ${
   roots.length
-    ? `<div class="thread-head"><b>${p.comments.length} comment${p.comments.length === 1 ? "" : "s"}</b>${space}${["Newest", "Oldest"].map((t, i) => btn("", t, `sortThread('${p.id}',${!!i})`, !!i === oldest ? "on" : "").replace("<button", `<button aria-pressed="${!!i === oldest}"`)).join("")}</div>`
+    ? `<div class="thread-head"><b>${p.comments.length} ${p.comments.length === 1 ? "reply" : "replies"}</b>${space}${["Newest", "Oldest"].map((t, i) => btn("", t, `sortThread('${p.id}',${!!i})`, !!i === oldest ? "on" : "").replace("<button", `<button aria-pressed="${!!i === oldest}"`)).join("")}</div>`
     : ""
 }${shown
     .map((r) => {
@@ -84,7 +84,7 @@ ${
           (box ? commentBox(p.id, target.id, "Reply to " + name(target)) : ""),
       );
     })
-    .join("")}${hidden ? btn("", `Show ${hidden} ${oldest ? "newer" : "older"} comment${hidden === 1 ? "" : "s"}`, `showComments('${p.id}')`, "fp-link") : ""}</div>`;
+    .join("")}${hidden ? btn("", `Show ${hidden} ${oldest ? "newer" : "older"} ${hidden === 1 ? "reply" : "replies"}`, `showComments('${p.id}')`, "fp-link") : ""}</div>`;
 }
 // Text boxes grow with what is typed.
 function grow(el) {
@@ -236,16 +236,18 @@ function paintComposer() {
   }
   const copy = f.body.previousElementSibling;
   copy.innerHTML = html + esc(v.body.slice(from)) + " ";
-  // While empty, make room for the whole hint, however many lines it takes.
+  // While empty, the hint sets the height.
   if (!v.body) copy.textContent = f.body.placeholder;
   copy.classList.toggle("hint", !v.body);
   composer.classList.toggle(
     "ready",
-    !!(v.title && withoutLastTags(v.body) && v.category),
+    !!v.title,
   );
   if (v.title || v.body) composer.classList.add("used");
   const who = v.anon ? null : d?.self;
   $("#composer-pic").innerHTML = who ? avatar(who) : icon("user");
+  $("#composer-topic").textContent = v.category || "Add topic";
+  $("#composer-topic").parentElement.classList.toggle("on", !!v.category);
   icons();
   try {
     sessionStorage.setItem("unsolved-composer", js(v));
@@ -275,7 +277,7 @@ function drawComposer() {
     chosen = select.value || composer.dataset.topic || "";
   if (select.options.length !== cats.length + 1)
     select.innerHTML = ["", ...cats]
-      .map((c) => `<option value="${esc(c)}">${esc(c || "Topic")}</option>`)
+      .map((c) => `<option value="${esc(c)}">${esc(c || "Add topic")}</option>`)
       .join("");
   select.value = chosen;
   delete composer.dataset.topic;
@@ -311,9 +313,8 @@ function publishComposer() {
       });
       clearComposer();
       // Show the new problem right under the box.
-      $("#query").value = "";
-      filters = {};
-      openState = "";
+      setQuery("");
+      clearFilters();
       tab("Latest");
       toast("Published");
       maybeAskFeedback("problem");
@@ -363,6 +364,18 @@ if (composer) {
     paintComposer();
   };
   composer.addEventListener("focusin", () => composer.classList.add("used"));
+  // On a phone the empty box folds back to two lines, a moment later so that the tap lands where it was aimed.
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("#composer, .menu, dialog")) return;
+    setTimeout(() => {
+      const v = composerValues();
+      if (!v.title && !v.body.trim() && !composer.contains(document.activeElement))
+        composer.classList.remove("used");
+    }, 350);
+  });
+  composer.addEventListener("click", (e) => {
+    if (!e.target.closest("button, textarea, .chip")) composer.elements.title.focus();
+  });
   composer.elements.title.onkeydown = (e) => {
     if (e.key !== "Enter" || e.isComposing) return;
     e.preventDefault();

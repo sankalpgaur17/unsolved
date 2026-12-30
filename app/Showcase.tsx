@@ -5,9 +5,12 @@ export default function Showcase() {
     (_, i) => listings[i],
   );
   return (
-    <section className="showcase wrap" aria-labelledby="showcase-title">
-      <h2 id="showcase-title">Just Shipped</h2>
-      <p className="showcase-sub">Solved for your unsolved</p>
+    <section className="showcase" aria-labelledby="showcase-title">
+      <div className="showcase-head">
+        <h2 id="showcase-title">Just Shipped</h2>
+        <p>Solved for your unsolved</p>
+        <a href="/list-your-product">List your product, first 5 free</a>
+      </div>
       <div className="marquee">
         <div className="marquee-track">
           {/* The second copy makes the loop seamless; assistive tech reads only the first. */}
@@ -23,7 +26,7 @@ export default function Showcase() {
                       rel="sponsored noopener"
                       tabIndex={copy ? -1 : undefined}
                     >
-                      <img src={x.logo} alt={x.name} width="48" height="48" />
+                      <img src={x.logo} alt={x.name} width="24" height="24" />
                       <span>{x.line}</span>
                     </a>
                   ) : (
@@ -42,11 +45,6 @@ export default function Showcase() {
           ))}
         </div>
       </div>
-      <p className="showcase-call">
-        Built something that solves a problem?{" "}
-        <strong>The first 5 listings are free.</strong>{" "}
-        <a href="/list-your-product">Apply to be listed</a>
-      </p>
     </section>
   );
 }

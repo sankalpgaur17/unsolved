@@ -1,4 +1,4 @@
-const { chromium } = require("playwright"),
+const { launch: openBrowser } = require("./test-browser"),
   http = require("node:http"),
   { spawn } = require("node:child_process"),
   assert = require("node:assert/strict");
@@ -198,22 +198,21 @@ mock.listen(0, "127.0.0.1", async () => {
     throw new Error("Server did not start");
   };
   let server = launch();
+  process.on("exit", () => server.kill());
   await ready();
   let browser;
   try {
-    browser = await chromium.launch({
-      executablePath: "/usr/bin/chromium",
-      args: ["--no-sandbox"],
-    });
+    browser = await openBrowser();
     const page = await browser.newPage({ baseURL: "http://127.0.0.1:3019" });
     page.setDefaultTimeout(5000);
+    if (process.env.LOUD) page.on("pageerror", (e) => console.log(e.stack));
     const click = (t) =>
-      page.getByRole("button", { name: t, exact: true }).click();
+      page.getByRole("button", { name: t, exact: true }).first().click();
     await page.goto("http://127.0.0.1:3019");
     await page.waitForSelector("#feedback:enabled");
     await click("More options");
     await page.fill("[name=email]", "test@example.org");
-    await click("Send code");
+    await click("Send sign-in code");
     const verify = async (code) => {
       await page.fill("[name=code]", code);
       await click("Verify code");
@@ -274,7 +273,7 @@ mock.listen(0, "127.0.0.1", async () => {
     );
     await click("Sign in");
     await page.fill("[name=email]", "returning@example.org");
-    await click("Send code");
+    await click("Send sign-in code");
     await verify("012345");
     await page.waitForFunction(() => d.self?.name);
     assert.equal(await page.evaluate(() => d.self.name), "Returning User");
@@ -317,8 +316,8 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.fill("#composer [name=title]", "Community test");
     await page.fill("#composer [name=body]", "Sample description #sample");
     await page.selectOption("#composer [name=category]", "Education");
-    await page.getByText("Post anonymously").click();
-    await click("Post problem");
+    await page.check("#composer [name=anon]");
+    await page.click("#composer .primary");
     await page.waitForSelector("h2 a:text('Community test')");
     assert.equal(
       tables.problems[0].author_id,
@@ -388,7 +387,7 @@ mock.listen(0, "127.0.0.1", async () => {
     await page.setInputFiles("#photo-file", "public/11.jpg");
     await page.waitForSelector("#portrait img");
     await click("Save changes");
-    await page.waitForSelector("#sidebar img");
+    await page.waitForSelector("#account img:not(.mark)");
     assert.equal(existing.profession, "Designer");
     assert.equal(tables.profile_contacts[0].contact_value, "returning");
     assert.equal(tables.profile_contacts[0].visibility, "hidden");
@@ -438,12 +437,14 @@ mock.listen(0, "127.0.0.1", async () => {
       ),
     );
     await sender.fill("#query", "");
-    await sender.locator("#sidebar [aria-label=Following]").click();
+    await sender.goto("http://127.0.0.1:3019/profile");
+    await sender.locator("#account-body [aria-label=Following]").click();
     await sender.getByRole("heading", { name: "Following" }).waitFor();
     await sender.keyboard.press("Escape");
-    await sender.locator("#account [aria-label=Search]").click();
-    await sender.fill("#finder", "@returning");
-    await sender.locator("#finder-people .member-hit").first().click();
+    await sender.goto("http://127.0.0.1:3019");
+    await sender.waitForSelector("#list .fp-bar, .welcome");
+    await sender.fill("#query", "@returning");
+    await sender.locator("#profile-results .member-hit").first().click();
     await action("Follow");
     await sender.waitForSelector("text=Unfollow");
     assert.equal(tables.member_links[0].kind, "follow");
@@ -456,13 +457,14 @@ mock.listen(0, "127.0.0.1", async () => {
     assert.equal(await sender.locator("a[href^='mailto:']").count(), 0);
     await sender.reload();
     await sender.waitForSelector("#feedback:enabled");
-    await sender.locator("#sidebar [aria-label=Following]").click();
+    await sender.goto("http://127.0.0.1:3019/profile");
+    await sender.locator("#account-body [aria-label=Following]").click();
     await sender.locator("dialog[open] .person").first().click();
     await sender.waitForURL("**/members/returning");
-    await page.reload();
-    await page.waitForSelector("#sidebar [aria-label=Followers]");
+    await page.goto("http://127.0.0.1:3019/profile");
+    await page.waitForSelector("#account-body [aria-label=Followers]");
     assert.equal(
-      await page.textContent("#sidebar [aria-label=Followers] b"),
+      await page.textContent("#account-body [aria-label=Followers] b"),
       "1",
     );
     await action("Unfollow");
@@ -507,7 +509,7 @@ mock.listen(0, "127.0.0.1", async () => {
     await click("Sign in");
     await page.fill("[name=email]", "new@example.org");
     profile = undefined;
-    await click("Send code");
+    await click("Send sign-in code");
     await page.fill("[name=code]", "012345");
     await click("Verify code");
     await page.fill("[name=name]", "New Member");

@@ -109,7 +109,7 @@ const schemas = (html) =>
   // Product scroller: ten open slots (shown twice for the loop) and a page explaining how to apply.
   const scroller = (await get("/")).text;
   assert.equal(scroller.match(/class="slot empty"/g).length, 20, "ten slots");
-  assert(/first 5 listings are free/i.test(scroller));
+  assert(/first 5 free/i.test(scroller));
   const apply = await get("/list-your-product");
   assert.equal(apply.status, 200);
   assert(apply.text.includes("mailto:sankalpgaur@onsolved.com?subject="));

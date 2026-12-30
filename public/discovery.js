@@ -1,133 +1,63 @@
+// The home page around the feed: its tabs, search, filters and the column of trending problems and topics.
 let limit = 9,
   lastFilter,
-  heroData,
-  rotation,
-  paused = false;
+  allTopics = false;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const face = (p) => p.score + p.counts.face;
 const trending = (p) =>
   face(p) + 2 * p.comments.length + p.counts.urgent + p.counts.interest;
-// Examples belong to the carousel only. They never become community posts.
-const examples = [
-  {
-    category: "Education",
-    title: "Finding a quiet place to study after class",
-    body: "Our library fills up by noon. I spend my break walking between buildings looking for an empty desk.",
-  },
-  {
-    category: "Environment",
-    title: "Leftover food goes to waste after events",
-    body: "We often have meals left after campus events. By the time we find a group that can collect them, the kitchen has closed.",
-  },
-  {
-    category: "Transportation",
-    title: "The last bus leaves before my shift ends",
-    body: "My shift ends at 10 pm. The last bus leaves ten minutes earlier, and sharing a ride home takes a lot of coordination.",
-  },
-];
-function slide(p, i) {
-  if (examples.includes(p))
-    return `<article class="sc example" data-pos="${i}">
- <div class="meta">${esc(p.category)}<span class="state open">Example</span></div>
- <h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
- <div class="meta">${btn("plus", "Share your problem", "startPost()", "outline")}</div></article>`;
-  return `<article class="sc" data-pos="${i}" onclick="detail('${p.id}')"><div class="meta">${esc(p.category)} </div><h3><a href="/problems/${p.id}" onclick="event.preventDefault()">${esc(p.title)}</a></h3><p>${esc(p.body)}</p><div class="meta">${face(p)} face this · ${p.comments.length} comments</div></article>`;
-}
-function discovery(pub, rows) {
-  const key = JSON.stringify([filters, openState, mode, $("#query").value]);
+function discovery(pub, rows, q, similar) {
+  const key = js([filters, openState, mode, q]);
   if (lastFilter !== key) limit = 9;
   lastFilter = key;
-  $("#count").textContent =
-    rows.length + " problem" + (rows.length === 1 ? "" : "s");
+  const n = rows.length + " problem" + (rows.length === 1 ? "" : "s");
+  $("#count").textContent = similar
+    ? "No exact match. These are the closest problems."
+    : n;
+  $("#count").hidden = !q && !openState && !Object.keys(filters).length;
+  $("#view-home").classList.toggle("searching", !!q);
   $("#more").hidden = rows.length <= limit;
   $("#tabs").innerHTML = [
     "Trending",
     "Latest",
     "Most faced",
-    "Most discussed",
-    "Saved",
+    ...(d.self ? ["Following"] : []),
   ]
     .map((t) =>
-      btn(
-        "",
-        t,
-        t === "Saved" ? "gate(()=>tab('Saved'))" : `tab('${t}')`,
-        "tab " + active(t === mode),
+      btn("", t, `tab('${t}')`, "tab " + active(t === mode)).replace(
+        "<button",
+        `<button aria-pressed="${t === mode}"`,
       ),
     )
     .join("");
-  $("#fcount").textContent = Object.keys(filters).length;
-  $("#fcount").hidden = !Object.keys(filters).length;
-  if (heroData === d) return;
-  if (!heroData || heroData.me !== d.me) paused = !!preferences().stopSlides;
-  heroData = d;
-  $(".facts").innerHTML = [
-    [pub.length, pub.length === 1 ? "Problem" : "Problems"],
-    [pub.reduce((n, p) => n + p.comments.length, 0), "Comments"],
-    [pub.filter((p) => p.status === "Solved").length, "Solved"],
-  ]
-    .map(([n, label]) => `<span><b>${n}</b> ${label}</span>`)
-    .join("");
-  const picks = [
-    ...pub.sort((a, b) => !!b.tool - !!a.tool || trending(b) - trending(a)),
-    ...examples,
-  ].slice(0, 3);
-  const el = $("#stack");
-  clearInterval(rotation);
-  el.innerHTML =
-    picks.map(slide).join("") +
-    '<div class="dots">' +
-    picks
-      .map(
-        (p, i) =>
-          `<button aria-label="Show ${examples.includes(p) ? "example" : "problem"} ${i + 1}"></button>`,
-      )
-      .join("") +
-    '<button id="pause" aria-label="Pause rotation"></button></div>';
-  let current = 0;
-  const cards = el.querySelectorAll(".sc"),
-    dots = el.querySelectorAll(".dots button:not(#pause)");
-  function show(i) {
-    current = i;
-    cards.forEach((card, j) => {
-      card.inert = i !== j;
-      card.dataset.pos = (j - i + cards.length) % cards.length;
-    });
-    dots.forEach((dot, j) => dot.setAttribute("aria-current", i === j));
-  }
-  show(0);
-  dots.forEach((dot, i) => (dot.onclick = () => show(i)));
-
-  const pause = $("#pause");
-  function paint() {
-    pause.setAttribute(
-      "aria-label",
-      paused ? "Resume rotation" : "Pause rotation",
-    );
-    pause.innerHTML = icon(paused ? "play" : "pause");
-    el.classList.toggle("paused", paused);
-    icons();
-  }
-  pause.onclick = () => {
-    paused = !paused;
-    paint();
-  };
-  paint();
-  rotation = setInterval(() => {
-    if (
-      !paused &&
-      !reduced.matches &&
-      !document.hidden &&
-      !dlg.open &&
-      !el.matches(":hover") &&
-      !el.querySelector(".sc:focus-within")
+  $("#trending").innerHTML = [...pub]
+    .sort((a, b) => face(b) - face(a))
+    .slice(0, 4)
+    .map(
+      (p) =>
+        `<li><a href="/problems/${p.id}" onclick="if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey){event.preventDefault();detail('${p.id}')}">${esc(p.title)}<small>${face(p)} ${face(p) === 1 ? "person faces" : "people face"} this</small></a></li>`,
     )
-      show((current + 1) % cards.length);
-  }, 4500);
+    .join("");
+  $("#topics").innerHTML = (allTopics ? cats : cats.slice(0, 7))
+    .map((c) => {
+      const on = filters.category === c;
+      return btn(
+        "",
+        esc(c),
+        on ? "delete filters.category;draw()" : `category(${js(c)})`,
+        active(on),
+      ).replace("<button", `<button aria-pressed="${on}"`);
+    })
+    .join("");
+  $("#topics-more").textContent = allTopics ? "Fewer topics" : "All topics";
 }
 function browse() {
   if (!$("#view-home")) {
-    location.assign("/#problems");
+    // Chosen on another page: the home page picks it up from the address.
+    const { category: topic, tag } = filters;
+    location.assign(
+      "/" + (topic || tag ? "?" + new URLSearchParams(topic ? { topic } : { tag }) : ""),
+    );
     return;
   }
   $("#problems").scrollIntoView({
@@ -234,62 +164,77 @@ function wireEditor(key, anonymous) {
     }
   };
 }
-$("#theme").onclick = theme;
 $("#feedback").onclick = () => gate(feedbackForm);
 document
   .querySelectorAll("[data-post]")
   .forEach((b) => (b.onclick = () => d && startPost()));
-document
-  .querySelectorAll("[data-topic]")
-  .forEach((b) => (b.onclick = () => d && category(b.dataset.topic)));
+$("#clearSearch").onclick = () => {
+  setQuery("");
+  if (d) draw();
+  $("#query").focus();
+};
+document.addEventListener("keydown", (e) => {
+  if (
+    e.key === "/" &&
+    !dlg.open &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.target.closest("input,textarea,select,[contenteditable]")
+  ) {
+    e.preventDefault();
+    $("#query").focus();
+  }
+});
+$("#find").onsubmit = (e) => {
+  if (!$("#query").value.trim()) return e.preventDefault();
+  if (!$("#view-home")) return; // opens the home page with the search
+  e.preventDefault();
+  $("#query").blur(); // puts a phone's keyboard away
+};
 if ($("#view-home")) {
   $("#filterBtn").onclick = () => d && filterBox();
-  $("#randomBtn").onclick = () => d && randomPost();
   $("#more").onclick = () => {
     limit += 9;
     draw();
   };
-  $("#clearSearch").onclick = () => {
-    $("#query").value = "";
+  $("#trending-more").onclick = () => {
+    if (!d) return;
+    setQuery("");
+    clearFilters();
+    tab("Most faced");
+    browse();
+  };
+  $("#topics-more").onclick = () => {
+    allTopics = !allTopics;
     if (d) draw();
-    $("#query").focus();
   };
   $("#query").oninput = () => {
-    if (d) draw();
+    if (!$("#query").value) setQuery("");
+    if (!d) return;
+    draw();
+    scrollTo({ top: 0, behavior: "instant" });
   };
-  $("#q").oninput = () => {
-    $("#query").value = $("#q").value;
-    if (d) draw();
-  };
-  $("#go").onclick = () => openSearch($("#q").value);
-  $("#q").onkeydown = (e) => {
-    if (e.key === "Enter") openSearch($("#q").value);
-  };
-  document.addEventListener("keydown", (e) => {
-    if (
-      e.key === "/" &&
-      !dlg.open &&
-      !$("#view-home").hidden &&
-      !e.target.matches("input,textarea,select")
-    ) {
-      e.preventDefault();
-      $("#query").focus();
-    }
-  });
 }
-const returnedFeed = $("#query") && history.state?.feed;
+const returnedFeed = $("#view-home") && history.state?.feed;
 if (returnedFeed) {
   $("#query").value = returnedFeed.query;
   mode = returnedFeed.mode;
   filters = returnedFeed.filters;
   openState = returnedFeed.openState || "";
   returnedFeed.open?.forEach((id) => feed.open.add(id));
+} else if ($("#view-home")) {
+  const asked = new URLSearchParams(location.search);
+  if (asked.get("q")) $("#query").value = asked.get("q");
+  if (asked.get("topic")) filters.category = asked.get("topic");
+  if (asked.get("tag")) filters.tag = asked.get("tag");
 }
 // A page prepared in the background (see the rules in layout.tsx) refreshes its data when it is shown.
 if (document.prerendering)
-  document.addEventListener("prerenderingchange", () => api().catch(() => {}), {
-    once: true,
-  });
+  document.addEventListener(
+    "prerenderingchange",
+    () => api().then(welcome).catch(() => {}),
+    { once: true },
+  );
 api()
   .then(() => {
     if (returnedFeed) {
@@ -298,6 +243,7 @@ api()
       scrollTo(0, returnedFeed.y);
     }
     route();
+    welcome();
   })
   .catch(() => {
     if ($("#list") && !$("#list").childElementCount)

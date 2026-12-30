@@ -10,6 +10,7 @@ export type Post = {
   status: string;
   tags: string[];
   time: number;
+  faced: number;
   person: { name: string } | null;
   comments: { text: string; person: { name: string } | null }[];
 };
@@ -51,6 +52,7 @@ export const published = cache(async (): Promise<Post[]> => {
       status: p.status,
       tags: p.tags,
       time: p.time,
+      faced: p.score + p.counts.face,
       person: p.anon ? null : nameOnly(p.person),
       comments: p.comments.map((c) => ({
         text: c.text,

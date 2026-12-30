@@ -1,12 +1,9 @@
 // Layout guards: footer at the bottom of short pages, centred account content, reachable dialog buttons.
-const { chromium } = require("playwright"),
+const { launch } = require("./test-browser"),
   assert = require("node:assert/strict");
 const base = "http://127.0.0.1:3001";
 (async () => {
-  const b = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
-    args: ["--no-sandbox"],
-  });
+  const b = await launch();
   try {
     for (const [width, height] of [
       [1366, 650],
@@ -43,7 +40,8 @@ const base = "http://127.0.0.1:3001";
           const wrap = r("#account-page"),
             body = r("#account-body");
           return {
-            footer: r("footer").bottom + scrollY,
+            // On phones the bar of five sits below the footer.
+            footer: r("footer").bottom + scrollY + r("#tabbar").height,
             vh: innerHeight,
             left: body.left - wrap.left,
             right: wrap.right - body.right,
@@ -85,11 +83,11 @@ const base = "http://127.0.0.1:3001";
       await page.locator('script[type="speculationrules"]').count(),
       "pages are prepared on hover",
     );
-    // Open / Solved switch on the problem list.
+    // Open and solved problems, chosen in the filter.
     const list = await b.newPage();
     list.setDefaultTimeout(6000);
     await list.goto(base + "/");
-    await list.waitForSelector("#states button");
+    await list.waitForSelector("#list .fp-bar");
     const count = async () => ({
       all: parseInt(await list.locator("#count").textContent()),
       shown: await list.locator("#list article.fp").count(),
@@ -100,21 +98,28 @@ const base = "http://127.0.0.1:3001";
           ).length,
       ),
     });
+    const show = async (state) => {
+      await list.click("#filterBtn");
+      await list.selectOption("dialog [name=state]", state);
+      await list.locator("dialog button", { hasText: "Apply filters" }).click();
+    };
     const before = await count();
     // Problems carry no solved or unsolved label.
     assert.doesNotMatch(await list.locator("#list").innerText(), /^(un)?solved$/im);
-    await list.locator("#states button", { hasText: "Solved" }).click();
+    await show("Solved");
     const solved = await count();
     assert(solved.shown > 0 && solved.shown === solved.solved, "only solved shown");
-    await list.locator("#states button", { hasText: "Open" }).click();
+    await show("Open");
     const open = await count();
     assert(open.shown > 0 && open.solved === 0, "only open shown");
     assert.equal(open.all + solved.all, before.all, "open + solved = all");
-    // the choice survives applying other filters, and All clears it
+    // the choice survives applying other filters, and its chip clears it
     await list.click("#filterBtn");
+    await list.selectOption("dialog [name=sort]", "Most discussed");
     await list.locator("dialog button", { hasText: "Apply filters" }).click();
-    assert.equal((await count()).solved, 0, "still open after other filters");
-    await list.locator("#states button", { hasText: "All" }).click();
+    assert.equal((await count()).solved, 0, "still open after sorting");
+    assert.equal(await list.innerText("#fcount"), "2");
+    await list.getByRole("button", { name: "Remove filter: Open" }).click();
     assert.equal((await count()).all, before.all, "all shown again");
     console.log("layout-test passed");
   } finally {

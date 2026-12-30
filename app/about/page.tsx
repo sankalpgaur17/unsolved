@@ -1,3 +1,4 @@
+import Icon from "../Icon";
 import { metadataFor, Schema } from "../../lib/seo";
 export const metadata = metadataFor(
   "/about",
@@ -53,9 +54,7 @@ export default function About() {
             </p>
             <div className="ab-actions">
               <button className="btn btn-primary" data-post="">
-                <svg>
-                  <use href="#plus" />
-                </svg>
+                <Icon name="plus" />
                 Post a problem
               </button>
               <a className="btn" href="/#problems">

@@ -1,12 +1,9 @@
 // The problem feed: posting from the page, #tags, and discussions that open inside the post.
-const { chromium } = require("playwright"),
+const { launch } = require("./test-browser"),
   assert = require("node:assert/strict");
 const base = "http://127.0.0.1:3001";
 (async () => {
-  const b = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
-    args: ["--no-sandbox"],
-  });
+  const b = await launch();
   try {
     const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
     p.setDefaultTimeout(6000);
@@ -15,15 +12,15 @@ const base = "http://127.0.0.1:3001";
     await p.goto(base + "/");
     await p.waitForSelector("#list .fp-bar");
 
-    // Posts and the post box line up with the search row.
+    // Posts and the post box line up with the row of tabs.
     const edges = await p.evaluate(() =>
-      [".toolbar", "#composer", "#list .fp"].map((s) => {
+      [".feed-tabs", "#composer", "#list .fp"].map((s) => {
         const r = document.querySelector(s).getBoundingClientRect();
         return [Math.round(r.left), Math.round(r.right)];
       }),
     );
-    assert.deepEqual(edges[0], edges[1], "post box lines up with search");
-    assert.deepEqual(edges[0], edges[2], "posts line up with search");
+    assert.deepEqual(edges[0], edges[1], "post box lines up with the tabs");
+    assert.deepEqual(edges[0], edges[2], "posts line up with the tabs");
 
     // "Post a problem" goes to the box on this page.
     await p.click("header [data-post]");
@@ -35,7 +32,7 @@ const base = "http://127.0.0.1:3001";
 
     // Missing parts are named, one at a time.
     const box = p.locator("#composer"),
-      send = box.getByRole("button", { name: "Post problem" });
+      send = box.getByRole("button", { name: "Post", exact: true });
     await send.click();
     assert.match(await box.locator(".error").innerText(), /title/i);
     await box.locator("[name=title]").fill("Laundry <b>machines</b> are full");
@@ -91,7 +88,7 @@ const base = "http://127.0.0.1:3001";
     await box.locator("[name=body]").fill(body);
 
     // A signed-out visitor signs in on posting and keeps the text.
-    await box.getByText("Post anonymously").click();
+    await box.locator("[name=anon]").check();
     await send.click();
     await p.locator("dialog button.cat").first().click();
     const mine = p.locator("#list .fp").first();
@@ -144,7 +141,7 @@ const base = "http://127.0.0.1:3001";
       "the cursor stays in the box",
     );
     await post.locator(".thread .cbox textarea").first().fill("New from test");
-    await post.getByRole("button", { name: "Comment", exact: true }).click();
+    await post.locator(".thread > .cbox button").click();
     await post.locator(".cm").first().getByText("New from test").waitFor();
     // Reply to someone's comment, then to that reply: both stay in the same thread.
     const target = post.locator(".thread > .cm").nth(1);
@@ -198,23 +195,24 @@ const base = "http://127.0.0.1:3001";
       });
       assert.deepEqual(over, [false, []], "fits at " + width);
     }
-    // On a phone the box is one line until it is used.
+    // On a phone the box is two lines until it is used, and folds back when left empty.
     const phone = await b.newPage({ viewport: { width: 390, height: 800 } });
     await phone.goto(base + "/");
     await phone.waitForSelector("#list .fp-bar");
-    assert.equal(await phone.locator("#composer [name=body]").isVisible(), false);
+    const foot = phone.locator("#composer .composer-foot");
+    assert.equal(await foot.isVisible(), false);
     await phone.click("#composer [name=title]");
-    assert.equal(await phone.locator("#composer [name=body]").isVisible(), true);
-    // Sorting and topics stay on one line each and can be swiped.
-    for (const row of ["#tabs", "#chips"]) {
+    assert.equal(await foot.isVisible(), true);
+    await phone.locator("#list .fp-text").first().click();
+    await foot.waitFor({ state: "hidden" });
+    // Sorting stays on one line and can be swiped.
+    for (const row of ["#tabs"]) {
       const r = await phone.locator(row).evaluate((e) => ({
         lines: new Set([...e.children].map((x) => x.offsetTop)).size,
         swipes: getComputedStyle(e).overflowX,
       }));
       assert.deepEqual(r, { lines: 1, swipes: "auto" }, row);
     }
-    await phone.locator("#chips button", { hasText: "More" }).click();
-    assert(await phone.getByRole("button", { name: "Logistics" }).isVisible());
     assert.deepEqual(errors, []);
     console.log("feed-test passed");
   } finally {

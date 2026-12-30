@@ -9,41 +9,53 @@ function preferences() {
 function navLink(symbol, title, href) {
   return `<a class="rail-link" href="${href}" title="${title}"${location.pathname === href ? ' aria-current="page"' : ""}>${icon(symbol)}<span class="lbl">${title}</span></a>`;
 }
+// lib/frame.ts holds the same sidebar for a visitor who is not signed in.
 function railContent() {
-  const u = d.self;
-  const stat = (n, label) =>
-    `<button type="button" class="rail-stat" aria-label="${label}" onclick="openPeople('${label.toLowerCase()}')"><b>${n ?? "—"}</b> ${label}</button>`;
+  const u = d.self,
+    dark = getComputedStyle(document.documentElement).colorScheme === "dark",
+    info =
+      navLink("circle-help", "How it works", "/how-it-works") +
+      navLink("info", "About", "/about"),
+    action = (symbol, title, f) =>
+      `<button type="button" class="rail-link" title="${title}" onclick="${f}">${icon(symbol)}<span class="lbl">${title}</span></button>`,
+    shade = action(
+      dark ? "sun" : "moon",
+      dark ? "Light mode" : "Dark mode",
+      "theme()",
+    );
   return (
-    '<div class="rail-content"><a class="rail-user" href="/profile">' +
-    avatar(u) +
-    "<div><strong>" +
-    esc(u.name) +
-    "</strong><small>@" +
-    esc(u.handle) +
-    '</small></div></a><div class="rail-counts">' +
-    stat(d.network?.length, "Following") +
-    stat(u.followers?.length, "Followers") +
-    '</div><div class="rail-nav">' +
-    navLink("user-round", "Profile", "/profile") +
-    navLink("files", "My problems", "/my-problems") +
-    navLink("messages-square", "Discussions", "/discussions") +
-    navLink("award", "Badges", "/badges") +
-    navLink("settings", "Settings", "/settings") +
-    (d.admin ? navLink("chart-column", "Admin", "/admin") : "") +
+    // The first two rows show on phones only, where the menu covers the top bar.
+    `<div class="rail-head"><a class="brand" href="/">${logo}onsolved</a><button type="button" class="ib" aria-label="Close menu" onclick="toggleRail(false)">${icon("x")}</button></div>` +
+    (u
+      ? `<a class="rail-user" href="/profile">${avatar(u)}<span><strong>${esc(u.name)}</strong><small>@${esc(u.handle)}</small></span></a>`
+      : "") +
+    '<div class="rail-nav">' +
+    navLink("house", "Home", "/") +
+    (u
+      ? navLink("user-round", "Profile", "/profile") +
+        navLink("messages-square", "Discussions", "/discussions") +
+        navLink("files", "My problems", "/my-problems") +
+        navLink("bookmark", "Saved", "/saved") +
+        navLink("award", "Badges", "/badges")
+      : info) +
     "</div>" +
-    '<div class="rail-nav rail-extra">' +
-    `<a class="rail-link" href="/#problems">${icon("layout-grid")}<span class="lbl">Problems</span></a>` +
-    `<a class="rail-link" href="/how-it-works">${icon("circle-help")}<span class="lbl">How it works</span></a>` +
-    `<a class="rail-link" href="/about">${icon("info")}<span class="lbl">About</span></a>` +
-    `<button class="rail-link" onclick="theme();drawRail()">${icon("moon")}<span class="lbl">${getComputedStyle(document.documentElement).colorScheme === "dark" ? "Light mode" : "Dark mode"}</span></button>` +
-    "</div>" +
-    `<button class="rail-link" title="Sign out" onclick="signOutAccount()">${icon("log-out")}<span class="lbl">Sign out</span></button>` +
+    (u
+      ? ""
+      : `<div class="rail-join"><p>Sign in to follow people, save problems and get replies.</p>${btn("", "Sign in", "login()", "outline")}</div>`) +
+    '<div class="rail-nav">' +
+    (u
+      ? info +
+        navLink("settings", "Settings", "/settings") +
+        (d.admin ? navLink("chart-column", "Admin", "/admin") : "") +
+        shade +
+        action("log-out", "Sign out", "signOutAccount()")
+      : shade) +
     "</div>"
   );
 }
-// Sidebar: opened by the profile button. From 900px it is a column beside the page and stays as you left it;
-// on phones it slides over the page and closes again when you tap outside.
-const wideRail = () => matchMedia("(min-width: 900px)").matches;
+// Sidebar: beside the page from 761px, full or as a strip of icons, and it stays as you left it.
+// On phones the menu button slides it over the whole page.
+const wideRail = () => matchMedia("(min-width: 761px)").matches;
 let railDrawer = false;
 function railIsOpen() {
   if (!wideRail()) return railDrawer;
@@ -51,49 +63,52 @@ function railIsOpen() {
   try {
     saved = localStorage.getItem("unsolved-rail");
   } catch {}
-  return saved ? saved === "open" : matchMedia("(min-width: 1240px)").matches;
+  return saved ? saved === "open" : matchMedia("(min-width: 1000px)").matches;
 }
 function syncRail() {
-  const open = !!d?.self && railIsOpen(),
+  const open = railIsOpen(),
     t = $("#rail-toggle");
   document.body.toggleAttribute("data-rail-open", open);
-  document.body.style.setProperty(
-    "--head",
-    $("header").getBoundingClientRect().height + "px",
-  );
   t.setAttribute("aria-expanded", String(open));
-  t.setAttribute("aria-label", open ? "Hide sidebar" : "Show sidebar");
+  t.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   t.title = t.getAttribute("aria-label");
+  // Nothing behind the open menu can be reached on a phone.
+  document
+    .querySelectorAll("body > :is(header, main, footer, #tabbar)")
+    .forEach((el) => (el.inert = drawerOpen()));
 }
 function toggleRail(open = !railIsOpen()) {
   if (wideRail()) {
     try {
       localStorage.setItem("unsolved-rail", open ? "open" : "min");
     } catch {}
-  } else railDrawer = open;
+    return syncRail();
+  }
+  railDrawer = open;
   syncRail();
+  (open ? $("#sidebar .rail-head button") : $("#rail-toggle"))?.focus();
 }
 function drawRail() {
-  const rail = $("#sidebar"),
-    t = $("#rail-toggle");
-  rail.hidden = t.hidden = !d.self;
-  t.innerHTML = d.self ? avatar(d.self) : "";
-  rail.innerHTML = d.self ? `<div id="rail-body">${railContent()}</div>` : "";
+  $("#sidebar").innerHTML = railContent();
+  document.body.toggleAttribute("data-self", !!d.self);
   syncRail();
-  // Remembered for this tab so the next page can show the sidebar at once (see app/layout.tsx).
+}
+// Remembered in this browser so the next page can show the member's menu at once (see lib/frame.ts).
+function rememberFrame() {
   try {
     if (d.self)
-      sessionStorage.setItem(
-        "unsolved-rail-html",
-        JSON.stringify([t.innerHTML, rail.innerHTML]),
+      localStorage.setItem(
+        "onsolved-frame",
+        js([$("#sidebar").innerHTML, $("#account").innerHTML]),
       );
-    else sessionStorage.removeItem("unsolved-rail-html");
+    else localStorage.removeItem("onsolved-frame");
   } catch {}
 }
 $("#rail-toggle").onclick = () => toggleRail();
-matchMedia("(min-width: 900px)").addEventListener("change", () => {
+$("#alerts").onclick = () => d && gate(notes);
+matchMedia("(min-width: 761px)").addEventListener("change", () => {
   railDrawer = false;
-  if (d) syncRail();
+  syncRail();
 });
 const drawerOpen = () => !wideRail() && railDrawer;
 document.addEventListener(
@@ -110,9 +125,19 @@ document.addEventListener(
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && drawerOpen()) toggleRail(false);
 });
+// Home and the logo, pressed on the home page: back to the top with everything cleared.
+document.addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || !d) return;
+  if (!$("#view-home") || !e.target.closest('a[href="/"]')) return;
+  e.preventDefault();
+  if (drawerOpen()) toggleRail(false);
+  reset();
+  scrollTo({ top: 0, behavior: "instant" });
+});
 async function signOutAccount() {
   const release = busy(clicked);
   try {
+    skipSignIn();
     await api({ op: "logout" });
     if (dlg.open) closeBox();
     reset();
@@ -192,7 +217,6 @@ function settings() {
             ? "Light"
             : "System",
       ) +
-      check("stopSlides", "Pause carousel by default", pref.stopSlides) +
       "<h3>Notifications</h3>" +
       check(
         "indicator",
@@ -215,7 +239,6 @@ function settings() {
       localStorage.setItem(
         "account:" + d.me,
         JSON.stringify({
-          stopSlides: !!a.stopSlides,
           indicator: !!a.indicator,
           popups: !!a.popups,
           autoRead: !!a.autoRead,
@@ -227,7 +250,6 @@ function settings() {
       } else
         document.documentElement.dataset.theme = localStorage.theme =
           a.appearance.toLowerCase();
-      heroData = null;
       draw();
       closeBox();
       toast("Settings saved");
@@ -395,7 +417,7 @@ function searchProfiles(raw) {
         return;
       }
       host.innerHTML =
-        "<h3>Profiles</h3><div class='result-people'>" +
+        "<h3>People</h3><div class='result-people'>" +
         members
           .map((x) =>
             btn(

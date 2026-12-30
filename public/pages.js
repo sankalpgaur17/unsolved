@@ -114,6 +114,19 @@ function timeline(posts, empty, limit = 10, more = "") {
       : "")
   );
 }
+views.saved = (body) => {
+  body.innerHTML =
+    "<h1>Saved</h1>" +
+    timeline(
+      d.posts.filter((p) => !p.draft && p.active.includes("save")),
+      "Problems you save appear here. Press the bookmark on any problem.",
+      pageLimit(),
+      "moreSaved",
+    );
+};
+function moreSaved(limit) {
+  showMore("saved", limit);
+}
 const myTabs = {
   published: [
     "Published",

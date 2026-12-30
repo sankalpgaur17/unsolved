@@ -15,14 +15,15 @@ const noteTitle = (n) => {
 };
 const noteBody = (n) =>
   `<span><b>${esc(n.text)}</b>${noteTitle(n) ? `<span class="note-on">${esc(noteTitle(n))}</span>` : ""}${n.time ? `<small>${age(n)}</small>` : ""}</span>`;
+const hasNew = () =>
+  !!d.self &&
+  preferences().indicator !== false &&
+  d.self.notes.some((n) => n.unread);
 function bellButton() {
-  const on =
-    d.self &&
-    preferences().indicator !== false &&
-    d.self.notes.some((n) => n.unread);
-  return btn("bell", on ? '<b class="dot">•</b>' : "", "gate(notes)", "bell", "Notifications");
+  return btn("bell", hasNew() ? '<b class="dot">•</b>' : "", "gate(notes)", "bell", "Notifications");
 }
 function drawBell() {
+  $("#alerts").classList.toggle("new", hasNew());
   const old = $("#account .bell");
   if (!old) return;
   old.outerHTML = bellButton();

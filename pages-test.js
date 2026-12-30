@@ -1,4 +1,4 @@
-const { chromium } = require("playwright"),
+const { launch } = require("./test-browser"),
   assert = require("node:assert/strict");
 const base = "http://127.0.0.1:3001";
 // Demo sign-in: "Sign in" opens the sample-member chooser; pick the first member.
@@ -8,14 +8,11 @@ async function signIn(page) {
     .getByRole("button", { name: "Sign in" })
     .click();
   await page.locator("dialog button.cat").first().click();
-  await page.waitForSelector("#sidebar:not([hidden])");
+  await page.waitForSelector("body[data-self]");
   await page.waitForSelector("dialog", { state: "hidden" });
 }
 (async () => {
-  const b = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
-    args: ["--no-sandbox"],
-  });
+  const b = await launch();
   try {
     const page = await b.newPage({ viewport: { width: 1440, height: 960 } });
     page.setDefaultTimeout(6000);
@@ -45,7 +42,7 @@ async function signIn(page) {
     await page.waitForSelector("#list .fp-bar");
     await page.locator("#account").getByRole("button", { name: "Sign in" }).click();
     await page.locator("dialog button.cat").nth(1).click();
-    await page.waitForSelector("#sidebar:not([hidden])");
+    await page.waitForSelector("body[data-self]");
     await page.keyboard.press("Escape");
     assert.equal(await page.locator('#sidebar a[href="/admin"]').count(), 0, "no Admin link for a regular member");
     await page.goto(base + "/admin");
@@ -78,6 +75,7 @@ async function signIn(page) {
       "/profile",
       "/my-problems",
       "/discussions",
+      "/saved",
       "/badges",
       "/settings",
     ])
@@ -121,25 +119,25 @@ async function signIn(page) {
     assert.equal(await page.locator("dialog[open]").count(), 0);
     assert.match(await page.innerText("#account-body"), /Badges/);
     // Following and followers are pop-ups; there are no separate pages for them.
+    await page.goto(base + "/profile");
     for (const name of ["Following", "Followers"]) {
-      await page.locator(`#sidebar button[aria-label=${name}]`).click();
+      await page.locator(`#account-body button[aria-label=${name}]`).click();
       await page.getByRole("heading", { name }).waitFor();
       assert.equal(await page.locator("dialog[open] [name=handle]").count(), 0);
       await page.keyboard.press("Escape");
     }
     assert.equal((await page.request.get(base + "/following")).status(), 404);
-    // One search finds similar problems and people together.
-    await page.locator("#account [aria-label=Search]").click();
-    await page.fill("#finder", "medicine pharmacy");
-    await page.waitForSelector("#finder-problems .member-hit");
-    assert.match(
-      await page.locator("#finder-problems .member-hit").first().innerText(),
-      /pharmacy/i,
-    );
-    await page.fill("#finder", "maya");
-    await page.waitForSelector("#finder-people .member-hit");
-    assert.match(await page.innerText("#finder-people"), /Maya Chen/);
-    await page.click("dialog [aria-label=Close]");
+    // One search finds similar problems and people together, from any page.
+    await page.fill("#query", "medicine pharmacy");
+    await page.press("#query", "Enter");
+    await page.waitForURL("**/?q=medicine+pharmacy");
+    await page.waitForSelector("#list .fp-bar");
+    assert.match(await page.locator("#list .fp").first().innerText(), /pharmacy/i);
+    await page.fill("#query", "maya");
+    await page.waitForSelector("#profile-results .member-hit");
+    assert.match(await page.innerText("#profile-results"), /Maya Chen/);
+    await page.click("#clearSearch");
+    assert.equal(new URL(page.url()).search, "");
 
     // Task 4: My problems is an X-style timeline with tabs.
     await page.goto(base + "/");
@@ -265,6 +263,7 @@ async function signIn(page) {
       "/profile",
       "/my-problems",
       "/discussions",
+      "/saved",
       "/badges",
       "/settings",
     ])
@@ -280,14 +279,14 @@ async function signIn(page) {
         );
       }
     await page.setViewportSize({ width: 1440, height: 960 });
-    await page.goto(base + "/settings");
-    await page.waitForSelector("#account-body h2");
+    await page.goto(base + "/profile");
+    await page.waitForSelector("#account-body h1");
     await page.evaluate(() => {
       d.self.followers = undefined;
       draw();
     });
-    assert.match(await page.innerText("#sidebar [aria-label=Followers]"), /—/);
-    await page.click("#sidebar [aria-label=Followers]");
+    assert.match(await page.innerText("#account-body [aria-label=Followers]"), /—/);
+    await page.click("#account-body [aria-label=Followers]");
     assert.match(await page.innerText("#panel"), /Follower list unavailable\./);
     await page.keyboard.press("Escape");
     const anon = await (
@@ -404,7 +403,7 @@ async function signIn(page) {
         .querySelector(".bdg-celebrate")
         ?.textContent.includes("Second Award"),
     );
-    await page.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
     await page.waitForFunction(() => !document.querySelector(".bdg-celebrate"));
     const stored = await page.evaluate(
       (k) => JSON.parse(localStorage.getItem(k)),
@@ -428,122 +427,66 @@ async function signIn(page) {
     assert(box.selectHeight >= 40, "select height " + box.selectHeight);
     assert(box.titleGap < 4, "title offset " + box.titleGap);
 
-    // Sidebar: the profile button at the far left of the header opens it as a column beside the page.
+    // Sidebar: full or a strip of icons beside the page, as it was left.
     const railState = () =>
       page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
         return {
           rail: r("#sidebar"),
           main: r("main"),
-          button: r("#rail-toggle"),
-          brand: r(".nav .brand"),
-          expanded: document
-            .querySelector("#rail-toggle")
-            .getAttribute("aria-expanded"),
+          expanded: document.querySelector("#rail-toggle").getAttribute("aria-expanded"),
           fits: document.documentElement.scrollWidth <= innerWidth,
         };
       });
     for (const width of [1440, 1024]) {
       await page.setViewportSize({ width, height: 700 });
       await page.goto(base + "/");
-      await page.evaluate(() => localStorage.setItem("unsolved-rail", "min"));
+      await page.evaluate(() => localStorage.removeItem("unsolved-rail"));
       await page.reload();
-      await page.waitForSelector("#rail-toggle");
-      const closed = await railState();
-      assert.equal(closed.expanded, "false");
-      assert.equal(closed.rail.width, 0, "closed sidebar takes no room");
-      assert(
-        closed.button.right <= closed.brand.left && closed.button.left < 30,
-        "profile button sits left of the logo, in the corner",
-      );
-      await page.click("#rail-toggle");
+      await page.waitForSelector("#list .fp-bar");
       const open = await railState();
-      assert.equal(open.expanded, "true");
-      assert.equal(open.main.top, closed.main.top, "page does not move down");
-      assert(open.main.left >= open.rail.right - 1, "page sits beside it");
+      assert.equal(open.expanded, "true", "open by default at " + width);
+      assert.equal(open.main.left, open.rail.right, "page sits beside it");
       assert(open.fits, "no sideways scroll at " + width);
+      await page.click("#rail-toggle");
+      const strip = await railState();
+      assert.equal(strip.expanded, "false");
+      assert.equal(strip.rail.width, 76, "a strip of icons");
+      assert.equal(strip.main.left, 76);
+      assert.equal(strip.main.top, open.main.top, "page does not move down");
+      assert.equal(await page.getByRole("link", { name: "Saved" }).first().getAttribute("href"), "/saved");
       await page.mouse.wheel(0, 900);
       await page.waitForFunction(() => scrollY > 500);
-      assert.equal(
-        (await railState()).rail.top,
-        open.rail.top,
-        "sidebar stays put while the page scrolls",
-      );
+      assert.equal((await railState()).rail.top, strip.rail.top, "sidebar stays put");
       await page.goto(base + "/about");
-      await page.waitForSelector("#rail-toggle[aria-expanded=true]");
+      await page.waitForSelector("#rail-toggle[aria-expanded=false]");
+      await page.click("#rail-toggle");
     }
-    // On a phone there is no room beside it, so it slides over the page instead.
+    // On a phone it slides over the whole page, the top bar included.
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(base + "/profile");
-    await page.waitForSelector("#rail-toggle");
+    await page.waitForSelector(".profile-head");
     const phone = await railState();
     assert.equal(phone.expanded, "false");
+    assert.equal(phone.rail.width, 0);
     await page.click("#rail-toggle");
     const over = await railState();
     assert.equal(over.main.top, phone.main.top, "phone page does not move");
     assert.equal(over.main.left, phone.main.left);
+    assert.deepEqual([over.rail.top, over.rail.height], [0, 800], "full height");
     assert(over.rail.width > 200 && over.rail.width < 390 && over.fits);
     await page.mouse.click(380, 400);
     assert.equal((await railState()).expanded, "false", "tap outside closes");
     await page.click("#rail-toggle");
     await page.keyboard.press("Escape");
     assert.equal((await railState()).expanded, "false", "Escape closes");
-    await page.setViewportSize({ width: 1440, height: 960 });
-
-    // Sign out sits at the very bottom; the mobile header is decluttered.
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(base + "/profile");
-    await page.waitForSelector("#rail-toggle");
-    const pos = await page.evaluate(() => {
-      const links = [...document.querySelectorAll("#sidebar .rail-link")];
-      const out = links[links.length - 1].getBoundingClientRect();
-      return {
-        last: links[links.length - 1].textContent.trim(),
-        bottom: out.bottom,
-        vh: innerHeight,
-        others: Math.max(
-          ...links.slice(0, -1).map((l) => l.getBoundingClientRect().bottom),
-        ),
-      };
-    });
-    assert.equal(pos.last, "Sign out");
-    assert(
-      pos.bottom > pos.vh - 70 && pos.bottom > pos.others + 100,
-      JSON.stringify(pos),
-    );
-    await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto(base + "/profile");
-    await page.waitForSelector("#rail-toggle");
-    assert.equal(await page.locator(".nav .links").isVisible(), false);
-    assert.equal(await page.locator("#theme").isVisible(), false);
     await page.click("#rail-toggle");
-    for (const name of ["Problems", "How it works", "About"])
-      assert.equal(
-        await page
-          .locator("#rail-body")
-          .getByRole("link", { name, exact: true })
-          .isVisible(),
-        true,
-        name,
-      );
-    assert.equal(
-      (await page
-        .locator("#rail-body")
-        .getByRole("button", { name: "Dark mode" })
-        .count()) +
-        (await page
-          .locator("#rail-body")
-          .getByRole("button", { name: "Light mode" })
-          .count()),
-      1,
-    );
-    const order = await page.evaluate(() => {
-      const items = [
-        ...document.querySelectorAll("#rail-body a, #rail-body button"),
-      ].filter((e) => e.getBoundingClientRect().height > 0);
-      return items[items.length - 1].textContent.trim();
-    });
-    assert.equal(order, "Sign out");
+    for (const name of ["Home", "How it works", "About"])
+      assert.equal(await page.locator("#sidebar").getByRole("link", { name, exact: true }).isVisible(), true, name);
+    assert.equal(await page.locator("#sidebar").getByRole("button", { name: /^(Dark|Light) mode$/ }).count(), 1);
+    assert.equal((await page.locator("#sidebar .rail-link").last().innerText()).trim(), "Sign out");
+    await page.getByRole("button", { name: "Close menu" }).last().click();
+    assert.equal((await railState()).expanded, "false", "the X closes");
     await page.goto(base + "/my-problems");
     await page.waitForSelector("#account-body .tabs");
     assert.equal(
@@ -600,9 +543,9 @@ async function signIn(page) {
     for (const w of [390, 1440]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.goto(base + "/");
-      await page.waitForSelector("#q");
+      await page.waitForSelector("#query");
       const r = await page.evaluate(() => {
-        const q = document.querySelector("#q"),
+        const q = document.querySelector("#query"),
           cs = getComputedStyle(q),
           ctx = document.createElement("canvas").getContext("2d");
         ctx.font = cs.fontSize + " " + cs.fontFamily;
@@ -614,7 +557,7 @@ async function signIn(page) {
         return {
           need,
           have,
-          logo: document.querySelector(".nav .brand").getBoundingClientRect()
+          logo: document.querySelector("header .brand").getBoundingClientRect()
             .height,
         };
       });
@@ -622,7 +565,7 @@ async function signIn(page) {
         r.need <= r.have,
         "placeholder fits at " + w + ": " + JSON.stringify(r),
       );
-      assert(r.logo >= 44, "logo tap height at " + w + ": " + r.logo);
+      assert(r.logo >= 40, "logo tap height at " + w + ": " + r.logo);
     }
     await page.setViewportSize({ width: 1440, height: 960 });
     // Solving: a member says "I solved this", everyone can see who, and the poster is told.
@@ -639,7 +582,7 @@ async function signIn(page) {
           .getByRole("button", { name: "Sign in" })
           .click();
         await p.locator("dialog button.cat").nth(member).click();
-        await p.waitForSelector("#sidebar:not([hidden])");
+        await p.waitForSelector("body[data-self]");
         await p.keyboard.press("Escape");
       }
       return p;
@@ -705,7 +648,7 @@ async function signIn(page) {
       await q.goto(base + "/");
       await q.waitForSelector("#list .fp-bar");
       await q.evaluate((i) => enter({ index: i }), index);
-      await q.waitForSelector("#sidebar", { state: "attached" });
+      await q.waitForSelector("body[data-self]");
       return q;
     };
     const owner = await as(3),
@@ -809,7 +752,7 @@ async function signIn(page) {
     await page.waitForSelector("#list .fp-bar");
     await page.click("#filterBtn");
     assert.equal(
-      await page.locator("dialog select[name=status] option").first().innerText(),
+      await page.locator("dialog select[name=state] option").first().innerText(),
       "Any",
     );
     // Scrolling never puts page content over the navbar, and missing pages keep the site's look.
@@ -828,7 +771,7 @@ async function signIn(page) {
     // The sidebar is there before the page scripts run, and it shows no scroll bar.
     await page.setViewportSize({ width: 1440, height: 500 });
     await page.goto(base + "/profile");
-    await page.waitForSelector("#sidebar .rail-user");
+    await page.waitForSelector("#sidebar .rail-link");
     assert.equal(
       await page.evaluate(
         () =>

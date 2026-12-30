@@ -1,10 +1,7 @@
-const { chromium } = require("playwright"),
+const { launch } = require("./test-browser"),
   assert = require("node:assert/strict");
 (async () => {
-  const b = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
-    args: ["--no-sandbox"],
-  });
+  const b = await launch();
   try {
     let a = await b.newPage({ viewport: { width: 1440, height: 960 } }),
       c = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -25,8 +22,8 @@ const { chromium } = require("playwright"),
     await a.keyboard.type("Private test");
     await a.fill("#composer [name=body]", "Example");
     await a.selectOption("#composer [name=category]", "Education");
-    await click(a, "Post anonymously");
-    await click(a, "Post problem");
+    await a.check("#composer [name=anon]");
+    await a.click("#composer .primary");
     await a.locator("dialog button.cat").first().click();
     await a.waitForSelector('h2 a:text("Private test")');
     // first problem: a one-time feedback card appears and can be answered
@@ -46,7 +43,7 @@ const { chromium } = require("playwright"),
       /Connect|Follow|solution request/,
     );
     await c.fill("#list .thread textarea", "Great post");
-    await click(c, "Comment");
+    await c.click("#list .thread .primary");
     await c.locator("dialog button.cat").nth(1).click();
 
     await c.waitForSelector("text=Great post");
