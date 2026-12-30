@@ -180,9 +180,10 @@ process.on("exit", () => server?.kill());
   const [first] = rows,
     [session] = first.sessions;
   assert.deepEqual(checkouts[session].product_cart, [
-    { product_id: "pdt_listing", quantity: 1 },
     { product_id: "pdt_home", quantity: 1 },
   ]);
+  assert((await call("admin", listing)).pay);
+  assert.deepEqual(checkouts[rows[1].sessions[0]].product_cart, [{ product_id: "pdt_listing", quantity: 1 }]);
   assert.equal(checkouts[session].metadata.listing_id, first.id);
   assert.equal(first.url, "https://sheets.example/");
   assert.deepEqual(first.tags, ["excel", "cleanup"]);
@@ -243,9 +244,10 @@ process.on("exit", () => server?.kill());
     await maker.getByText("Choose a logo.").waitFor();
     await maker.setInputFiles("#sb-file", "public/11.jpg");
     await maker.waitForSelector("#sb-logo img");
-    assert.equal(await maker.innerText("#sb-total"), "$20");
-    await maker.check("[name=home]");
-    assert.equal(await maker.innerText("#sb-total"), "$60");
+    assert.deepEqual(await maker.locator(".plan em").allInnerTexts(), ["$30 $20", "$50 $40"]);
+    assert.equal(await maker.locator("[name=place]").first().isChecked(), true, "the cheaper one is chosen first");
+    assert(await maker.evaluate(() => [...document.querySelectorAll(".plan label")].every((e) => e.offsetHeight < 90 && e.scrollWidth <= e.clientWidth)), "the choices fit");
+    await maker.check("[value=home]");
     dodoDown = true;
     await button(maker, "Continue to payment").click();
     await maker.locator("#panel .error").getByText("Payment could not be opened").waitFor();
@@ -255,6 +257,8 @@ process.on("exit", () => server?.kill());
     await maker.waitForURL("**/pay/*");
     // Leaving the payment page without paying changes nothing.
     const photos = rows[1];
+    assert.equal(photos.home, true);
+    assert.deepEqual(checkouts[photos.sessions[0]].product_cart, [{ product_id: "pdt_home", quantity: 1 }]);
     await maker.goto(base + "/solvedbox?listing=" + photos.id);
     await maker.getByText("Not paid yet. You can continue").waitFor();
     // Paid: known on return, even before the message from Dodo Payments.

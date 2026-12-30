@@ -40,12 +40,12 @@ export default function ListYourProduct() {
             <section>
               <h2>Price</h2>
               <p>
-                After the first 5, a listing in Solvedbox costs ${listing.now}{" "}
-                for one year. Showing it on the home page as well costs $
-                {home.now} more. These are early bird prices, and will later be
-                ${listing.later} and ${home.later}. You pay once, and it does
-                not renew by itself. If we do not approve a listing, we refund
-                it in full.
+                After the first 5, a listing on the Solvedbox page costs $
+                {listing.now} for one year. Showing it on both Solvedbox and the
+                home page costs ${home.now} in total. These are early bird
+                prices, and will later be ${listing.later} and ${home.later}.
+                You pay once, and it does not renew by itself. If we do not
+                approve a listing, we refund it in full.
               </p>
             </section>
           )}

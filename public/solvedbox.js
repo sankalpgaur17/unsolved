@@ -197,7 +197,8 @@ function sbForm() {
       ![...sb.items, ...sb.mine].some(
         (p) => p.mine && p.free && ["review", "live"].includes(p.status),
       ),
-    price = (x, plus = "") => `<em><s>$${x.later}</s> ${plus}$${x.now}</em>`;
+    plan = (value, name, about, x, on = "") =>
+      `<label><input type="radio" name="place" value="${value}" ${on}><span><strong>${name}</strong><small>${about} Early bird price.</small></span><em><s>$${x.later}</s> $${x.now}</em></label>`;
   let logo = "";
   modal(
     "Add listing",
@@ -224,7 +225,7 @@ function sbForm() {
       ) +
       (gift
         ? '<p class="sb-note">This one is free. It is one of the first 5 listings, and includes the home page for one year.</p>'
-        : `<div class="plan"><div><span><strong>Solvedbox listing</strong><small>For one year. Early bird price.</small></span>${price(listing)}</div><label><input type="checkbox" name="home"><span><strong>Show it on the home page too</strong><small>In Just Shipped, for one year. Early bird price.</small></span>${price(home, "+ ")}</label></div><p class="total"><span>Total for one year</span><b id="sb-total">$${listing.now}</b></p>`) +
+        : `<fieldset class="plan"><legend>Where to show it, for one year</legend>${plan("", "Solvedbox", "Listed on the Solvedbox page.", listing, "checked")}${plan("home", "Solvedbox and home page", "Also in Just Shipped on the home page.", home)}</fieldset>`) +
       `<small class="sb-fine">We check every listing before it goes live${gift ? "." : ", and refund you if it is not approved. You pay once, and it does not renew by itself. Secure payment by Dodo Payments."} See the <a href="/terms#listings" target="_blank">terms</a>.</small>`,
     gift ? "Send for review" : "Continue to payment",
     async (a) => {
@@ -233,7 +234,7 @@ function sbForm() {
         ...a,
         op: "listProduct",
         logo,
-        home: a.home === "on",
+        home: a.place === "home",
       });
       if (r.pay) return location.assign(r.pay);
       closeBox();
@@ -251,11 +252,6 @@ function sbForm() {
       error.textContent = x.message;
     }
   };
-  const extra = $("#panel [name=home]");
-  if (extra)
-    extra.onchange = () =>
-      ($("#sb-total").textContent =
-        "$" + (listing.now + (extra.checked ? home.now : 0)));
 }
 if (sbRoot) {
   $("#query").placeholder = matchMedia("(min-width: 761px)").matches
